@@ -1,0 +1,91 @@
+package com.accesibilidad.accesibiliapp.vistas.common
+
+import android.util.Log
+import android.view.ViewGroup
+import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.navigation.compose.hiltViewModel
+
+@Composable
+fun WebPreviewScreen(
+    projectId: Long? = -1L,
+    viewModel: WebPreviewViewModel = hiltViewModel(),
+    url: String = "http://192.168.0.2:5173/editor"
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(projectId) {
+        viewModel.loadProject(projectId)
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (val state = uiState) {
+            is WebPreviewUiState.Loading -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+            is WebPreviewUiState.Error -> {
+                Text(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
+            }
+            is WebPreviewUiState.Success -> {
+                AndroidView(
+                    factory = { context ->
+                        WebView(context).apply {
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT
+                            )
+                            
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+
+                            WebView.setWebContentsDebuggingEnabled(true)
+
+                            // Inyectar Interfaz
+                            addJavascriptInterface(object {
+                                @JavascriptInterface
+                                fun saveProject(json: String) {
+                                    Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
+                                    viewModel.saveProject(json)
+                                }
+                            }, "AndroidInterface")
+
+                            webViewClient = object : WebViewClient() {
+                                override fun onPageFinished(view: WebView?, url: String?) {
+                                    super.onPageFinished(view, url)
+                                    // Cargar el proyecto cuando la página esté lista
+                                    state.project?.let { project ->
+                                        val script = "window.loadFromKotlin('${viewModel.getInitialProjectJson()}', ${viewModel.getBridgeConfigJson()})"
+                                        view?.evaluateJavascript(script, null)
+                                    }
+                                }
+                            }
+
+                            webChromeClient = object : WebChromeClient() {
+                                override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                                    consoleMessage?.let {
+                                        Log.d("WebViewConsole", "${it.message()} -- From line ${it.lineNumber()} of ${it.sourceId()}")
+                                    }
+                                    return true
+                                }
+                            }
+
+                            loadUrl(url)
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+    }
+}

@@ -1,35 +1,41 @@
-package com.accesibilidad.accesibiliapp
-
-
-import androidx.activity.compose.setContent
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import dagger.hilt.android.AndroidEntryPoint
-import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
-import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
-
+﻿package com.accesibilidad.accesibiliapp
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.ui.theme.AccesibiliAppTheme
+import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
 import com.accesibilidad.accesibiliapp.vistas.curation.BoundingBoxCurationScreen
 import com.accesibilidad.accesibiliapp.vistas.report.details.ReportDetailsScreen
+import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
 import com.accesibilidad.accesibiliapp.vistas.review.HeuristicReviewScreen
+import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
+import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
+import dagger.hilt.android.AndroidEntryPoint
 
-
+/**
+ * Main activity for the AccesibiliApp.
+ * Handles navigation and the main entry point of the application.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Mantener la pantalla encendida
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        
         setContent {
             AccesibiliAppTheme {
                 Surface(
@@ -42,6 +48,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 @Composable
 fun Screen() {
     val navController = rememberNavController()
@@ -50,6 +57,11 @@ fun Screen() {
         navController = navController,
         startDestination = "reports"
     ) {
+        // WebView para pruebas de portabilidad
+        composable("webPreview") {
+            WebPreviewScreen()
+        }
+
         // Lista de reportes (Home)
         composable("reports") {
             ReportListScreen(navController = navController)
@@ -85,7 +97,7 @@ fun Screen() {
             )
         ) { backStackEntry ->
             val reportId = backStackEntry.arguments?.getLong("reportId") ?: -1L
-            ReportDetailsScreen(navController = navController /*, reportId = reportId */)
+            ReportDetailsScreen(navController = navController)
         }
     }
 }

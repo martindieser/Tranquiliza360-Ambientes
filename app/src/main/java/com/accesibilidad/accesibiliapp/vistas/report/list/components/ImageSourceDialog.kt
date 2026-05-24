@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,18 +20,18 @@ import androidx.compose.ui.unit.sp
 fun ImageSourceDialog(
     onDismiss: () -> Unit,
     onCameraClick: () -> Unit,
-    onGalleryClick: () -> Unit
+    onGalleryClick: () -> Unit,
+    onWebPreviewClick: () -> Unit = {}
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        // Bordes redondeados pero no exagerados, como en tu captura
         shape = RoundedCornerShape(20.dp),
         containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Text(
                 text = "Seleccionar Imagen",
                 style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Normal, // En la imagen no parece bold
+                    fontWeight = FontWeight.Normal,
                     fontSize = 22.sp
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -39,9 +40,7 @@ fun ImageSourceDialog(
         },
         text = {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    //.padding(top = 8.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 // Opción Cámara
                 SourceOptionItem(
@@ -64,9 +63,21 @@ fun ImageSourceDialog(
                         onDismiss()
                     }
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Opción WebView
+                SourceOptionItem(
+                    icon = Icons.Default.Language,
+                    label = "Probar en WebView",
+                    onClick = {
+                        onWebPreviewClick()
+                        onDismiss()
+                    }
+                )
             }
         },
-        confirmButton = {} // Se deja vacío para que no aparezcan botones extra abajo
+        confirmButton = {}
     )
 }
 
@@ -86,7 +97,7 @@ private fun SourceOptionItem(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            modifier = Modifier.size(28.dp), // Tamaño similar al de tu imagen
+            modifier = Modifier.size(28.dp),
             tint = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.width(20.dp))

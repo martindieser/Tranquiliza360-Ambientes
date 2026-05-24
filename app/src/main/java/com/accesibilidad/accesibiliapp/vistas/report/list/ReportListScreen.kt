@@ -125,6 +125,10 @@ fun ReportListScreen(
             onGalleryClick = {
                 showImageSourceDialog = false
                 imagePickerLauncher.launch("image/*")
+            },
+            onWebPreviewClick = {
+                showImageSourceDialog = false
+                navController.navigate("webPreview")
             }
         )
     }
