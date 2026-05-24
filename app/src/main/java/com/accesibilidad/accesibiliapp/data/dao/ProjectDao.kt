@@ -15,6 +15,12 @@ interface ProjectDao {
     @Query("SELECT * FROM projects WHERE externalId = :externalId")
     suspend fun getProjectByExternalId(externalId: String): ProjectEntity?
 
+    @Query("SELECT * FROM projects WHERE categoryId = :categoryId ORDER BY updatedAt DESC")
+    fun getProjectsByCategoryId(categoryId: Long): Flow<List<ProjectEntity>>
+
+    @Query("SELECT * FROM projects WHERE categoryId IS NULL ORDER BY updatedAt DESC")
+    fun getRootProjects(): Flow<List<ProjectEntity>>
+
     @Query("SELECT * FROM projects ORDER BY updatedAt DESC")
     fun getAllProjects(): Flow<List<ProjectEntity>>
 

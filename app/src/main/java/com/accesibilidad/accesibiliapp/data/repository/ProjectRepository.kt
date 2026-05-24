@@ -12,17 +12,24 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class
-ProjectRepository @Inject constructor(
+class ProjectRepository @Inject constructor(
     private val projectDao: ProjectDao
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun getAllProjects(): Flow<List<ProjectEntity>> = projectDao.getAllProjects()
 
+    fun getProjectsByCategoryId(categoryId: Long?): Flow<List<ProjectEntity>> {
+        return if (categoryId == null) {
+            projectDao.getRootProjects()
+        } else {
+            projectDao.getProjectsByCategoryId(categoryId)
+        }
+    }
+
     fun getProjectById(id: Long): Flow<ProjectEntity?> = projectDao.getProjectById(id)
 
-    suspend fun saveProjectFromJson(contentJson: String) = withContext(Dispatchers.IO) {
+    suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null) = withContext(Dispatchers.IO) {
         try {
             val jsonElement = json.parseToJsonElement(contentJson).jsonObject
             val externalId = jsonElement["id"]?.jsonPrimitive?.content ?: "unknown"
@@ -35,20 +42,21 @@ ProjectRepository @Inject constructor(
                 existingProject.copy(
                     name = name,
                     contentJson = contentJson,
+                    categoryId = categoryId ?: existingProject.categoryId,
                     updatedAt = System.currentTimeMillis()
                 )
             } else {
                 ProjectEntity(
                     externalId = externalId,
                     name = name,
-                    contentJson = contentJson
+                    contentJson = contentJson,
+                    categoryId = categoryId
                 )
             }
             
             projectDao.upsertProject(projectEntity)
         } catch (e: Exception) {
             e.printStackTrace()
-            // Podrías relanzar o manejar el error según la política del proyecto
         }
     }
 

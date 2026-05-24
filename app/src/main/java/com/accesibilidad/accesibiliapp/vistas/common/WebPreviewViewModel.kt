@@ -3,6 +3,7 @@ package com.accesibilidad.accesibiliapp.vistas.common
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
+import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,8 @@ data class BridgeConfig(
 
 @HiltViewModel
 class WebPreviewViewModel @Inject constructor(
-    private val projectRepository: ProjectRepository
+    private val projectRepository: ProjectRepository,
+    private val captureRepository: CaptureRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<WebPreviewUiState>(WebPreviewUiState.Loading)
@@ -44,7 +46,8 @@ class WebPreviewViewModel @Inject constructor(
 
     fun saveProject(json: String) {
         viewModelScope.launch {
-            projectRepository.saveProjectFromJson(json)
+            val currentCategoryId = captureRepository.categoryId.value
+            projectRepository.saveProjectFromJson(json, currentCategoryId)
             // Aquí podrías actualizar el estado para mostrar un "Guardado exitoso" momentáneo
         }
     }

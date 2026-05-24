@@ -19,6 +19,7 @@ import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
 import com.accesibilidad.accesibiliapp.vistas.curation.BoundingBoxCurationScreen
 import com.accesibilidad.accesibiliapp.vistas.report.details.ReportDetailsScreen
 import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
+import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
 import com.accesibilidad.accesibiliapp.vistas.review.HeuristicReviewScreen
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
@@ -55,14 +56,28 @@ fun Screen() {
 
     NavHost(
         navController = navController,
-        startDestination = "reports"
+        startDestination = "projectList"
     ) {
-        // WebView para pruebas de portabilidad
-        composable("webPreview") {
-            WebPreviewScreen()
+        // Vista de Proyectos agrupados por Categorías
+        composable("projectList") {
+            ProjectListScreen(navController = navController)
         }
 
-        // Lista de reportes (Home)
+        // WebView para el editor Svelte
+        composable(
+            route = "webPreview?projectId={projectId}",
+            arguments = listOf(
+                navArgument("projectId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) { backStackEntry ->
+            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
+            WebPreviewScreen(projectId = projectId)
+        }
+
+        // Lista de reportes (Legacy)
         composable("reports") {
             ReportListScreen(navController = navController)
         }

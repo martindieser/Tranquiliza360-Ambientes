@@ -52,24 +52,36 @@ fun WebPreviewScreen(
                             WebView.setWebContentsDebuggingEnabled(true)
 
                             // Inyectar Interfaz
+                            val webViewInstance = this
                             addJavascriptInterface(object {
                                 @JavascriptInterface
                                 fun saveProject(json: String) {
                                     Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
                                     viewModel.saveProject(json)
                                 }
-                            }, "AndroidInterface")
 
-                            webViewClient = object : WebViewClient() {
-                                override fun onPageFinished(view: WebView?, url: String?) {
-                                    super.onPageFinished(view, url)
-                                    // Cargar el proyecto cuando la página esté lista
-                                    state.project?.let { project ->
-                                        val script = "window.loadFromKotlin('${viewModel.getInitialProjectJson()}', ${viewModel.getBridgeConfigJson()})"
-                                        view?.evaluateJavascript(script, null)
+                                @JavascriptInterface
+                                fun onEditorReady() {
+                                    Log.d("WebPreview", "Editor is ready, loading project...")
+                                    val projectJson = state.project?.contentJson ?: viewModel.getInitialProjectJson()
+                                    val safeProjectJson = projectJson.replace("'", "\\'")
+                                    val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
+                                    
+                                    // evaluateJavascript debe ejecutarse en el hilo principal (UI thread)
+                                    webViewInstance.post {
+                                        Log.d("WebPreview", "Calling loadFromKotlin from onEditorReady")
+                                        webViewInstance.evaluateJavascript(script, null)
                                     }
                                 }
-                            }
+                            }, "AndroidInterface")
+
+                            /*webViewClient = object : WebViewClient() {
+                                override fun onPageFinished(view: WebView?, url: String?) {
+                                    super.onPageFinished(view, url)
+                                    // Cargar el proyecto cuando la página esté lista (aunque sea un proyecto nuevo/null)
+
+                                }
+                            }*/
 
                             webChromeClient = object : WebChromeClient() {
                                 override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
