@@ -72,7 +72,15 @@ fun WebPreviewScreen(
                                 @JavascriptInterface
                                 fun onEditorReady() {
                                     Log.d("WebPreview", "Editor is ready, loading project...")
-                                    val projectJson = state.project?.contentJson ?: viewModel.getInitialProjectJson()
+                                    
+                                    // Acceder al estado actual del ViewModel para evitar capturar estado antiguo
+                                    val currentState = viewModel.uiState.value
+                                    val projectJson = if (currentState is WebPreviewUiState.Success) {
+                                        currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
+                                    } else {
+                                        viewModel.getInitialProjectJson()
+                                    }
+
                                     val safeProjectJson = projectJson.replace("'", "\\'")
                                     val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
                                     
