@@ -74,7 +74,12 @@ fun Screen() {
             )
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            WebPreviewScreen(projectId = projectId)
+            WebPreviewScreen(
+                projectId = projectId,
+                onNavigateNext = {
+                    navController.popBackStack()
+                }
+            )
         }
 
         // Lista de reportes (Legacy)

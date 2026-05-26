@@ -21,7 +21,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 fun WebPreviewScreen(
     projectId: Long? = -1L,
     viewModel: WebPreviewViewModel = hiltViewModel(),
-    url: String = "http://192.168.0.2:5173/editor"
+    url: String = "http://192.168.0.2:5173/editor",
+    onNavigateNext: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -58,6 +59,14 @@ fun WebPreviewScreen(
                                 fun saveProject(json: String) {
                                     Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
                                     viewModel.saveProject(json)
+                                }
+
+                                @JavascriptInterface
+                                fun onNextStep() {
+                                    Log.d("WebPreview", "User clicked Next in Web")
+                                    webViewInstance.post {
+                                        onNavigateNext()
+                                    }
                                 }
 
                                 @JavascriptInterface
