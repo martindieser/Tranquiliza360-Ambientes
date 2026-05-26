@@ -5,6 +5,8 @@ import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
@@ -16,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import kotlinx.coroutines.launch
 
 @Composable
@@ -43,6 +47,10 @@ fun WebPreviewScreen(
             is WebPreviewUiState.Success -> {
                 AndroidView(
                     factory = { context ->
+                        val assetLoader = WebViewAssetLoader.Builder()
+                            .addPathHandler("/assets/", AssetsPathHandler(context))
+                            .build()
+
                         WebView(context).apply {
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -51,6 +59,8 @@ fun WebPreviewScreen(
                             
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
+                            settings.allowFileAccess = true
+                            settings.allowContentAccess = true
 
                             WebView.setWebContentsDebuggingEnabled(true)
 
@@ -97,13 +107,22 @@ fun WebPreviewScreen(
                                 }
                             }, "AndroidInterface")
 
-                            /*webViewClient = object : WebViewClient() {
-                                override fun onPageFinished(view: WebView?, url: String?) {
-                                    super.onPageFinished(view, url)
-                                    // Cargar el proyecto cuando la página esté lista (aunque sea un proyecto nuevo/null)
-
+                            webViewClient = object : WebViewClient() {
+                                override fun shouldInterceptRequest(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): WebResourceResponse? {
+                                    val response = request?.let { assetLoader.shouldInterceptRequest(it.url) }
+                                    if (response != null) {
+                                        val headers = response.responseHeaders?.toMutableMap() ?: mutableMapOf()
+                                        headers["Access-Control-Allow-Origin"] = "*"
+                                        headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
+                                        headers["Access-Control-Allow-Headers"] = "*"
+                                        response.responseHeaders = headers
+                                    }
+                                    return response
                                 }
-                            }*/
+                            }
 
                             webChromeClient = object : WebChromeClient() {
                                 override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {

@@ -92,6 +92,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.navigation.common)
     implementation(libs.androidx.navigation.runtime)
+    implementation(libs.androidx.webkit)
 
     // Hilt
     implementation(libs.hilt.android)

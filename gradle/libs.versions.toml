@@ -29,12 +29,18 @@ activity = "1.12.2"
 navigationCommon = "2.9.6"
 navigationRuntime = "2.9.6"
 navigationCompose = "2.9.6"
+webkit = "1.12.1"
 
 litert = "1.4.1"
 turbine="1.2.1"
 
 
 [libraries]
+
+# Webkit
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+
+
 # Core
 androidx-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core", version.ref = "materialIconsCore" }
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version.ref = "materialIconsCore" }
