@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ProjectDao {
     @Upsert
-    suspend fun upsertProject(project: ProjectEntity)
+    suspend fun upsertProject(project: ProjectEntity): Long
 
     @Query("SELECT * FROM projects WHERE id = :id")
     fun getProjectById(id: Long): Flow<ProjectEntity?>

@@ -16,15 +16,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun WebPreviewScreen(
     projectId: Long? = -1L,
     viewModel: WebPreviewViewModel = hiltViewModel(),
     url: String = "http://192.168.0.2:5173/editor",
-    onNavigateNext: () -> Unit = {}
+    onNavigateNext: (Long) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(projectId) {
         viewModel.loadProject(projectId)
@@ -58,14 +60,17 @@ fun WebPreviewScreen(
                                 @JavascriptInterface
                                 fun saveProject(json: String) {
                                     Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
-                                    viewModel.saveProject(json)
+                                    scope.launch {
+                                        viewModel.saveProject(json)
+                                    }
                                 }
 
                                 @JavascriptInterface
                                 fun onNextStep() {
                                     Log.d("WebPreview", "User clicked Next in Web")
                                     webViewInstance.post {
-                                        onNavigateNext()
+                                        val id = projectId ?: -1L
+                                        onNavigateNext(id)
                                     }
                                 }
 

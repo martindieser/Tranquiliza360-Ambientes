@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.data.deteccion.DetectionResult
 import com.accesibilidad.accesibiliapp.data.entity.IssueWithBarriers
 import com.accesibilidad.accesibiliapp.data.entity.ReportEntity
@@ -32,35 +33,22 @@ class HeuristicReviewViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // 2. Issues descartados manualmente por el usuario
-    private val _dismissedIssues = MutableStateFlow<Set<IssueWithBarriers>>(emptySet())
+    // MODIFICADO: Usamos GraphIssue para mantener consistencia con allIssues y evitar errores de tipos
+    private val _dismissedIssues = MutableStateFlow<Set<GraphIssue>>(emptySet())
     val dismissedIssues = _dismissedIssues.asStateFlow()
 
     // 3. LOGICA CENTRAL: Cálculo de Issues
     // Combinamos el resultado de la detección con la lista de heurísticas disponibles en la BD.
-    val allIssues: StateFlow<Map<String, List<IssueWithBarriers>>> = combine(
+    // NOTA: Se comenta temporalmente la lógica de YOLO para favorecer el flujo de Grafos.
+    val allIssues: StateFlow<Map<String, List<GraphIssue>>> = combine(
         detectionResult,
         heuristicsRepository.getAll() //
     ) { result, heuristicsList ->
-        // Si no hay detección o no hay heurísticas cargadas, devolvemos mapa vacío
-        if (result == null || heuristicsList.isEmpty()) {
-            emptyMap()
-        } else {
-            // Obtenemos las cajas de la detección actual
-            val boxes = result.boundingBoxes
-
-            // Para cada heurística, calculamos los issues pasando las cajas
-            heuristicsList.associate { heuristic ->
-                // Aquí ocurre la magia: la heurística procesa las cajas y devuelve issues
-                val calculatedIssues = heuristic.calcular(boxes)
-
-                // Mapeamos: Nombre de Heurística -> Lista de Issues calculados
-                heuristic.name to calculatedIssues
-            }.filterValues { it.isNotEmpty() } // (Opcional) Limpiamos las que no detectaron nada
-        }
+        emptyMap<String, List<GraphIssue>>()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     // 4. Filtrado para la UI (Issues totales MENOS los descartados)
-    val issues: StateFlow<Map<String, List<IssueWithBarriers>>> = combine(allIssues, dismissedIssues) { all, dismissed ->
+    val issues: StateFlow<Map<String, List<GraphIssue>>> = combine(allIssues, dismissedIssues) { all, dismissed ->
         all.mapValues { (_, heuristicIssues) ->
             heuristicIssues.filter { !dismissed.contains(it) }
         }.filterValues { it.isNotEmpty() }
@@ -93,7 +81,8 @@ class HeuristicReviewViewModel @Inject constructor(
     suspend fun generateReport(reportName: String): Long? {
         val currentCategoryId = captureRepository.categoryId.value
         val currentBitmap = captureRepository.detectionResult.value?.bitmap
-        val activeIssues = issues.value.values.flatten()
+        // MODIFICADO: Mapeo temporal para que compile (aunque este flujo no se use)
+        val activeIssues = emptyList<IssueWithBarriers>()
 
         return withContext(Dispatchers.IO) {
             try {

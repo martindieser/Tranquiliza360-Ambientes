@@ -1,9 +1,7 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
-import com.accesibilidad.accesibiliapp.data.deteccion.BoundingBox
-import com.accesibilidad.accesibiliapp.data.entity.Barrier
-import com.accesibilidad.accesibiliapp.data.entity.Issue
-import com.accesibilidad.accesibiliapp.data.entity.IssueWithBarriers
+import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
+import com.accesibilidad.accesibiliapp.data.entity.graph.ProjectGraph
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -18,27 +16,31 @@ data class ExistenceHeuristic(
     val scoreMissing: Float
 ) : Heuristic {
 
-    override fun calcular(barriers: List<BoundingBox>): List<IssueWithBarriers> {
-        val issues = mutableListOf<IssueWithBarriers>()
+    override fun calcular(graph: ProjectGraph): List<GraphIssue> {
+        val issues = mutableListOf<GraphIssue>()
 
-        // Buscamos si alguno de los objetos detectados está en nuestra lista de targets
-        val detectedTargets = barriers.filter { it.clsName in targets }
+        // Buscamos nodos cuyo tipo coincida con nuestros targets
+        val detectedNodes = graph.nodes.values.filter { it.type in targets }
 
-        if (detectedTargets.isNotEmpty()) {
-            // Si existe, creamos un Issue por cada hallazgo
-            detectedTargets.forEach { box ->
-                val issue = Issue(
-                    id = 0,
-                    reportId = 0,
+        if (detectedNodes.isNotEmpty()) {
+            // Si existen, creamos un hallazgo que agrupa los IDs de los nodos encontrados
+            issues.add(
+                GraphIssue(
                     type = "existencia",
                     desc = desc,
-                    score = scorePresent
+                    score = scorePresent,
+                    nodeBarriers = detectedNodes.map { it.id }
                 )
-                val barrier = Barrier(boundingBox = box)
-                issues.add(IssueWithBarriers(issue, listOf(barrier)))
-            }
+            )
         } else {
-            // Lógica opcional: Si no existe y debería, podrías reportar el scoreMissing aquí
+            // Si no hay ninguno, podríamos reportar que falta
+            issues.add(
+                GraphIssue(
+                    type = "existencia_ausente",
+                    desc = "No se encontró: $name",
+                    score = scoreMissing
+                )
+            )
         }
 
         return issues

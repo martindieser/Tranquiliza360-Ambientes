@@ -12,6 +12,7 @@ import com.accesibilidad.accesibiliapp.vistas.common.ImageOverlayDialog
 import com.accesibilidad.accesibiliapp.vistas.review.components.ReportNameDialog
 import com.accesibilidad.accesibiliapp.vistas.review.components.ReviewTopBar
 import com.accesibilidad.accesibiliapp.vistas.review.components.HeuristicList
+import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import kotlinx.coroutines.launch
 
 @Composable
@@ -44,6 +45,9 @@ fun HeuristicReviewScreen(
         }
     ) { paddingValues ->
 
+        // NOTA: Se comenta temporalmente la lista de hallazgos en esta pantalla
+        // ya que HeuristicList espera IssueWithBarriers y ahora tenemos GraphIssue.
+        /*
         HeuristicList(
             modifier = Modifier.padding(paddingValues),
             allIssues = allIssues,
@@ -61,6 +65,7 @@ fun HeuristicReviewScreen(
                 }
             }
         )
+        */
     }
 
     // --- Dialogs ---
@@ -69,7 +74,6 @@ fun HeuristicReviewScreen(
         ReportNameDialog(
             onDismiss = { showNameReportDialog = false },
             onConfirm = { reportName ->
-                // Keep the async logic here in the Screen, the Dialog shouldn't know about Coroutines
                 scope.launch {
                     val reportId = viewModel.generateReport(reportName)
                     if (reportId != null) {
@@ -87,13 +91,8 @@ fun HeuristicReviewScreen(
 
     // Logic for the Overlay is now cleaner
     if (showImageOverlayDialog && image != null) {
-        // Calculate boxes only when dialog is shown
-        val boundingBoxes = remember(selectedHeuristicName, issuesByHeuristic) {
-            issuesByHeuristic[selectedHeuristicName]
-                ?.flatMap { it.barriers }
-                ?.map { it.toBoundingBox() }
-                ?: emptyList()
-        }
+        // Los GraphIssues no tienen BoundingBoxes de imagen, así que pasamos lista vacía
+        val boundingBoxes = emptyList<com.accesibilidad.accesibiliapp.data.deteccion.BoundingBox>()
 
         ImageOverlayDialog(
             imageBitmap = image,

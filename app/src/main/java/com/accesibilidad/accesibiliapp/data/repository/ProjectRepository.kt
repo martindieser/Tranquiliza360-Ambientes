@@ -29,7 +29,7 @@ class ProjectRepository @Inject constructor(
 
     fun getProjectById(id: Long): Flow<ProjectEntity?> = projectDao.getProjectById(id)
 
-    suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null) = withContext(Dispatchers.IO) {
+    suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null): Long? = withContext(Dispatchers.IO) {
         try {
             val jsonElement = json.parseToJsonElement(contentJson).jsonObject
             val externalId = jsonElement["id"]?.jsonPrimitive?.content ?: "unknown"
@@ -57,6 +57,7 @@ class ProjectRepository @Inject constructor(
             projectDao.upsertProject(projectEntity)
         } catch (e: Exception) {
             e.printStackTrace()
+            null
         }
     }
 

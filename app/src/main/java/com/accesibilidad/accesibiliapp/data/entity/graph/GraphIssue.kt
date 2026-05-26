@@ -1,0 +1,15 @@
+package com.accesibilidad.accesibiliapp.data.entity.graph
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Representa un hallazgo de accesibilidad basado en el análisis del grafo.
+ * Separado de la entidad 'Issue' de Room para evitar contaminación.
+ */
+@Serializable
+data class GraphIssue(
+    val type: String,
+    val desc: String,
+    val score: Float,
+    val nodeBarriers: List<String> = emptyList() // IDs de los nodos involucrados
+)

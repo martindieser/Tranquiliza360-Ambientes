@@ -21,6 +21,7 @@ import com.accesibilidad.accesibiliapp.vistas.report.details.ReportDetailsScreen
 import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
 import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
 import com.accesibilidad.accesibiliapp.vistas.review.HeuristicReviewScreen
+import com.accesibilidad.accesibiliapp.vistas.project.evaluation.GraphEvaluationScreen
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -76,9 +77,24 @@ fun Screen() {
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
             WebPreviewScreen(
                 projectId = projectId,
-                onNavigateNext = {
-                    navController.popBackStack()
+                onNavigateNext = { id ->
+                    navController.navigate("graphEvaluation/$id")
                 }
+            )
+        }
+
+
+        // Evaluación por Grafos
+        composable(
+            route = "graphEvaluation/{projectId}",
+            arguments = listOf(
+                navArgument("projectId") { type = NavType.LongType }
+            )
+        ) { backStackEntry ->
+            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
+            GraphEvaluationScreen(
+                navController = navController,
+                projectId = projectId
             )
         }
 

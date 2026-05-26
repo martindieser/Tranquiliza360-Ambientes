@@ -44,12 +44,9 @@ class WebPreviewViewModel @Inject constructor(
         }
     }
 
-    fun saveProject(json: String) {
-        viewModelScope.launch {
-            val currentCategoryId = captureRepository.categoryId.value
-            projectRepository.saveProjectFromJson(json, currentCategoryId)
-            // Aquí podrías actualizar el estado para mostrar un "Guardado exitoso" momentáneo
-        }
+    suspend fun saveProject(json: String): Long? {
+        val currentCategoryId = captureRepository.categoryId.value
+        return projectRepository.saveProjectFromJson(json, currentCategoryId)
     }
 
     fun getInitialProjectJson(): String {
