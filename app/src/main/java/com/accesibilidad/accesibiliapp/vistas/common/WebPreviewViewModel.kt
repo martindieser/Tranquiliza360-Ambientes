@@ -49,10 +49,11 @@ class WebPreviewViewModel @Inject constructor(
         return "{}"
     }
 
-    fun getBridgeConfigJson(): String {
+    fun getBridgeConfigJson(viewMode: String = "2d", readOnly: Boolean = false): String {
         val config = BridgeConfig(
+            viewMode = viewMode,
+            readOnly = readOnly,
             integrationMode = true,
-            readOnly = false,
             catalog = catalogManager.getBridgeCatalog()
         )
         return Json.encodeToString(config)

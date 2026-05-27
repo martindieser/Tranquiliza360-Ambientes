@@ -24,6 +24,7 @@ import com.accesibilidad.accesibiliapp.vistas.review.HeuristicReviewScreen
 import com.accesibilidad.accesibiliapp.vistas.project.evaluation.GraphEvaluationScreen
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
+import com.accesibilidad.accesibiliapp.vistas.common.Web3DPreviewScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -76,6 +77,25 @@ fun Screen() {
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
             WebPreviewScreen(
+                projectId = projectId,
+                onNavigateNext = { id ->
+                    navController.navigate("web3DPreview?projectId=$id")
+                }
+            )
+        }
+
+        // WebView para la visualización 3D interactiva
+        composable(
+            route = "web3DPreview?projectId={projectId}",
+            arguments = listOf(
+                navArgument("projectId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) { backStackEntry ->
+            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
+            Web3DPreviewScreen(
                 projectId = projectId,
                 onNavigateNext = { id ->
                     navController.navigate("graphEvaluation/$id")
