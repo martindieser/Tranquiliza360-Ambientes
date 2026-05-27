@@ -14,17 +14,22 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+
 @Module
-@InstallIn(SingletonComponent::class) // Hilt necesita saber dónde instalar el módulo
+@InstallIn(SingletonComponent::class)
 object DetectorModule {
 
     @Provides
     @Singleton
-    fun provideDetector(@ApplicationContext context: Context): Detector {
+    fun provideDetector(
+        @ApplicationContext context: Context,
+        catalogManager: CatalogManager
+    ): Detector {
         val detector = Detector(
             context,
             Constants.MODEL_PATH,
-            Constants.LABELS_PATH
+            catalogManager
         )
 
         // Se lanza la inicialización en un hilo de IO para no bloquear el inicio de la app

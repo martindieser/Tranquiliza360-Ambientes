@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
 import com.accesibilidad.accesibiliapp.data.model.BridgeConfig
-import com.accesibilidad.accesibiliapp.data.model.FurnitureCatalog
+import com.accesibilidad.accesibiliapp.data.model.CatalogManager
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class WebPreviewViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
-    private val captureRepository: CaptureRepository
+    private val captureRepository: CaptureRepository,
+    private val catalogManager: CatalogManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<WebPreviewUiState>(WebPreviewUiState.Loading)
@@ -52,7 +53,7 @@ class WebPreviewViewModel @Inject constructor(
         val config = BridgeConfig(
             integrationMode = true,
             readOnly = false,
-            catalog = FurnitureCatalog.items
+            catalog = catalogManager.getBridgeCatalog()
         )
         return Json.encodeToString(config)
     }

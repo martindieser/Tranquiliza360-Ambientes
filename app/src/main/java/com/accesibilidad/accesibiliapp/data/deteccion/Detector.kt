@@ -25,10 +25,12 @@ import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.min
 
+import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+
 class Detector(
     private val context: Context,
     private val modelPath: String,
-    private val labelPath: String?
+    private val catalogManager: CatalogManager
 ) {
 
     companion object {
@@ -64,11 +66,10 @@ class Detector(
         val model = FileUtil.loadMappedFile(context, modelPath)
         interpreter = createInterpreter(model)
 
-        var loadedLabels = MetaData.extractNamesFromMetadata(model)
+        var loadedLabels = catalogManager.getLabelsForYolo()
         if (loadedLabels.isEmpty()) {
-            loadedLabels = if (labelPath != null) {
-                MetaData.extractNamesFromLabelFile(context, labelPath)
-            } else {
+            loadedLabels = MetaData.extractNamesFromMetadata(model)
+            if (loadedLabels.isEmpty()) {
                 Log.w(TAG, "No labels found, using temp classes")
                 MetaData.TEMP_CLASSES
             }
