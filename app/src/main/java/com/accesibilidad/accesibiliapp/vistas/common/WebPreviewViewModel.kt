@@ -28,13 +28,16 @@ class WebPreviewViewModel @Inject constructor(
 
     fun loadProject(projectId: Long?) {
         viewModelScope.launch {
-            if (projectId == null || projectId == -1L) {
-                // Nuevo proyecto (vacío o con default JSON si se prefiere)
-                _uiState.value = WebPreviewUiState.Success(null)
-            } else {
-                projectRepository.getProjectById(projectId).collect { project ->
-                    _uiState.value = WebPreviewUiState.Success(project)
+            try {
+                if (projectId == null || projectId == -1L) {
+                    _uiState.value = WebPreviewUiState.Success(null)
+                } else {
+                    projectRepository.getProjectById(projectId).collect { project ->
+                        _uiState.value = WebPreviewUiState.Success(project)
+                    }
                 }
+            } catch (e: Exception) {
+                _uiState.value = WebPreviewUiState.Error(e.message ?: "Error desconocido")
             }
         }
     }
@@ -44,15 +47,12 @@ class WebPreviewViewModel @Inject constructor(
         return projectRepository.saveProjectFromJson(json, currentCategoryId)
     }
 
-    fun getInitialProjectJson(): String {
-        // Dejado vacío por ahora como se solicitó
-        return "{}"
-    }
+    fun getInitialProjectJson(): String = "{}"
 
-    fun getBridgeConfigJson(viewMode: String = "2d", readOnly: Boolean = false): String {
+    fun getBridgeConfigJson(): String {
         val config = BridgeConfig(
-            viewMode = viewMode,
-            readOnly = readOnly,
+            viewMode = "2d",
+            readOnly = false,
             integrationMode = true,
             catalog = catalogManager.getBridgeCatalog()
         )

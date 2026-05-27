@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GraphIssue(
     val type: String,
-    val desc: String,
+    val desc: String,           // Descripción general de la normativa
+    val warning: String = "",    // Por qué es un problema (mensaje de alerta)
+    val fix: String = "",        // Sugerencia de mejora
     val score: Float,
     val nodeBarriers: List<String> = emptyList() // IDs de los nodos involucrados
 )

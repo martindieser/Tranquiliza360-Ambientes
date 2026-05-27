@@ -8,23 +8,23 @@ import androidx.compose.ui.graphics.Color
 
 // Define tus colores personalizados
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF6200EE),
+    primary = Color(0xFF000000),         // ← Negro para elementos primarios
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF3700B3),
+    primaryContainer = Color(0xFF333333), // ← Gris oscuro
     onPrimaryContainer = Color.White,
-    secondary = Color(0xFF03DAC6),
-    onSecondary = Color.Black,
-    background = Color.White,           // ← Fondo blanco
-    onBackground = Color.Black,         // ← Texto negro sobre fondo
-    surface = Color.White,              // ← Superficies blancas
-    onSurface = Color.Black,            // ← Texto negro sobre superficies
+    secondary = Color(0xFF666666),       // ← Gris medio
+    onSecondary = Color.White,
+    background = Color.White,
+    onBackground = Color.Black,
+    surface = Color.White,
+    onSurface = Color.Black,
     error = Color(0xFFB00020),
     onError = Color.White
 )
 
 // Opcional: tema oscuro
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFBB86FC),
+    primary = Color.White,
     onPrimary = Color.Black,
     background = Color(0xFF121212),
     onBackground = Color.White,
