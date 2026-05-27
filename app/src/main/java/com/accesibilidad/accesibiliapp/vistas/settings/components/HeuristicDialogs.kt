@@ -21,11 +21,13 @@ import kotlinx.serialization.json.jsonPrimitive
 fun AddEditHeuristicDialog(
     heuristicToEdit: Heuristic?,
     labels: List<String>,
+    labelToIdMap: Map<String, String>,
     onDismiss: () -> Unit,
     onSave: (Heuristic) -> Unit
 ) {
-    // Instanciamos la fábrica una sola vez cuando cambian las etiquetas
+    // Instanciamos la fábrica con los nombres mostrados (labels)
     val factory = remember(labels) { HeuristicFactory(labels) }
+    val idToLabelMap = remember(labelToIdMap) { labelToIdMap.entries.associate { it.value to it.key } }
     val isEditing = heuristicToEdit != null
 
     // Estado del Tipo de Heurística
@@ -42,7 +44,8 @@ fun AddEditHeuristicDialog(
     // Efecto para cargar datos iniciales (Crear vs Editar)
     LaunchedEffect(heuristicToEdit, selectedType) {
         inputValues = if (isEditing && heuristicToEdit != null && heuristicToEdit::class.simpleName == selectedType) {
-            heuristicToMap(heuristicToEdit) // Lógica extraída abajo
+            // Pasamos idToLabelMap para que convierta IDs técnicos en nombres para la UI
+            heuristicToMap(heuristicToEdit, idToLabelMap) 
         } else {
             factory.getDefaultsFor(selectedType)
         }
@@ -55,15 +58,25 @@ fun AddEditHeuristicDialog(
         showCancelButton = true,
         onConfirm = {
             try {
-                val newHeuristic = factory.create(selectedType, inputValues)
+                // Mapeamos los nombres seleccionados en el formulario a sus IDs técnicos antes de crear el objeto
+                val valuesWithIds = inputValues.toMutableMap().apply {
+                    this["targets"]?.let { targetsStr ->
+                        val ids = targetsStr.split(",")
+                            .map { it.trim() }
+                            .map { labelToIdMap[it] ?: it } // Si no está en el mapa, dejamos lo que hay
+                            .joinToString(",")
+                        put("targets", ids)
+                    }
+                }
+                val newHeuristic = factory.create(selectedType, valuesWithIds)
                 onSave(newHeuristic)
                 onDismiss()
             } catch (e: Exception) {
-                e.printStackTrace() // Manejo de error básico
+                e.printStackTrace()
             }
         }
     ) {
-        // Selector de Tipo (Solo visible si creamos una nueva, o podrías permitir cambiarlo)
+        // Selector de Tipo
         if (!isEditing) {
             HeuristicTypeSelector(
                 types = factory.getHeuristicTypes(),
@@ -153,7 +166,7 @@ private fun HeuristicTypeSelector(
 }
 
 // Lógica pura: Convierte el objeto Heuristic a Map<String, String> para la UI
-private fun heuristicToMap(heuristic: Heuristic): Map<String, String> {
+private fun heuristicToMap(heuristic: Heuristic, idToLabelMap: Map<String, String>): Map<String, String> {
     return try {
         val jsonString = json.encodeToString(PolymorphicSerializer(Heuristic::class), heuristic)
         val jsonElement = json.parseToJsonElement(jsonString).jsonObject
@@ -161,6 +174,13 @@ private fun heuristicToMap(heuristic: Heuristic): Map<String, String> {
         jsonElement.mapValues { entry ->
             val value = entry.value
             when {
+                entry.key == "targets" && value is JsonArray -> {
+                    // Convertimos IDs técnicos de vuelta a nombres legibles para el formulario
+                    value.joinToString(",") { 
+                        val id = it.jsonPrimitive.content
+                        idToLabelMap[id] ?: id
+                    }
+                }
                 value is JsonPrimitive -> value.content
                 value is JsonArray -> value.joinToString(",") { it.jsonPrimitive.content }
                 else -> value.toString()

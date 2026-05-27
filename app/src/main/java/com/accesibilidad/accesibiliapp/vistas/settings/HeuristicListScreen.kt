@@ -57,6 +57,7 @@ fun HeuristicListScreen(
         AddEditHeuristicDialog(
             heuristicToEdit = heuristicToEdit,
             labels = labels,
+            labelToIdMap = viewModel.labelToIdMap,
             onDismiss = { showAddEditDialog = false },
             onSave = { heuristic ->
                 viewModel.add(heuristic) // El repositorio maneja si es update o insert por el ID

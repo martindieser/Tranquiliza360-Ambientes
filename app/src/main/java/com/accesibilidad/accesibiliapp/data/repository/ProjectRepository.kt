@@ -31,6 +31,7 @@ class ProjectRepository @Inject constructor(
 
     suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null): Long? = withContext(Dispatchers.IO) {
         try {
+            android.util.Log.d("ProjectRepository", "Guardando proyecto desde JSON: $contentJson")
             val jsonElement = json.parseToJsonElement(contentJson).jsonObject
             val externalId = jsonElement["id"]?.jsonPrimitive?.content ?: "unknown"
             val name = jsonElement["name"]?.jsonPrimitive?.content ?: "Untitled Project"
