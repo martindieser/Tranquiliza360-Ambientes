@@ -50,11 +50,12 @@ class WebPreviewViewModel @Inject constructor(
     fun getInitialProjectJson(): String = "{}"
 
     fun getBridgeConfigJson(): String {
+        val recordedLabels = captureRepository.recordedLabels.value
         val config = BridgeConfig(
             viewMode = "2d",
             readOnly = false,
             integrationMode = true,
-            catalog = catalogManager.getBridgeCatalog()
+            catalog = catalogManager.getBridgeCatalog(recordedLabels)
         )
         return Json.encodeToString(config)
     }

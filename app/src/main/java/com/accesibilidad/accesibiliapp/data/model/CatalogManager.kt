@@ -73,9 +73,16 @@ class CatalogManager @Inject constructor(
 
     /**
      * Devuelve el catálogo formateado para el WebView (Svelte).
+     * Opcionalmente filtra por etiquetas detectadas.
      */
-    fun getBridgeCatalog(): List<FurnitureDef> {
-        return items.map { item ->
+    fun getBridgeCatalog(filterLabels: Set<String> = emptySet()): List<FurnitureDef> {
+        val itemsToFormat = if (filterLabels.isEmpty()) {
+            items
+        } else {
+            items.filter { it.yoloLabel in filterLabels }
+        }
+
+        return itemsToFormat.map { item ->
             FurnitureDef(
                 id = item.id,
                 name = item.name,

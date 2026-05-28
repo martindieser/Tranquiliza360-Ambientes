@@ -80,7 +80,7 @@ fun ProjectListScreen(
             items(projects, key = { "proj_${it.id}" }) { project ->
                 StyledListItem(
                     onClick = { 
-                        navController.navigate("webPreview?projectId=${project.id}") 
+                        navController.navigate("webPreviewRecording?projectId=${project.id}") 
                     }
                 ) {
                     Column {
@@ -133,7 +133,7 @@ fun ProjectListScreen(
             },
             onWebPreviewClick = {
                 showImageSourceDialog = false
-                navController.navigate("webPreview")
+                navController.navigate("webPreviewRecording")
             }
         )
     }

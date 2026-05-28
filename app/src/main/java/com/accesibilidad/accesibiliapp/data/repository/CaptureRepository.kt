@@ -20,11 +20,18 @@ class CaptureRepository @Inject constructor() {
     private val _detectionResult = MutableStateFlow<DetectionResult?>(null)
     val detectionResult = _detectionResult.asStateFlow()
 
+    private val _recordedLabels = MutableStateFlow<Set<String>>(emptySet())
+    val recordedLabels = _recordedLabels.asStateFlow()
+
     private val _originalDetectionResult = MutableStateFlow<DetectionResult?>(null)
 
     fun setCategoryId(id: Long?) { _categoryId.value = id }
 
     fun setImageUri(uri: Uri?) { _imageUri.value = uri }
+
+    fun setRecordedLabels(labels: Set<String>) {
+        _recordedLabels.value = labels
+    }
 
     fun setDetectionResult(result: DetectionResult) {
         if (_originalDetectionResult.value == null) {

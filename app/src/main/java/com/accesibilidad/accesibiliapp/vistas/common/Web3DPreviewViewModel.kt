@@ -7,6 +7,7 @@ import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.data.entity.graph.ProjectGraph
 import com.accesibilidad.accesibiliapp.data.model.BridgeConfig
 import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +21,8 @@ import javax.inject.Inject
 class Web3DPreviewViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
     private val catalogManager: CatalogManager,
-    private val heuristicRepository: HeuristicRepository
+    private val heuristicRepository: HeuristicRepository,
+    private val captureRepository: CaptureRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<Web3DPreviewUiState>(Web3DPreviewUiState.Loading)
@@ -81,11 +83,12 @@ class Web3DPreviewViewModel @Inject constructor(
     fun getInitialProjectJson(): String = "{}"
 
     fun getBridgeConfigJson(): String {
+        val recordedLabels = captureRepository.recordedLabels.value
         val config = BridgeConfig(
             viewMode = "3d",
             readOnly = true,
             integrationMode = true,
-            catalog = catalogManager.getBridgeCatalog()
+            catalog = catalogManager.getBridgeCatalog(recordedLabels)
         )
         return Json.encodeToString(config)
     }

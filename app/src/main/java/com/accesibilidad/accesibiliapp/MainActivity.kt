@@ -25,6 +25,8 @@ import com.accesibilidad.accesibiliapp.vistas.project.evaluation.GraphEvaluation
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.common.Web3DPreviewScreen
+import com.accesibilidad.accesibiliapp.vistas.common.recording.WebPreviewRecordingScreen
+import com.accesibilidad.accesibiliapp.vistas.common.recording.WebPreviewCurationScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -63,6 +65,40 @@ fun Screen() {
         // Vista de Proyectos agrupados por Categorías
         composable("projectList") {
             ProjectListScreen(navController = navController)
+        }
+
+        // Pantalla intermedia de grabación para WebView
+        composable(
+            route = "webPreviewRecording?projectId={projectId}",
+            arguments = listOf(
+                navArgument("projectId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) { backStackEntry ->
+            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
+            WebPreviewRecordingScreen(
+                navController = navController,
+                projectId = projectId
+            )
+        }
+
+        // Pantalla de curación de objetos grabados
+        composable(
+            route = "webPreviewCuration?projectId={projectId}",
+            arguments = listOf(
+                navArgument("projectId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) { backStackEntry ->
+            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
+            WebPreviewCurationScreen(
+                navController = navController,
+                projectId = projectId
+            )
         }
 
         // WebView para el editor Svelte
