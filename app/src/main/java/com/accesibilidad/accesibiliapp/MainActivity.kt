@@ -27,7 +27,9 @@ import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.common.Web3DPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.common.recording.WebPreviewRecordingScreen
 import com.accesibilidad.accesibiliapp.vistas.common.recording.WebPreviewCurationScreen
+import com.accesibilidad.accesibiliapp.vistas.unifiedreport.UnifiedReportListScreen
 import dagger.hilt.android.AndroidEntryPoint
+
 
 /**
  * Main activity for the AccesibiliApp.
@@ -122,21 +124,41 @@ fun Screen() {
 
         // WebView para la visualización 3D interactiva
         composable(
-            route = "web3DPreview?projectId={projectId}",
+            route = "web3DPreview?projectId={projectId}&unifiedReportId={unifiedReportId}",
             arguments = listOf(
                 navArgument("projectId") {
                     type = NavType.LongType
                     defaultValue = -1L
+                },
+                navArgument("unifiedReportId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
                 }
             )
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
+            val unifiedReportIdStr = backStackEntry.arguments?.getString("unifiedReportId")
+            val unifiedReportId = unifiedReportIdStr?.toLongOrNull()
+            
             Web3DPreviewScreen(
                 projectId = projectId,
+                unifiedReportId = unifiedReportId,
                 onNavigateNext = { id ->
-                    navController.navigate("graphEvaluation/$id")
+                    if (id == -1L) {
+                        navController.navigate("projectList") {
+                            popUpTo("projectList") { inclusive = true }
+                        }
+                    } else {
+                        navController.navigate("graphEvaluation/$id")
+                    }
                 }
             )
+        }
+
+        // Lista de reportes unificados
+        composable("unifiedReportList") {
+            UnifiedReportListScreen(navController = navController)
         }
 
 

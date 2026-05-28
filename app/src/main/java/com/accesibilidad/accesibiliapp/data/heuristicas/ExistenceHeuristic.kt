@@ -34,6 +34,7 @@ data class ExistenceHeuristic(
             // Si existen, creamos un hallazgo que agrupa los IDs de los nodos encontrados
             issues.add(
                 GraphIssue(
+                    ruleId = id,
                     type = "existencia",
                     desc = desc,
                     score = scorePresent,

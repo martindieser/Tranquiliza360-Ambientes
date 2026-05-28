@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
@@ -46,11 +47,13 @@ import org.json.JSONObject
 @Composable
 fun Web3DPreviewScreen(
     projectId: Long? = -1L,
+    unifiedReportId: Long? = null,
     viewModel: Web3DPreviewViewModel = hiltViewModel(),
     url: String = "http://192.168.0.2:5173/preview",
     onNavigateNext: (Long) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isSavedReport by viewModel.isSavedReport.collectAsState()
     val issuesMap by viewModel.objectIssuesMap.collectAsState()
     val scope = rememberCoroutineScope()
     
@@ -62,11 +65,21 @@ fun Web3DPreviewScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
 
+    // Estado para el diálogo de guardado
+    var showSaveDialog by remember { mutableStateOf(false) }
+    var reportName by remember { mutableStateOf("") }
+
     // Issues reactivas para el objeto seleccionado
     val selectedIssues = issuesMap[selectedObjectId] ?: emptyList()
 
-    LaunchedEffect(projectId) {
-        viewModel.loadProject(projectId)
+    LaunchedEffect(projectId, unifiedReportId) {
+        viewModel.loadProject(projectId, unifiedReportId)
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.navigationEvent.collect {
+            onNavigateNext(-1L)
+        }
     }
 
     // Efecto reactivo para el resaltado 3D
@@ -297,6 +310,51 @@ fun Web3DPreviewScreen(
                     }
                 }
             }
+        }
+
+        // Botón Guardar Reporte (Solo si no es un reporte ya guardado)
+        if (!isSavedReport) {
+            FloatingActionButton(
+                onClick = {
+                    reportName = "Reporte ${System.currentTimeMillis() % 10000}"
+                    showSaveDialog = true
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(32.dp),
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = Color.White
+            ) {
+                Icon(Icons.Default.Check, contentDescription = "Guardar Reporte Final")
+            }
+        }
+
+        if (showSaveDialog) {
+            AlertDialog(
+                onDismissRequest = { showSaveDialog = false },
+                title = { Text("Guardar Reporte Final") },
+                text = {
+                    OutlinedTextField(
+                        value = reportName,
+                        onValueChange = { reportName = it },
+                        label = { Text("Nombre del Reporte") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                confirmButton = {
+                    Button(onClick = {
+                        viewModel.saveReport(reportName)
+                        showSaveDialog = false
+                    }) {
+                        Text("GUARDAR")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showSaveDialog = false }) {
+                        Text("CANCELAR")
+                    }
+                }
+            )
         }
     }
 }

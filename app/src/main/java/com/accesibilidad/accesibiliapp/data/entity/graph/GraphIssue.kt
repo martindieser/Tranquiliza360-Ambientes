@@ -11,6 +11,7 @@ import java.util.UUID
 @Serializable
 data class GraphIssue(
     val id: String = UUID.randomUUID().toString(), // ID único para tracking/dismissal
+    val ruleId: String = "", // Identificador de la regla heurística
     val type: String,
     val desc: String,           // Descripción general de la normativa
     val warning: String = "",    // Por qué es un problema (mensaje de alerta)

@@ -8,10 +8,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import com.accesibilidad.accesibiliapp.data.dao.CategoryDao
-import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
-import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
-import com.accesibilidad.accesibiliapp.data.dao.ReportDao
+import com.accesibilidad.accesibiliapp.data.dao.*
 import javax.inject.Singleton
 
 @Module
@@ -41,4 +38,7 @@ object DatabaseModule {
 
     @Provides
     fun provideProjectDao(db: AppDatabase): ProjectDao = db.projectDao()
+
+    @Provides
+    fun provideUnifiedReportDao(db: AppDatabase): UnifiedReportDao = db.unifiedReportDao()
 }

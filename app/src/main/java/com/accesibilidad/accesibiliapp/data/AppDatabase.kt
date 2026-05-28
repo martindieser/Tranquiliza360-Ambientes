@@ -7,12 +7,9 @@ import com.accesibilidad.accesibiliapp.data.dao.CategoryDao
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
 import com.accesibilidad.accesibiliapp.data.dao.ReportDao
-import com.accesibilidad.accesibiliapp.data.entity.Barrier
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.HeuristicEntity
-import com.accesibilidad.accesibiliapp.data.entity.Issue
-import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.ReportMetadata
+import com.accesibilidad.accesibiliapp.data.dao.UnifiedReportDao
+import com.accesibilidad.accesibiliapp.data.entity.*
+import com.accesibilidad.accesibiliapp.data.entity.newreport.*
 
 @Database(
     entities = [
@@ -21,9 +18,12 @@ import com.accesibilidad.accesibiliapp.data.entity.ReportMetadata
         ReportMetadata::class,
         Issue::class,
         Barrier::class,
-        ProjectEntity::class
+        ProjectEntity::class,
+        UnifiedReportEntity::class,
+        UnifiedIssueEntity::class,
+        UnifiedNodeRefEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,4 +31,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun heuristicDao(): HeuristicDao
     abstract fun reportDao(): ReportDao
     abstract fun projectDao(): ProjectDao
+    abstract fun unifiedReportDao(): UnifiedReportDao
 }
