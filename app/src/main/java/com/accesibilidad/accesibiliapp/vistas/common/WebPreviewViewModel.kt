@@ -43,11 +43,12 @@ class WebPreviewViewModel @Inject constructor(
     }
 
     suspend fun saveProject(json: String): Long? {
+        captureRepository.setCurrentProjectJson(json)
         val currentCategoryId = captureRepository.categoryId.value
         return projectRepository.saveProjectFromJson(json, currentCategoryId)
     }
 
-    fun getInitialProjectJson(): String = "{}"
+    fun getInitialProjectJson(): String = captureRepository.currentProjectJson.value ?: "{}"
 
     fun getBridgeConfigJson(): String {
         val recordedLabels = captureRepository.recordedLabels.value

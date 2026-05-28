@@ -23,6 +23,9 @@ class CaptureRepository @Inject constructor() {
     private val _recordedLabels = MutableStateFlow<Set<String>>(emptySet())
     val recordedLabels = _recordedLabels.asStateFlow()
 
+    private val _currentProjectJson = MutableStateFlow<String?>(null)
+    val currentProjectJson = _currentProjectJson.asStateFlow()
+
     private val _originalDetectionResult = MutableStateFlow<DetectionResult?>(null)
 
     fun setCategoryId(id: Long?) { _categoryId.value = id }
@@ -31,6 +34,10 @@ class CaptureRepository @Inject constructor() {
 
     fun setRecordedLabels(labels: Set<String>) {
         _recordedLabels.value = labels
+    }
+
+    fun setCurrentProjectJson(json: String?) {
+        _currentProjectJson.value = json
     }
 
     fun setDetectionResult(result: DetectionResult) {

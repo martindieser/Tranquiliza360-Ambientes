@@ -28,59 +28,58 @@ class Web3DPreviewViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<Web3DPreviewUiState>(Web3DPreviewUiState.Loading)
     val uiState: StateFlow<Web3DPreviewUiState> = _uiState.asStateFlow()
 
-    // Lista persistente de todas las issues calculadas al inicio (con sus UUIDs originales)
-    private val _allCalculatedIssues = MutableStateFlow<List<GraphIssue>>(emptyList())
+    private val _projectId = MutableStateFlow<Long?>(null)
     
     // Conjunto de IDs de (issueId, nodeId) descartadas por el usuario
     private val _dismissedPairs = MutableStateFlow<Set<Pair<String, String>>>(emptySet())
 
-    // Mapa reactivo que filtra las issues calculadas una sola vez contra las descartadas por nodo
-    val objectIssuesMap: StateFlow<Map<String, List<GraphIssue>>> = _allCalculatedIssues
+    // Flujo reactivo del proyecto actual
+    private val _currentProject = _projectId.flatMapLatest { id ->
+        if (id == null || id == -1L) flowOf(null)
+        else projectRepository.getProjectById(id)
+    }.onEach { project ->
+        _uiState.value = Web3DPreviewUiState.Success(project)
+    }
+
+    // Mapa reactivo que calcula issues cada vez que el proyecto cambia
+    val objectIssuesMap: StateFlow<Map<String, List<GraphIssue>>> = _currentProject
+        .combine(captureRepository.currentProjectJson) { dbProject, memoryJson ->
+            // Prioridad: 1. DB Project, 2. Memory JSON
+            val contentJson = dbProject?.contentJson ?: memoryJson
+            contentJson
+        }
+        .combine(heuristicRepository.getAll()) { contentJson, heuristics ->
+            if (contentJson.isNullOrEmpty() || contentJson == "{}") return@combine emptyList<GraphIssue>()
+            try {
+                val graph = ProjectGraph.fromJson(contentJson)
+                heuristics.flatMap { it.calcular(graph) }
+            } catch (e: Exception) {
+                android.util.Log.e("Web3DPreviewVM", "Error calculando heurísticas", e)
+                emptyList()
+            }
+        }
         .combine(_dismissedPairs) { allIssues, dismissedPairs ->
             val issuesByNode = mutableMapOf<String, MutableList<GraphIssue>>()
             allIssues.forEach { issue ->
                 issue.nodeBarriers.forEach { nodeId ->
-                    // Solo incluimos si el par (issue, nodo) no fue descartado
                     if (!dismissedPairs.contains(issue.id to nodeId)) {
                         issuesByNode.getOrPut(nodeId) { mutableListOf() }.add(issue)
                     }
                 }
             }
             issuesByNode
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     fun loadProject(projectId: Long?) {
-        viewModelScope.launch {
-            try {
-                if (projectId == null || projectId == -1L) {
-                    _uiState.value = Web3DPreviewUiState.Success(null)
-                } else {
-                    // Cargamos el proyecto (una sola vez para la sesión de esta pantalla)
-                    val project = projectRepository.getProjectById(projectId).first()
-                    _uiState.value = Web3DPreviewUiState.Success(project)
-                    
-                    if (project != null) {
-                        // Calculamos las heurísticas UNA SOLA VEZ aquí
-                        val heuristics = heuristicRepository.getAll().first()
-                        val graph = ProjectGraph.fromJson(project.contentJson)
-                        val issues = heuristics.flatMap { it.calcular(graph) }
-                        
-                        _allCalculatedIssues.value = issues
-                        android.util.Log.d("Web3DPreviewVM", "Cálculo único completado: ${issues.size} issues encontradas")
-                    }
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("Web3DPreviewVM", "Error en carga inicial", e)
-                _uiState.value = Web3DPreviewUiState.Error(e.message ?: "Unknown error")
-            }
-        }
+        _projectId.value = projectId
     }
 
     fun dismissIssueForNode(issueId: String, nodeId: String) {
         _dismissedPairs.update { it + (issueId to nodeId) }
     }
 
-    fun getInitialProjectJson(): String = "{}"
+    fun getInitialProjectJson(): String = captureRepository.currentProjectJson.value ?: "{}"
 
     fun getBridgeConfigJson(): String {
         val recordedLabels = captureRepository.recordedLabels.value
