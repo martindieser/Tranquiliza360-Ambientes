@@ -10,18 +10,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -30,16 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -70,14 +54,36 @@ fun Web3DPreviewScreen(
     val issuesMap by viewModel.objectIssuesMap.collectAsState()
     val scope = rememberCoroutineScope()
     
-    // Estado para el BottomSheet y Paginador
-    var selectedIssues by remember { mutableStateOf<List<GraphIssue>>(emptyList()) }
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    
+    // Estado para el objeto actualmente seleccionado
     var selectedObjectName by remember { mutableStateOf("") }
-    val sheetState = rememberModalBottomSheetState()
+    var selectedObjectId by remember { mutableStateOf("") }
     var showBottomSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
+
+    // Issues reactivas para el objeto seleccionado
+    val selectedIssues = issuesMap[selectedObjectId] ?: emptyList()
 
     LaunchedEffect(projectId) {
         viewModel.loadProject(projectId)
+    }
+
+    // Efecto reactivo para el resaltado 3D
+    LaunchedEffect(issuesMap) {
+        val webView = webViewRef ?: return@LaunchedEffect
+        // Repintamos todos los que quedan
+        issuesMap.keys.forEach { nodeId ->
+            webView.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
+        }
+    }
+
+    // Cerrar el sheet si ya no quedan issues para el objeto seleccionado
+    LaunchedEffect(selectedIssues) {
+        if (showBottomSheet && selectedIssues.isEmpty()) {
+            showBottomSheet = false
+            webViewRef?.evaluateJavascript("window.highlightObject('$selectedObjectId', 'transparent', 1)", null)
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -96,6 +102,7 @@ fun Web3DPreviewScreen(
                             .build()
 
                         WebView(context).apply {
+                            webViewRef = this
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -110,18 +117,13 @@ fun Web3DPreviewScreen(
 
                             WebView.setWebContentsDebuggingEnabled(true)
 
-                            val webViewInstance = this
                             addJavascriptInterface(object {
                                 @JavascriptInterface
-                                fun saveProject(json: String) {
-                                    Log.d("Web3DPreview", "Save ignored")
-                                }
+                                fun saveProject(json: String) { Log.d("Web3DPreview", "Save ignored") }
 
                                 @JavascriptInterface
                                 fun onNextStep() {
-                                    webViewInstance.post {
-                                        onNavigateNext(projectId ?: -1L)
-                                    }
+                                    webViewRef?.post { onNavigateNext(projectId ?: -1L) }
                                 }
 
                                 @JavascriptInterface
@@ -131,10 +133,9 @@ fun Web3DPreviewScreen(
                                         val id = jsonObj.optString("id")
                                         val name = jsonObj.optString("name", "Objeto")
                                         
-                                        webViewInstance.post {
-                                            val issues = issuesMap[id]
-                                            if (!issues.isNullOrEmpty()) {
-                                                selectedIssues = issues
+                                        webViewRef?.post {
+                                            if (issuesMap.containsKey(id)) {
+                                                selectedObjectId = id
                                                 selectedObjectName = name
                                                 showBottomSheet = true
                                             } else {
@@ -149,7 +150,6 @@ fun Web3DPreviewScreen(
                                 @JavascriptInterface
                                 fun onEditorReady() {
                                     Log.d("Web3DPreview", "Ready, loading project...")
-
                                     val currentState = viewModel.uiState.value
                                     val projectJson = if (currentState is Web3DPreviewUiState.Success) {
                                         currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
@@ -161,12 +161,12 @@ fun Web3DPreviewScreen(
                                     val configJson = viewModel.getBridgeConfigJson()
                                     val script = "window.loadFromKotlin('$safeProjectJson', $configJson)"
                                     
-                                    webViewInstance.post {
-                                        webViewInstance.evaluateJavascript(script) {
+                                    webViewRef?.post {
+                                        webViewRef?.evaluateJavascript(script) {
                                             scope.launch {
                                                 delay(1500)
                                                 issuesMap.keys.forEach { nodeId ->
-                                                    webViewInstance.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
+                                                    webViewRef?.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
                                                 }
                                             }
                                         }
@@ -175,10 +175,7 @@ fun Web3DPreviewScreen(
                             }, "AndroidInterface")
 
                             webViewClient = object : WebViewClient() {
-                                override fun shouldInterceptRequest(
-                                    view: WebView?,
-                                    request: WebResourceRequest?
-                                ): WebResourceResponse? {
+                                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
                                     return assetLoader.shouldInterceptRequest(request!!.url)?.also {
                                         it.responseHeaders = (it.responseHeaders ?: mutableMapOf()).apply {
                                             put("Access-Control-Allow-Origin", "*")
@@ -186,18 +183,17 @@ fun Web3DPreviewScreen(
                                     }
                                 }
                             }
-
                             webChromeClient = object : WebChromeClient() {
                                 override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
                                     consoleMessage?.let { Log.d("Web3DConsole", "${it.message()} -- ${it.sourceId()}:${it.lineNumber()}") }
                                     return true
                                 }
                             }
-
                             loadUrl(url)
                         }
                     },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    update = { view -> webViewRef = view }
                 )
             }
         }
@@ -227,12 +223,33 @@ fun Web3DPreviewScreen(
                         .padding(horizontal = 24.dp)
                         .padding(bottom = 48.dp)
                 ) {
-                    Text(
-                        text = selectedObjectName,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    // Header con Nombre y Botón Descartar
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = selectedObjectName,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        
+                        TextButton(
+                            onClick = {
+                                if (pagerState.currentPage < selectedIssues.size) {
+                                    val currentIssue = selectedIssues[pagerState.currentPage]
+                                    viewModel.dismissIssueForNode(currentIssue.id, selectedObjectId)
+                                }
+                            },
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.outline)
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("DESCARTAR", style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
                     
                     Spacer(modifier = Modifier.height(16.dp))
                     HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -243,17 +260,19 @@ fun Web3DPreviewScreen(
                         modifier = Modifier.fillMaxWidth().wrapContentHeight(),
                         verticalAlignment = Alignment.Top
                     ) { page ->
-                        val issue = selectedIssues[page]
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                        ) {
-                            AccessibilitySection(title = "Descripción", content = issue.desc, icon = Icons.Default.Info)
-                            Spacer(modifier = Modifier.height(24.dp))
-                            AccessibilitySection(title = "Problema Detectado", content = issue.warning.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
-                            Spacer(modifier = Modifier.height(24.dp))
-                            AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fix.ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
+                        if (page < selectedIssues.size) {
+                            val issue = selectedIssues[page]
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                AccessibilitySection(title = "Descripción", content = issue.desc, icon = Icons.Default.Info)
+                                Spacer(modifier = Modifier.height(24.dp))
+                                AccessibilitySection(title = "Problema Detectado", content = issue.warning.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
+                                Spacer(modifier = Modifier.height(24.dp))
+                                AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fix.ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
+                            }
                         }
                     }
                     

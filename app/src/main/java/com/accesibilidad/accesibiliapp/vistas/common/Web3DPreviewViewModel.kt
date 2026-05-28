@@ -26,52 +26,56 @@ class Web3DPreviewViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<Web3DPreviewUiState>(Web3DPreviewUiState.Loading)
     val uiState: StateFlow<Web3DPreviewUiState> = _uiState.asStateFlow()
 
-    private val _projectId = MutableStateFlow<Long?>(null)
+    // Lista persistente de todas las issues calculadas al inicio (con sus UUIDs originales)
+    private val _allCalculatedIssues = MutableStateFlow<List<GraphIssue>>(emptyList())
+    
+    // Conjunto de IDs de (issueId, nodeId) descartadas por el usuario
+    private val _dismissedPairs = MutableStateFlow<Set<Pair<String, String>>>(emptySet())
 
-    // Mapa de nodeId -> Lista de GraphIssue (Lógica exclusiva de Preview 3D)
-    val objectIssuesMap: StateFlow<Map<String, List<GraphIssue>>> = _projectId
-        .flatMapLatest { id ->
-            if (id == null || id == -1L) flowOf(null)
-            else projectRepository.getProjectById(id)
-        }
-        .combine(heuristicRepository.getAll()) { project, heuristics ->
-            if (project == null) return@combine emptyMap()
-            
-            try {
-                val graph = ProjectGraph.fromJson(project.contentJson)
-                val issuesByNode = mutableMapOf<String, MutableList<GraphIssue>>()
-                
-                heuristics.forEach { heuristic ->
-                    val issues = heuristic.calcular(graph)
-                    issues.forEach { issue ->
-                        issue.nodeBarriers.forEach { nodeId ->
-                            issuesByNode.getOrPut(nodeId) { mutableListOf() }.add(issue)
-                        }
+    // Mapa reactivo que filtra las issues calculadas una sola vez contra las descartadas por nodo
+    val objectIssuesMap: StateFlow<Map<String, List<GraphIssue>>> = _allCalculatedIssues
+        .combine(_dismissedPairs) { allIssues, dismissedPairs ->
+            val issuesByNode = mutableMapOf<String, MutableList<GraphIssue>>()
+            allIssues.forEach { issue ->
+                issue.nodeBarriers.forEach { nodeId ->
+                    // Solo incluimos si el par (issue, nodo) no fue descartado
+                    if (!dismissedPairs.contains(issue.id to nodeId)) {
+                        issuesByNode.getOrPut(nodeId) { mutableListOf() }.add(issue)
                     }
                 }
-                issuesByNode
-            } catch (e: Exception) {
-                android.util.Log.e("Web3DPreviewVM", "Error en evaluación", e)
-                emptyMap()
             }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+            issuesByNode
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     fun loadProject(projectId: Long?) {
-        _projectId.value = projectId
         viewModelScope.launch {
             try {
                 if (projectId == null || projectId == -1L) {
                     _uiState.value = Web3DPreviewUiState.Success(null)
                 } else {
-                    projectRepository.getProjectById(projectId).collect { project ->
-                        _uiState.value = Web3DPreviewUiState.Success(project)
+                    // Cargamos el proyecto (una sola vez para la sesión de esta pantalla)
+                    val project = projectRepository.getProjectById(projectId).first()
+                    _uiState.value = Web3DPreviewUiState.Success(project)
+                    
+                    if (project != null) {
+                        // Calculamos las heurísticas UNA SOLA VEZ aquí
+                        val heuristics = heuristicRepository.getAll().first()
+                        val graph = ProjectGraph.fromJson(project.contentJson)
+                        val issues = heuristics.flatMap { it.calcular(graph) }
+                        
+                        _allCalculatedIssues.value = issues
+                        android.util.Log.d("Web3DPreviewVM", "Cálculo único completado: ${issues.size} issues encontradas")
                     }
                 }
             } catch (e: Exception) {
+                android.util.Log.e("Web3DPreviewVM", "Error en carga inicial", e)
                 _uiState.value = Web3DPreviewUiState.Error(e.message ?: "Unknown error")
             }
         }
+    }
+
+    fun dismissIssueForNode(issueId: String, nodeId: String) {
+        _dismissedPairs.update { it + (issueId to nodeId) }
     }
 
     fun getInitialProjectJson(): String = "{}"
