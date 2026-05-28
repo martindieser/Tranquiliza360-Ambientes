@@ -3,9 +3,7 @@ package com.accesibilidad.accesibiliapp.vistas.project.list
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -15,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
 import com.accesibilidad.accesibiliapp.vistas.common.refactor.StyledListItem
 import com.accesibilidad.accesibiliapp.vistas.report.list.components.*
+import com.accesibilidad.accesibiliapp.vistas.unifiedreport.UnifiedReportItem
 
 @Composable
 fun ProjectListScreen(
@@ -25,32 +23,25 @@ fun ProjectListScreen(
     viewModel: ProjectListViewModel = hiltViewModel()
 ) {
     val categories by viewModel.categoriesToShow.collectAsState()
-    val projects by viewModel.projectsToShow.collectAsState()
+    val reports by viewModel.reportsToShow.collectAsState()
     val currentCategory by viewModel.currentCategory.collectAsState()
     val canNavigateBack by viewModel.canNavigateBack.collectAsState()
 
     var showAddCategoryDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf<CategoryEntity?>(null) }
     var showDeleteDialog by remember { mutableStateOf<CategoryEntity?>(null) }
-    var showImageSourceDialog by remember { mutableStateOf(false) }
-
-    val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let {
-            viewModel.prepareForCaptureWithImage(it)
-            navController.navigate("cameraDetection")
-        }
-    }
 
     Scaffold(
         topBar = {
             ReportListTopBar(
-                title = currentCategory?.name ?: "",
+                title = currentCategory?.name ?: "Accesibilidad",
                 canNavigateBack = canNavigateBack,
                 onBackClick = { viewModel.navigateBack() },
                 onSettingsClick = { navController.navigate("heuristicMenu") },
-                onCameraClick = { showImageSourceDialog = true }
+                onCameraClick = {
+                    viewModel.prepareForCapture()
+                    navController.navigate("webPreviewRecording")
+                }
             )
         }
     ) { paddingValues ->
@@ -76,22 +67,15 @@ fun ProjectListScreen(
                 AddCategoryItem(onClick = { showAddCategoryDialog = true })
             }
 
-            // Proyectos
-            items(projects, key = { "proj_${it.id}" }) { project ->
-                StyledListItem(
-                    onClick = { 
-                        navController.navigate("webPreviewRecording?projectId=${project.id}") 
-                    }
-                ) {
-                    Column {
-                        Text(text = project.name, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "ID Externo: ${project.externalId}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+            // Reportes Unificados
+            items(reports, key = { "rep_${it.report.id}" }) { reportWithDetails ->
+                UnifiedReportItem(
+                    reportWithDetails = reportWithDetails,
+                    onClick = {
+                        navController.navigate("web3DPreview?unifiedReportId=${reportWithDetails.report.id}")
+                    },
+                    onDelete = { viewModel.deleteReport(reportWithDetails) }
+                )
             }
         }
     }
@@ -116,25 +100,6 @@ fun ProjectListScreen(
             categoryName = category.name,
             onDismiss = { showDeleteDialog = null },
             onConfirm = { viewModel.deleteCategory(category) }
-        )
-    }
-
-    if (showImageSourceDialog) {
-        ImageSourceDialog(
-            onDismiss = { showImageSourceDialog = false },
-            onCameraClick = {
-                showImageSourceDialog = false
-                viewModel.prepareForCapture()
-                navController.navigate("cameraDetection")
-            },
-            onGalleryClick = {
-                showImageSourceDialog = false
-                imagePickerLauncher.launch("image/*")
-            },
-            onWebPreviewClick = {
-                showImageSourceDialog = false
-                navController.navigate("webPreviewRecording")
-            }
         )
     }
 }
