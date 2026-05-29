@@ -16,15 +16,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.ui.theme.AccesibiliAppTheme
 
-import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
+import com.accesibilidad.accesibiliapp.vistas.reports.ProjectListScreen
 
-import com.accesibilidad.accesibiliapp.vistas.project.evaluation.GraphEvaluationScreen
+import com.accesibilidad.accesibiliapp.vistas.preview.GraphEvaluationScreen
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
-import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
-import com.accesibilidad.accesibiliapp.vistas.common.Web3DPreviewScreen
+import com.accesibilidad.accesibiliapp.vistas.editor.WebPreviewScreen
+import com.accesibilidad.accesibiliapp.vistas.preview.Web3DPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
 import com.accesibilidad.accesibiliapp.vistas.curation.CurationScreen
-import com.accesibilidad.accesibiliapp.vistas.project.list.UnifiedReportListScreen
+import com.accesibilidad.accesibiliapp.vistas.reports.UnifiedReportListScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 

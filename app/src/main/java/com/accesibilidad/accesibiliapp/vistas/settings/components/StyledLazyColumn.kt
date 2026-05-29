@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common
+package com.accesibilidad.accesibiliapp.vistas.settings.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize

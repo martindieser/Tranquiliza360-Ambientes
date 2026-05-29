@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.project.evaluation
+package com.accesibilidad.accesibiliapp.vistas.preview
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*

@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.DialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.settings.factory.HeuristicFactory
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.json.JsonArray

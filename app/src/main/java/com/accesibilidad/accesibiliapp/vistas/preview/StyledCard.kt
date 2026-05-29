@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common
+package com.accesibilidad.accesibiliapp.vistas.preview
 
 
 import androidx.compose.foundation.layout.ColumnScope

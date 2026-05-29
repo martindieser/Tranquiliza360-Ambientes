@@ -1,9 +1,9 @@
-package com.accesibilidad.accesibiliapp.vistas.project.evaluation
+package com.accesibilidad.accesibiliapp.vistas.preview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.accesibilidad.accesibiliapp.data.entity.Barrier
 import com.accesibilidad.accesibiliapp.data.entity.Issue
+import com.accesibilidad.accesibiliapp.data.entity.IssueWithBarriers
 import com.accesibilidad.accesibiliapp.data.entity.ReportEntity
 import com.accesibilidad.accesibiliapp.data.entity.ReportMetadata
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
@@ -65,7 +65,7 @@ class ProjectEvaluationViewModel @Inject constructor(
                     // Como pediste no contaminar Barrier, aquí creamos barreras "dummy" o vacías 
                     // si el sistema de reportes actual las exige, o simplemente no las incluimos.
                     // Para que sea compatible con el sistema de reportes, creamos una lista vacía.
-                    com.accesibilidad.accesibiliapp.data.entity.IssueWithBarriers(issue, emptyList())
+                    IssueWithBarriers(issue, emptyList())
                 }
 
                 val reportEntity = ReportEntity(

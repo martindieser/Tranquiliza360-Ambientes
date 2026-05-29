@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.accesibilidad.accesibiliapp.data.deteccion.DetectionResult
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.Overlay
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 

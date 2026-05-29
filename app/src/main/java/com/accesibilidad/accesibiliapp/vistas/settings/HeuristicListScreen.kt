@@ -1,13 +1,11 @@
 package com.accesibilidad.accesibiliapp.vistas.settings
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
-import com.accesibilidad.accesibiliapp.vistas.common.StyledLazyColumn
+import com.accesibilidad.accesibiliapp.vistas.settings.components.StyledLazyColumn
 import com.accesibilidad.accesibiliapp.vistas.settings.components.*
 
 @Composable

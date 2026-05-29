@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.project.list
+package com.accesibilidad.accesibiliapp.vistas.reports
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.project.list
+package com.accesibilidad.accesibiliapp.vistas.reports
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel

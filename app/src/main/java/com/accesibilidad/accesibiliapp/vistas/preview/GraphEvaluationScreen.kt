@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.project.evaluation
+package com.accesibilidad.accesibiliapp.vistas.preview
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
-import com.accesibilidad.accesibiliapp.vistas.common.StyledCard
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

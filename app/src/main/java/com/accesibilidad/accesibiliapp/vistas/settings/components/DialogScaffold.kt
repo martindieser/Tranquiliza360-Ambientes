@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common.refactor
+package com.accesibilidad.accesibiliapp.vistas.settings.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
