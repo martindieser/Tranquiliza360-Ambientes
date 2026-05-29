@@ -16,7 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.ui.theme.AccesibiliAppTheme
 import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
-import com.accesibilidad.accesibiliapp.vistas.curation.BoundingBoxCurationScreen
+
 import com.accesibilidad.accesibiliapp.vistas.report.details.ReportDetailsScreen
 import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
 import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
@@ -189,11 +189,6 @@ fun Screen() {
         // Detección desde cámara
         composable("cameraDetection") {
             CameraDetectionScreen(navController = navController)
-        }
-
-        // Curación de bounding boxes
-        composable("boundingBoxCuration") {
-            BoundingBoxCurationScreen(navController = navController)
         }
 
         // Revisión de heurísticas
