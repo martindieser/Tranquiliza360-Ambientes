@@ -1,8 +1,5 @@
 package com.accesibilidad.accesibiliapp.vistas.project.list
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,9 +10,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.StyledListItem
-import com.accesibilidad.accesibiliapp.vistas.report.list.components.*
-import com.accesibilidad.accesibiliapp.vistas.unifiedreport.UnifiedReportItem
 
 @Composable
 fun ProjectListScreen(

@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.report.list.components
+package com.accesibilidad.accesibiliapp.vistas.project.list
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding

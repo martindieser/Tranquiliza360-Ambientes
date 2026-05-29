@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.unifiedreport
+package com.accesibilidad.accesibiliapp.vistas.project.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

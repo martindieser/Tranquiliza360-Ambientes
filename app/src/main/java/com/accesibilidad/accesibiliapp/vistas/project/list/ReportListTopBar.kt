@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.report.list.components
+package com.accesibilidad.accesibiliapp.vistas.project.list
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
