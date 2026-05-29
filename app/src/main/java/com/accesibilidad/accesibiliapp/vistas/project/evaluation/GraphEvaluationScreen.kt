@@ -14,7 +14,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.vistas.common.StyledCard
-import com.accesibilidad.accesibiliapp.vistas.review.components.ReportNameDialog
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

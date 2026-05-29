@@ -20,7 +20,7 @@ import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
 import com.accesibilidad.accesibiliapp.vistas.report.details.ReportDetailsScreen
 import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
 import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
-import com.accesibilidad.accesibiliapp.vistas.review.HeuristicReviewScreen
+
 import com.accesibilidad.accesibiliapp.vistas.project.evaluation.GraphEvaluationScreen
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
@@ -191,10 +191,6 @@ fun Screen() {
             CameraDetectionScreen(navController = navController)
         }
 
-        // Revisión de heurísticas
-        composable("heuristicReviewScreen") {
-            HeuristicReviewScreen(navController = navController)
-        }
 
         // Detalles de reporte (Argumento obligatorio)
         composable(
