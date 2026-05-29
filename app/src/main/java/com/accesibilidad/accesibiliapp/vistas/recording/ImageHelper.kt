@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.camera
+package com.accesibilidad.accesibiliapp.vistas.recording
 
 import android.content.Context
 import android.graphics.Bitmap

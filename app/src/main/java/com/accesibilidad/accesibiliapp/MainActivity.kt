@@ -15,7 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.ui.theme.AccesibiliAppTheme
-import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
+
 
 import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
 import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
@@ -24,8 +24,8 @@ import com.accesibilidad.accesibiliapp.vistas.project.evaluation.GraphEvaluation
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.common.Web3DPreviewScreen
-import com.accesibilidad.accesibiliapp.vistas.common.recording.WebPreviewRecordingScreen
-import com.accesibilidad.accesibiliapp.vistas.common.recording.WebPreviewCurationScreen
+import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
+import com.accesibilidad.accesibiliapp.vistas.curation.WebPreviewCurationScreen
 import com.accesibilidad.accesibiliapp.vistas.unifiedreport.UnifiedReportListScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -184,13 +184,6 @@ fun Screen() {
         composable("heuristicMenu") {
             HeuristicListScreen(navController = navController)
         }
-
-        // Detección desde cámara
-        composable("cameraDetection") {
-            CameraDetectionScreen(navController = navController)
-        }
-
-
 
     }
 }

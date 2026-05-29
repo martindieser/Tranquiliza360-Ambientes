@@ -7,7 +7,7 @@ import com.accesibilidad.accesibiliapp.data.deteccion.Detector
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.util.MainDispatcherRule
 import com.accesibilidad.accesibiliapp.vistas.camera.CameraViewModel
-import com.accesibilidad.accesibiliapp.vistas.camera.ImageHelper
+import com.accesibilidad.accesibiliapp.vistas.recording.ImageHelper
 import io.mockk.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow

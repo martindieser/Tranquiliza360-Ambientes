@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common.recording
+package com.accesibilidad.accesibiliapp.vistas.recording
 
 import android.graphics.Bitmap
 import android.graphics.Matrix
@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.deteccion.DetectionResult
 import com.accesibilidad.accesibiliapp.data.deteccion.Detector
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
-import com.accesibilidad.accesibiliapp.vistas.camera.ImageHelper
+import com.accesibilidad.accesibiliapp.vistas.recording.ImageHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel

@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common.recording
+package com.accesibilidad.accesibiliapp.vistas.recording
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
