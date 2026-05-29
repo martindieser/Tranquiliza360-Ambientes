@@ -23,7 +23,7 @@ import com.accesibilidad.accesibiliapp.vistas.common.refactor.LoadingScreen
 fun WebPreviewRecordingScreen(
     navController: NavController,
     projectId: Long = -1L,
-    viewModel: WebPreviewRecordingViewModel = hiltViewModel()
+    viewModel: RecordingViewModel = hiltViewModel()
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current

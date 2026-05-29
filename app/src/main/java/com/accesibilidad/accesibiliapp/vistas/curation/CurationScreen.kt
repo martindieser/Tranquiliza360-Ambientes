@@ -20,7 +20,7 @@ import androidx.navigation.NavController
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WebPreviewCurationScreen(
+fun CurationScreen(
     navController: NavController,
     projectId: Long = -1L,
     viewModel: WebPreviewCurationViewModel = hiltViewModel()
@@ -39,6 +39,7 @@ fun WebPreviewCurationScreen(
             )
         },
         floatingActionButton = {
+
             FloatingActionButton(
                 onClick = { showAddDialog = true },
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,

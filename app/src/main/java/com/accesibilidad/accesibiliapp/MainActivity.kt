@@ -25,7 +25,7 @@ import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 import com.accesibilidad.accesibiliapp.vistas.common.WebPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.common.Web3DPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
-import com.accesibilidad.accesibiliapp.vistas.curation.WebPreviewCurationScreen
+import com.accesibilidad.accesibiliapp.vistas.curation.CurationScreen
 import com.accesibilidad.accesibiliapp.vistas.unifiedreport.UnifiedReportListScreen
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -96,7 +96,7 @@ fun Screen() {
             )
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            WebPreviewCurationScreen(
+            CurationScreen(
                 navController = navController,
                 projectId = projectId
             )

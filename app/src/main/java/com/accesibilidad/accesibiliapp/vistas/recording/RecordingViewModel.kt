@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.deteccion.DetectionResult
 import com.accesibilidad.accesibiliapp.data.deteccion.Detector
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
-import com.accesibilidad.accesibiliapp.vistas.recording.ImageHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -17,7 +16,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class WebPreviewRecordingViewModel @Inject constructor(
+class RecordingViewModel @Inject constructor(
     private val captureRepository: CaptureRepository,
     private val detector: Detector,
     private val imageHelper: ImageHelper
