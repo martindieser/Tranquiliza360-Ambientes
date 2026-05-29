@@ -17,7 +17,6 @@ import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.ui.theme.AccesibiliAppTheme
 import com.accesibilidad.accesibiliapp.vistas.camera.CameraDetectionScreen
 
-import com.accesibilidad.accesibiliapp.vistas.report.details.ReportDetailsScreen
 import com.accesibilidad.accesibiliapp.vistas.report.list.ReportListScreen
 import com.accesibilidad.accesibiliapp.vistas.project.list.ProjectListScreen
 
@@ -192,17 +191,6 @@ fun Screen() {
         }
 
 
-        // Detalles de reporte (Argumento obligatorio)
-        composable(
-            route = "reports/{reportId}",
-            arguments = listOf(
-                navArgument("reportId") {
-                    type = NavType.LongType
-                }
-            )
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getLong("reportId") ?: -1L
-            ReportDetailsScreen(navController = navController)
-        }
+
     }
 }
