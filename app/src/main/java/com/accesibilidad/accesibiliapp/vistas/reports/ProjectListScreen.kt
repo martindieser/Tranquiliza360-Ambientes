@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
+import com.accesibilidad.accesibiliapp.vistas.common.EmptyState
 
 @Composable
 fun ProjectListScreen(
@@ -39,37 +40,44 @@ fun ProjectListScreen(
             )
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 8.dp)
-        ) {
-            // Categorías
-            items(categories, key = { "cat_${it.id}" }) { category ->
-                CategoryItem(
-                    category = category,
-                    score = null,
-                    onClick = { viewModel.navigateToCategory(category.id) },
-                    onRename = { showRenameDialog = it },
-                    onDelete = { showDeleteDialog = it }
-                )
-            }
+        if (categories.isEmpty() && reports.isEmpty()) {
+            EmptyState(
+                message = "No hay nada aquí todavía.\nCrea una categoría o empieza una captura.",
+                modifier = Modifier.padding(paddingValues)
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 8.dp)
+            ) {
+                // Categorías
+                items(categories, key = { "cat_${it.id}" }) { category ->
+                    CategoryItem(
+                        category = category,
+                        score = null,
+                        onClick = { viewModel.navigateToCategory(category.id) },
+                        onRename = { showRenameDialog = it },
+                        onDelete = { showDeleteDialog = it }
+                    )
+                }
 
-            // Botón Añadir Categoría (Estilo Legacy)
-            item("add_category_item") {
-                AddCategoryItem(onClick = { showAddCategoryDialog = true })
-            }
+                // Botón Añadir Categoría (Estilo Legacy)
+                item("add_category_item") {
+                    AddCategoryItem(onClick = { showAddCategoryDialog = true })
+                }
 
-            // Reportes Unificados
-            items(reports, key = { "rep_${it.report.id}" }) { reportWithDetails ->
-                UnifiedReportItem(
-                    reportWithDetails = reportWithDetails,
-                    onClick = {
-                        navController.navigate("web3DPreview?unifiedReportId=${reportWithDetails.report.id}")
-                    },
-                    onDelete = { viewModel.deleteReport(reportWithDetails) }
-                )
+                // Reportes Unificados
+                items(reports, key = { "rep_${it.report.id}" }) { reportWithDetails ->
+                    UnifiedReportItem(
+                        reportWithDetails = reportWithDetails,
+                        onClick = {
+                            navController.navigate("web3DPreview?unifiedReportId=${reportWithDetails.report.id}")
+                        },
+                        onDelete = { viewModel.deleteReport(reportWithDetails) }
+                    )
+                }
             }
         }
     }
