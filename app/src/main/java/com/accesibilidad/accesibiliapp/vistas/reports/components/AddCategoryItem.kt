@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.reports
+package com.accesibilidad.accesibiliapp.vistas.reports.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -9,13 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.StyledListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
 
 @Composable
 fun AddCategoryItem(
     onClick: () -> Unit
 ) {
-    StyledListItem(
+    AppListItem(
         onClick = onClick,
         content = {
             Row(

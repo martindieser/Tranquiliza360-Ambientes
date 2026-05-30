@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common.refactor
+package com.accesibilidad.accesibiliapp.vistas.common
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,26 +16,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun StyledListItem(
+fun AppListItem(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit
 ) {
-    // Lógica para aplicar click solo si onClick no es nulo
-    val modifierWithClick = if (onClick != null) {
-        modifier.clickable(onClick = onClick)
-    } else {
-        modifier
-    }
 
     Surface(
-        modifier = modifierWithClick
+        onClick = onClick ?: {},
+        enabled = onClick != null,
+        modifier = modifier
             .padding(horizontal = 16.dp, vertical = 4.dp)
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp // Dp(1) en el decompilado sugiere tonalElevation
+        tonalElevation = 1.dp
     ) {
         Row(
             modifier = Modifier

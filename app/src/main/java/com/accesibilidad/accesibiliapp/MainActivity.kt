@@ -24,7 +24,6 @@ import com.accesibilidad.accesibiliapp.vistas.editor.WebPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.preview.Web3DPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
 import com.accesibilidad.accesibiliapp.vistas.curation.CurationScreen
-import com.accesibilidad.accesibiliapp.vistas.reports.UnifiedReportListScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -151,11 +150,6 @@ fun Screen() {
                     }
                 }
             )
-        }
-
-        // Lista de reportes unificados
-        composable("unifiedReportList") {
-            UnifiedReportListScreen(navController = navController)
         }
 
 

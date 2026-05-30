@@ -1,6 +1,7 @@
 package com.accesibilidad.accesibiliapp.vistas.common
 
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
@@ -11,7 +12,7 @@ import androidx.compose.runtime.Composable
 fun AppTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
-    actions: @Composable () -> Unit = {}
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
         title = { Text(title) },
@@ -22,6 +23,6 @@ fun AppTopBar(
                 }
             }
         },
-        actions = { actions() }
+        actions = actions
     )
 }

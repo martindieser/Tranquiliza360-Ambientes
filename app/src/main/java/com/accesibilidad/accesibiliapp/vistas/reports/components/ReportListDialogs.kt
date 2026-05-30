@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.reports
+package com.accesibilidad.accesibiliapp.vistas.reports.components
 
 import androidx.compose.runtime.*
 import com.accesibilidad.accesibiliapp.vistas.common.AppConfirmDialog

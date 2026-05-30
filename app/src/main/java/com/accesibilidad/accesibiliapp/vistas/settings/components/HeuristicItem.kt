@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.StyledListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
 
 @Composable
 fun HeuristicItem(
@@ -19,7 +19,7 @@ fun HeuristicItem(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    StyledListItem(onClick = onClick) {
+    AppListItem(onClick = onClick) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,

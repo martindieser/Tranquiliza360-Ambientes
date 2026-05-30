@@ -1,16 +1,22 @@
 package com.accesibilidad.accesibiliapp.vistas.reports
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.vistas.common.EmptyState
+import com.accesibilidad.accesibiliapp.vistas.common.ListScreenScaffold
+import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryDialog
+import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryItem
+import com.accesibilidad.accesibiliapp.vistas.reports.components.CategoryItem
+import com.accesibilidad.accesibiliapp.vistas.reports.components.DeleteCategoryDialog
+import com.accesibilidad.accesibiliapp.vistas.reports.components.RenameCategoryDialog
+import com.accesibilidad.accesibiliapp.vistas.reports.components.UnifiedReportItem
 
 @Composable
 fun ProjectListScreen(
@@ -26,59 +32,50 @@ fun ProjectListScreen(
     var showRenameDialog by remember { mutableStateOf<CategoryEntity?>(null) }
     var showDeleteDialog by remember { mutableStateOf<CategoryEntity?>(null) }
 
-    Scaffold(
-        topBar = {
-            ReportListTopBar(
-                title = currentCategory?.name ?: "Accesibilidad",
-                canNavigateBack = canNavigateBack,
-                onBackClick = { viewModel.navigateBack() },
-                onSettingsClick = { navController.navigate("heuristicMenu") },
-                onCameraClick = {
-                    viewModel.prepareForCapture()
-                    navController.navigate("webPreviewRecording")
-                }
-            )
-        }
-    ) { paddingValues ->
-        if (categories.isEmpty() && reports.isEmpty()) {
-            EmptyState(
-                message = "No hay nada aquí todavía.\nCrea una categoría o empieza una captura.",
-                modifier = Modifier.padding(paddingValues)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = 8.dp)
-            ) {
-                // Categorías
-                items(categories, key = { "cat_${it.id}" }) { category ->
-                    CategoryItem(
-                        category = category,
-                        score = null,
-                        onClick = { viewModel.navigateToCategory(category.id) },
-                        onRename = { showRenameDialog = it },
-                        onDelete = { showDeleteDialog = it }
-                    )
-                }
-
-                // Botón Añadir Categoría (Estilo Legacy)
-                item("add_category_item") {
-                    AddCategoryItem(onClick = { showAddCategoryDialog = true })
-                }
-
-                // Reportes Unificados
-                items(reports, key = { "rep_${it.report.id}" }) { reportWithDetails ->
-                    UnifiedReportItem(
-                        reportWithDetails = reportWithDetails,
-                        onClick = {
-                            navController.navigate("web3DPreview?unifiedReportId=${reportWithDetails.report.id}")
-                        },
-                        onDelete = { viewModel.deleteReport(reportWithDetails) }
-                    )
+    ListScreenScaffold(
+        title = currentCategory?.name ?: "Accesibilidad",
+        isEmpty = categories.isEmpty() && reports.isEmpty(),
+        emptyMessage = "No hay nada aquí todavía.\nCrea una categoría o empieza una captura.",
+        onBack = if (canNavigateBack) { { viewModel.navigateBack() } } else null,
+        actions = {
+            if (!canNavigateBack) {
+                IconButton(onClick = { navController.navigate("heuristicMenu") }) {
+                    Icon(Icons.Default.Settings, contentDescription = "Configuración")
                 }
             }
+            IconButton(onClick = {
+                viewModel.prepareForCapture()
+                navController.navigate("webPreviewRecording")
+            }) {
+                Icon(Icons.Default.CameraAlt, contentDescription = "Capturar")
+            }
+        }
+    ) {
+        // Categorías
+        items(categories, key = { "cat_${it.id}" }) { category ->
+            CategoryItem(
+                category = category,
+                score = null,
+                onClick = { viewModel.navigateToCategory(category.id) },
+                onRename = { showRenameDialog = it },
+                onDelete = { showDeleteDialog = it }
+            )
+        }
+
+        // Botón Añadir Categoría (Estilo Legacy)
+        item("add_category_item") {
+            AddCategoryItem(onClick = { showAddCategoryDialog = true })
+        }
+
+        // Reportes Unificados
+        items(reports, key = { "rep_${it.report.id}" }) { reportWithDetails ->
+            UnifiedReportItem(
+                reportWithDetails = reportWithDetails,
+                onClick = {
+                    navController.navigate("web3DPreview?unifiedReportId=${reportWithDetails.report.id}")
+                },
+                onDelete = { viewModel.deleteReport(reportWithDetails) }
+            )
         }
     }
 

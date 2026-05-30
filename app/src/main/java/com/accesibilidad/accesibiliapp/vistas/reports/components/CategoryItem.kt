@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.reports
+package com.accesibilidad.accesibiliapp.vistas.reports.components
 
 
 import androidx.compose.foundation.layout.*
@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.StyledListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
 
 @Composable
 fun CategoryItem(
@@ -23,7 +23,7 @@ fun CategoryItem(
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
-    StyledListItem(
+    AppListItem(
         modifier = modifier,
         onClick = onClick,
         content = {

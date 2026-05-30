@@ -1,11 +1,15 @@
 package com.accesibilidad.accesibiliapp.vistas.settings
 
-import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
-import com.accesibilidad.accesibiliapp.vistas.settings.components.StyledLazyColumn
+import com.accesibilidad.accesibiliapp.vistas.common.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.settings.components.*
 
 @Composable
@@ -22,22 +26,20 @@ fun HeuristicListScreen(
     var showDeleteDialog by remember { mutableStateOf<Heuristic?>(null) }
     var heuristicToEdit by remember { mutableStateOf<Heuristic?>(null) }
 
-    Scaffold(
-        topBar = {
-            HeuristicTopBar(
-                onAddClick = {
-                    heuristicToEdit = null // Modo Crear
-                    showAddEditDialog = true
-                }
-            )
+    ListScreenScaffold(
+        title = "Heurísticas",
+        isEmpty = heuristics.isEmpty(),
+        onBack = { navController.popBackStack() },
+        actions = {
+            IconButton(onClick = {
+                heuristicToEdit = null // Modo Crear
+                showAddEditDialog = true
+            }) {
+                Icon(Icons.Default.Add, contentDescription = "Añadir heurística")
+            }
         }
-    ) { padding ->
-
-        // 3. La Lista
-        StyledLazyColumn(
-            items = heuristics,
-            contentPadding = padding
-        ) { heuristic ->
+    ) {
+        items(heuristics) { heuristic ->
             HeuristicItem(
                 heuristic = heuristic,
                 onClick = {
