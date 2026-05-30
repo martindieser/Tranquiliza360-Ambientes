@@ -3,6 +3,7 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
@@ -16,10 +17,10 @@ internal fun ReportNameDialog(
     // Local state for the text input
     var reportNameText by remember { mutableStateOf("") }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { AppText("Nombre del reporte", variant = TextVariant.HeadlineSmall) },
-        text = {
+    AppDialogScaffold(
+        onDismiss = onDismiss,
+        title = "Nombre del reporte",
+        content = {
             AppTextField(
                 value = reportNameText,
                 onValueChange = { reportNameText = it },

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
+import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.CardVariant
@@ -145,10 +146,10 @@ fun CurationScreen(
     }
 
     if (showAddDialog) {
-        AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { AppText("Añadir Objeto") },
-            text = {
+        AppDialogScaffold(
+            onDismiss = { showAddDialog = false },
+            title = "Añadir Objeto",
+            content = {
                 val availableItems = viewModel.fullCatalogItems.filter { catalogItem ->
                     items.none { it.yoloLabel == catalogItem.yoloLabel }
                 }

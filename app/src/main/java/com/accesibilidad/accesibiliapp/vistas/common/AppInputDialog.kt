@@ -18,10 +18,10 @@ fun AppInputDialog(
 ) {
     var text by remember { mutableStateOf(initialValue) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { AppText(title) },
-        text = {
+    AppDialogScaffold(
+        onDismiss = onDismiss,
+        title = title,
+        content = {
             AppTextField(
                 value = text,
                 onValueChange = { text = it },

@@ -38,6 +38,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
@@ -351,10 +352,10 @@ fun Web3DPreviewScreen(
         }
 
         if (showSaveDialog) {
-            AlertDialog(
-                onDismissRequest = { showSaveDialog = false },
-                title = { AppText("Guardar Reporte Final", variant = TextVariant.HeadlineSmall) },
-                text = {
+            AppDialogScaffold(
+                onDismiss = { showSaveDialog = false },
+                title = "Guardar Reporte Final",
+                content = {
                     AppTextField(
                         value = reportName,
                         onValueChange = { reportName = it },

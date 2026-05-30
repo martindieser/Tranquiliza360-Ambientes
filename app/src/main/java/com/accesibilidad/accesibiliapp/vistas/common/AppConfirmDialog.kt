@@ -13,10 +13,12 @@ fun AppConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { AppText(title) },
-        text = { AppText(message) },
+    AppDialogScaffold(
+        onDismiss = onDismiss,
+        title = title,
+        content = {
+            AppText(message)
+        },
         confirmButton = {
             AppButton(onClick = {
                 onConfirm()

@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
@@ -57,53 +58,66 @@ fun AddEditHeuristicDialog(
         }
     }
 
-    DialogScaffold(
+    AppDialogScaffold(
         title = if (isEditing) "Editar Heurística" else "Agregar Heurística",
         onDismiss = onDismiss,
-        confirmButtonText = if (isEditing) "Guardar" else "Agregar",
-        showCancelButton = true,
-        onConfirm = {
-            try {
-                // Mapeamos los nombres seleccionados en el formulario a sus IDs técnicos antes de crear el objeto
-                val valuesWithIds = inputValues.toMutableMap().apply {
-                    this["targets"]?.let { targetsStr ->
-                        val ids = targetsStr.split(",")
-                            .map { it.trim() }
-                            .map { labelToIdMap[it] ?: it } // Si no está en el mapa, dejamos lo que hay
-                            .joinToString(",")
-                        put("targets", ids)
+        confirmButton = {
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = {
+                    try {
+                        val valuesWithIds = inputValues.toMutableMap().apply {
+                            this["targets"]?.let { targetsStr ->
+                                val ids = targetsStr.split(",")
+                                    .map { it.trim() }
+                                    .map { labelToIdMap[it] ?: it }
+                                    .joinToString(",")
+                                put("targets", ids)
+                            }
+                        }
+                        val newHeuristic = factory.create(selectedType, valuesWithIds)
+                        onSave(newHeuristic)
+                        onDismiss()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
                 }
-                val newHeuristic = factory.create(selectedType, valuesWithIds)
-                onSave(newHeuristic)
-                onDismiss()
-            } catch (e: Exception) {
-                e.printStackTrace()
+            ) {
+                AppText(if (isEditing) "Guardar" else "Agregar")
             }
-        }
-    ) {
-        // Selector de Tipo
-        if (!isEditing) {
-            HeuristicTypeSelector(
-                types = factory.getHeuristicTypes(),
-                selectedType = selectedType,
-                onTypeSelected = { newType ->
-                    selectedType = newType
-                    inputValues = factory.getDefaultsFor(newType)
+        },
+        dismissButton = {
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = onDismiss
+            ) {
+                AppText("Cancelar")
+            }
+        },
+        content = {
+            // Selector de Tipo
+            if (!isEditing) {
+                HeuristicTypeSelector(
+                    types = factory.getHeuristicTypes(),
+                    selectedType = selectedType,
+                    onTypeSelected = { newType ->
+                        selectedType = newType
+                        inputValues = factory.getDefaultsFor(newType)
+                    }
+                )
+                Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
+            }
+
+            // Renderizado del Formulario Dinámico
+            factory.HeuristicFormBody(
+                type = selectedType,
+                inputValues = inputValues,
+                onValueChange = { key, value ->
+                    inputValues = inputValues.toMutableMap().apply { put(key, value) }
                 }
             )
-            Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
         }
-
-        // Renderizado del Formulario Dinámico
-        factory.HeuristicFormBody(
-            type = selectedType,
-            inputValues = inputValues,
-            onValueChange = { key, value ->
-                inputValues = inputValues.toMutableMap().apply { put(key, value) }
-            }
-        )
-    }
+    )
 }
 
 @Composable
@@ -112,10 +126,12 @@ fun DeleteHeuristicDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { AppText(text = "Eliminar Heurística", variant = TextVariant.TitleLarge) },
-        text = { AppText(text = "¿Estás seguro de que deseas eliminar \"$heuristicName\"?") },
+    AppDialogScaffold(
+        onDismiss = onDismiss,
+        title = "Eliminar Heurística",
+        content = {
+            AppText(text = "¿Estás seguro de que deseas eliminar \"$heuristicName\"?")
+        },
         confirmButton = {
             AppButton(
                 onClick = {
