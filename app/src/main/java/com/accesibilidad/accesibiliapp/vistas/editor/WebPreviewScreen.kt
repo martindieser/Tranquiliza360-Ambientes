@@ -1,6 +1,7 @@
 package com.accesibilidad.accesibiliapp.vistas.editor
 
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
@@ -20,6 +21,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
+import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
 import kotlinx.coroutines.launch
 
 @Composable
@@ -31,6 +33,7 @@ fun WebPreviewScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
+    var isEditorLoaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(projectId) {
         viewModel.loadProject(projectId)
@@ -39,7 +42,7 @@ fun WebPreviewScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
             is WebPreviewUiState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                LoadingScreen(text = "Cargando datos del proyecto...")
             }
             is WebPreviewUiState.Error -> {
                 Text(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
@@ -81,6 +84,14 @@ fun WebPreviewScreen(
                                     webViewInstance.post {
                                         val id = projectId ?: -1L
                                         onNavigateNext(id)
+                                    }
+                                }
+
+                                @JavascriptInterface
+                                fun onEditorLoaded() {
+                                    Log.d("WebPreview", "Editor UI is fully loaded")
+                                    webViewInstance.post {
+                                        isEditorLoaded = true
                                     }
                                 }
 
@@ -136,8 +147,15 @@ fun WebPreviewScreen(
                             loadUrl(url)
                         }
                     },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    update = { view ->
+                        view.visibility = if (isEditorLoaded) View.VISIBLE else View.INVISIBLE
+                    }
                 )
+
+                if (!isEditorLoaded) {
+                    LoadingScreen(text = "Cargando editor...")
+                }
             }
         }
     }

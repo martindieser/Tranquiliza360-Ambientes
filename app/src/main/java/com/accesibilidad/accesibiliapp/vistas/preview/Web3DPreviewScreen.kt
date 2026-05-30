@@ -1,6 +1,7 @@
 package com.accesibilidad.accesibiliapp.vistas.preview
 
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
@@ -36,6 +37,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
+import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -56,6 +58,7 @@ fun Web3DPreviewScreen(
     val scope = rememberCoroutineScope()
     
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var isEditorLoaded by remember { mutableStateOf(false) }
     
     // Estado para el objeto actualmente seleccionado
     var selectedObjectName by remember { mutableStateOf("") }
@@ -100,7 +103,7 @@ fun Web3DPreviewScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
             is Web3DPreviewUiState.Loading -> {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                LoadingScreen(text = "Cargando datos del proyecto...")
             }
             is Web3DPreviewUiState.Error -> {
                 Text(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
@@ -135,6 +138,14 @@ fun Web3DPreviewScreen(
                                 @JavascriptInterface
                                 fun onNextStep() {
                                     webViewRef?.post { onNavigateNext(projectId ?: -1L) }
+                                }
+
+                                @JavascriptInterface
+                                fun onEditorLoaded() {
+                                    Log.d("Web3DPreview", "3D UI is fully loaded")
+                                    webViewRef?.post {
+                                        isEditorLoaded = true
+                                    }
                                 }
 
                                 @JavascriptInterface
@@ -204,8 +215,15 @@ fun Web3DPreviewScreen(
                         }
                     },
                     modifier = Modifier.fillMaxSize(),
-                    update = { view -> webViewRef = view }
+                    update = { view -> 
+                        webViewRef = view
+                        view.visibility = if (isEditorLoaded) View.VISIBLE else View.INVISIBLE
+                    }
                 )
+
+                if (!isEditorLoaded) {
+                    LoadingScreen(text = "Cargando Vista 3D...")
+                }
             }
         }
 

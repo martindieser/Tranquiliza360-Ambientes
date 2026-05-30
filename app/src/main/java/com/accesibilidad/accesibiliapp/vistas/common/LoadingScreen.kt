@@ -1,5 +1,6 @@
 package com.accesibilidad.accesibiliapp.vistas.common
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +15,9 @@ import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 @Composable
 fun LoadingScreen(text: String) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(AppTheme.colors.material.surface),
         contentAlignment = Alignment.Center
     ) {
         Column(
