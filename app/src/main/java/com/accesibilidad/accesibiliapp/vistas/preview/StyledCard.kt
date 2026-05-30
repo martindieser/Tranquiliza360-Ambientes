@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @OptIn(ExperimentalMaterial3Api::class) // onClick en Card puede requerir esto dependiendo de la versión de M3
 @Composable
 fun StyledCard(
@@ -23,9 +25,9 @@ fun StyledCard(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = AppTheme.spacing.tiny),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = AppTheme.colors.material.surface
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 1.dp

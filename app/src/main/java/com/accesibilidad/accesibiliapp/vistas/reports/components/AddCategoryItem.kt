@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
 fun AddCategoryItem(
@@ -21,7 +22,7 @@ fun AddCategoryItem(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 16.dp, horizontal = 12.dp),
+                    .padding(vertical = AppTheme.spacing.medium, horizontal = AppTheme.spacing.listSpacing),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -29,7 +30,7 @@ fun AddCategoryItem(
                     imageVector = Icons.Default.Add,
                     contentDescription = "Añadir Categoria"
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
                 Text(text = "Añadir Categoria")
             }
         }

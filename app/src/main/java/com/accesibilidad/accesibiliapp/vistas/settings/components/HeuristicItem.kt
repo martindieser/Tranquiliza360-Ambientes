@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
 fun HeuristicItem(
@@ -21,21 +22,21 @@ fun HeuristicItem(
 ) {
     AppListItem(onClick = onClick) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.medium, vertical = AppTheme.spacing.small),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = heuristic.name,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge
+                style = AppTheme.typography.material.bodyLarge
             )
 
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "Eliminar heurística",
-                    tint = MaterialTheme.colorScheme.error
+                    tint = AppTheme.colors.material.error
                 )
             }
         }

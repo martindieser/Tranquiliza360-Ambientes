@@ -9,6 +9,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun EmptyState(
     message: String,
@@ -20,10 +22,10 @@ fun EmptyState(
     ) {
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTheme.typography.material.bodyMedium,
+            color = AppTheme.colors.material.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(32.dp)
+            modifier = Modifier.padding(AppTheme.spacing.xlarge)
         )
     }
 }

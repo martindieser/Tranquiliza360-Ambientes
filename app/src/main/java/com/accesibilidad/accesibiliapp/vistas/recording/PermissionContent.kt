@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun PermissionContent(
     onRequestPermission: () -> Unit
@@ -22,7 +24,7 @@ fun PermissionContent(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Se requiere acceso a la cámara para detectar barreras.")
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
             Button(onClick = onRequestPermission) {
                 Text("Otorgar Permiso")
             }

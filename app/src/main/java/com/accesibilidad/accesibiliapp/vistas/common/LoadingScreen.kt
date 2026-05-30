@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common.refactor
+package com.accesibilidad.accesibiliapp.vistas.common
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
 fun LoadingScreen(text: String) {
@@ -20,12 +22,12 @@ fun LoadingScreen(text: String) {
             verticalArrangement = Arrangement.Center
         ) {
             CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary
+                color = AppTheme.colors.material.primary
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge
+                style = AppTheme.typography.material.bodyLarge
             )
         }
     }

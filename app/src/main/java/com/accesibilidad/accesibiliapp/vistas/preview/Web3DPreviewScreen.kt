@@ -36,6 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -213,14 +214,14 @@ fun Web3DPreviewScreen(
                 onDismissRequest = { showBottomSheet = false },
                 sheetState = sheetState,
                 modifier = Modifier.fillMaxWidth(),
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = AppTheme.colors.material.surface,
                 tonalElevation = 4.dp,
                 dragHandle = {
                     Box(
                         modifier = Modifier
-                            .padding(vertical = 12.dp)
+                            .padding(vertical = AppTheme.spacing.listSpacing)
                             .size(40.dp, 4.dp)
-                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)
+                            .background(AppTheme.colors.material.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)
                             .align(Alignment.TopCenter)
                     )
                 }
@@ -230,8 +231,8 @@ fun Web3DPreviewScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
-                        .padding(bottom = 48.dp)
+                        .padding(horizontal = AppTheme.spacing.large)
+                        .padding(bottom = AppTheme.spacing.huge)
                 ) {
                     // Header con Nombre y Botón Descartar
                     Row(
@@ -241,9 +242,9 @@ fun Web3DPreviewScreen(
                     ) {
                         Text(
                             text = selectedObjectName,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = AppTheme.typography.material.headlineSmall,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = AppTheme.colors.material.onSurface
                         )
                         
                         TextButton(
@@ -253,17 +254,17 @@ fun Web3DPreviewScreen(
                                     viewModel.dismissIssueForNode(currentIssue.id, selectedObjectId)
                                 }
                             },
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.outline)
+                            colors = ButtonDefaults.textButtonColors(contentColor = AppTheme.colors.material.outline)
                         ) {
                             Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("DESCARTAR", style = MaterialTheme.typography.labelLarge)
+                            Spacer(modifier = Modifier.width(AppTheme.spacing.tiny))
+                            Text("DESCARTAR", style = AppTheme.typography.material.labelLarge)
                         }
                     }
                     
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
+                    HorizontalDivider(thickness = 1.dp, color = AppTheme.colors.material.outlineVariant.copy(alpha = 0.5f))
+                    Spacer(modifier = Modifier.height(AppTheme.spacing.large))
                     
                     HorizontalPager(
                         state = pagerState,
@@ -278,16 +279,16 @@ fun Web3DPreviewScreen(
                                     .verticalScroll(rememberScrollState())
                             ) {
                                 AccessibilitySection(title = "Descripción", content = issue.desc, icon = Icons.Default.Info)
-                                Spacer(modifier = Modifier.height(24.dp))
+                                Spacer(modifier = Modifier.height(AppTheme.spacing.large))
                                 AccessibilitySection(title = "Problema Detectado", content = issue.warning.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
-                                Spacer(modifier = Modifier.height(24.dp))
+                                Spacer(modifier = Modifier.height(AppTheme.spacing.large))
                                 AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fix.ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
                             }
                         }
                     }
                     
                     if (selectedIssues.size > 1) {
-                        Spacer(modifier = Modifier.height(32.dp))
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.xlarge))
                         Row(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.Center,
@@ -297,10 +298,10 @@ fun Web3DPreviewScreen(
                                 val active = pagerState.currentPage == iteration
                                 Box(
                                     modifier = Modifier
-                                        .padding(4.dp)
+                                        .padding(AppTheme.spacing.tiny)
                                         .size(6.dp)
                                         .clip(CircleShape)
-                                        .background(if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant)
+                                        .background(if (active) AppTheme.colors.material.onSurface else AppTheme.colors.material.outlineVariant)
                                 )
                             }
                         }
@@ -318,8 +319,8 @@ fun Web3DPreviewScreen(
                 },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(32.dp),
-                containerColor = MaterialTheme.colorScheme.primary,
+                    .padding(AppTheme.spacing.xlarge),
+                containerColor = AppTheme.colors.material.primary,
                 contentColor = Color.White
             ) {
                 Icon(Icons.Default.Check, contentDescription = "Guardar Reporte Final")
@@ -360,11 +361,11 @@ fun Web3DPreviewScreen(
 fun AccessibilitySection(title: String, content: String, icon: ImageVector) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(text = title.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
+            Icon(imageVector = icon, contentDescription = null, tint = AppTheme.colors.material.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+            Text(text = title.uppercase(), style = AppTheme.typography.material.labelMedium, fontWeight = FontWeight.Bold, color = AppTheme.colors.material.onSurfaceVariant, letterSpacing = 1.sp)
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(text = content, style = MaterialTheme.typography.bodyLarge, lineHeight = 24.sp, color = MaterialTheme.colorScheme.onSurface)
+        Spacer(modifier = Modifier.height(AppTheme.spacing.small))
+        Text(text = content, style = AppTheme.typography.material.bodyLarge, lineHeight = 24.sp, color = AppTheme.colors.material.onSurface)
     }
 }

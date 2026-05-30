@@ -5,6 +5,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppThemeTokens
 
 // Define tus colores personalizados
 private val LightColorScheme = lightColorScheme(
@@ -46,6 +47,9 @@ fun AccesibiliAppTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography, // Define tu tipografía si la tienes
-        content = content
-    )
+    ) {
+        AppThemeTokens {
+            content()
+        }
+    }
 }

@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
 fun RecordingControls(
@@ -24,7 +25,7 @@ fun RecordingControls(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(AppTheme.spacing.medium)
                 .align(Alignment.TopCenter),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -36,8 +37,8 @@ fun RecordingControls(
             ) {
                 Text(
                     text = "Inferencia: ${inferenceTime}ms",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelLarge
+                    modifier = Modifier.padding(horizontal = AppTheme.spacing.listSpacing, vertical = AppTheme.spacing.tiny),
+                    style = AppTheme.typography.material.labelLarge
                 )
             }
 
@@ -48,18 +49,18 @@ fun RecordingControls(
                     contentColor = Color.White
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = AppTheme.spacing.listSpacing, vertical = AppTheme.spacing.tiny),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(8.dp)
+                                .size(AppTheme.spacing.small)
                                 .background(Color.White, CircleShape)
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(AppTheme.spacing.small))
                         Text(
                             text = "GRABANDO ($recordedCount)",
-                            style = MaterialTheme.typography.labelLarge
+                            style = AppTheme.typography.material.labelLarge
                         )
                     }
                 }
@@ -71,14 +72,14 @@ fun RecordingControls(
             onClick = onRecordingToggle,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 32.dp),
-            containerColor = if (isRecording) Color.Red else MaterialTheme.colorScheme.primary,
+                .padding(bottom = AppTheme.spacing.xlarge),
+            containerColor = if (isRecording) Color.Red else AppTheme.colors.material.primary,
             contentColor = Color.White
         ) {
             Icon(
                 imageVector = if (isRecording) Icons.Default.Stop else Icons.Default.RadioButtonChecked,
                 contentDescription = if (isRecording) "Detener" else "Grabar",
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(AppTheme.spacing.xlarge)
             )
         }
     }

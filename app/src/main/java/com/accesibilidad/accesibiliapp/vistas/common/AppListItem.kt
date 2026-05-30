@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun AppListItem(
     modifier: Modifier = Modifier,
@@ -26,19 +28,18 @@ fun AppListItem(
         onClick = onClick ?: {},
         enabled = onClick != null,
         modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .padding(horizontal = AppTheme.spacing.medium, vertical = AppTheme.spacing.tiny)
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp),
+            .defaultMinSize(minHeight = AppTheme.spacing.huge),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
+        color = AppTheme.colors.material.surface,
         tonalElevation = 1.dp
     ) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .fillMaxWidth()
+                .padding(horizontal = AppTheme.spacing.medium, vertical = AppTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
             content = content
         )
     }

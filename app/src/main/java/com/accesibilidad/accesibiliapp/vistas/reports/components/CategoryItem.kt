@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
 import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun CategoryItem(
     category: CategoryEntity,
@@ -63,7 +65,7 @@ fun CategoryItem(
                     }
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(AppTheme.spacing.small))
 
                 // Nombre de la categoría y puntaje
                 Row(

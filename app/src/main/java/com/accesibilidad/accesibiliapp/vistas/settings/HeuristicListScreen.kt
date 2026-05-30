@@ -12,9 +12,11 @@ import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.vistas.common.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.settings.components.*
 
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
+
 @Composable
 fun HeuristicListScreen(
-    navController: NavController,
     viewModel: HeuristicListViewModel = hiltViewModel()
 ) {
     // 1. Recolección de Estado
@@ -27,14 +29,18 @@ fun HeuristicListScreen(
     var heuristicToEdit by remember { mutableStateOf<Heuristic?>(null) }
 
     ListScreenScaffold(
-        title = "Heurísticas",
+        title = null,
+        largeTitle = "Heurísticas",
         isEmpty = heuristics.isEmpty(),
-        onBack = { navController.popBackStack() },
-        actions = {
-            IconButton(onClick = {
-                heuristicToEdit = null // Modo Crear
-                showAddEditDialog = true
-            }) {
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    heuristicToEdit = null // Modo Crear
+                    showAddEditDialog = true
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir heurística")
             }
         }

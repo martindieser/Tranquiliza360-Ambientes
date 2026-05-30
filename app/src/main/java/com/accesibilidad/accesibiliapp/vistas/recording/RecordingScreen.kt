@@ -7,21 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.core.content.ContextCompat
 import androidx.core.content.PermissionChecker
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavController
-import com.accesibilidad.accesibiliapp.vistas.common.refactor.LoadingScreen
+import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
 
 @Composable
 fun WebPreviewRecordingScreen(
-    navController: NavController,
+    onNavigateToCuration: (Long) -> Unit,
     projectId: Long = -1L,
     viewModel: RecordingViewModel = hiltViewModel()
 ) {
@@ -36,31 +35,23 @@ fun WebPreviewRecordingScreen(
 
     var hasCameraPermission by remember {
         mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PermissionChecker.PERMISSION_GRANTED
+            PermissionChecker.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PermissionChecker.PERMISSION_GRANTED
         )
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted -> hasCameraPermission = isGranted }
-
-    LaunchedEffect(Unit) {
-        if (!hasCameraPermission) {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
-        }
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        hasCameraPermission = isGranted
     }
 
     LaunchedEffect(lifecycleOwner) {
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.navigationEvent.collect {
-                val route = if (projectId != -1L) {
-                    "webPreviewCuration?projectId=$projectId"
-                } else {
-                    "webPreviewCuration"
-                }
-                navController.navigate(route) {
-                    popUpTo("webPreviewRecording") { inclusive = true }
-                }
+                onNavigateToCuration(projectId)
             }
         }
     }

@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
 import com.accesibilidad.accesibiliapp.vistas.settings.factory.HeuristicFactory
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
@@ -85,7 +86,7 @@ fun AddEditHeuristicDialog(
                     inputValues = factory.getDefaultsFor(newType)
                 }
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
         }
 
         // Renderizado del Formulario Dinámico
@@ -115,7 +116,7 @@ fun DeleteHeuristicDialog(
                     onConfirm()
                     onDismiss()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.buttonColors(containerColor = AppTheme.colors.material.error)
             ) { Text("Eliminar") }
         },
         dismissButton = {

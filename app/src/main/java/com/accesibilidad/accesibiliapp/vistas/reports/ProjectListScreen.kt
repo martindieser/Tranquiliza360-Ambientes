@@ -8,7 +8,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
 import com.accesibilidad.accesibiliapp.vistas.common.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryDialog
@@ -18,9 +17,13 @@ import com.accesibilidad.accesibiliapp.vistas.reports.components.DeleteCategoryD
 import com.accesibilidad.accesibiliapp.vistas.reports.components.RenameCategoryDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.UnifiedReportItem
 
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
+
 @Composable
 fun ProjectListScreen(
-    navController: NavController,
+    onNavigateToCapture: () -> Unit,
+    onNavigateTo3DPreview: (Long) -> Unit,
     viewModel: ProjectListViewModel = hiltViewModel()
 ) {
     val categories by viewModel.categoriesToShow.collectAsState()
@@ -33,20 +36,20 @@ fun ProjectListScreen(
     var showDeleteDialog by remember { mutableStateOf<CategoryEntity?>(null) }
 
     ListScreenScaffold(
-        title = currentCategory?.name ?: "Accesibilidad",
+        title = if (canNavigateBack) currentCategory?.name ?: "Accesibilidad" else null,
+        largeTitle = if (!canNavigateBack) "Proyectos" else null,
         isEmpty = categories.isEmpty() && reports.isEmpty(),
         emptyMessage = "No hay nada aquí todavía.\nCrea una categoría o empieza una captura.",
         onBack = if (canNavigateBack) { { viewModel.navigateBack() } } else null,
-        actions = {
-            if (!canNavigateBack) {
-                IconButton(onClick = { navController.navigate("heuristicMenu") }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Configuración")
-                }
-            }
-            IconButton(onClick = {
-                viewModel.prepareForCapture()
-                navController.navigate("webPreviewRecording")
-            }) {
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    viewModel.prepareForCapture()
+                    onNavigateToCapture()
+                },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(Icons.Default.CameraAlt, contentDescription = "Capturar")
             }
         }
@@ -72,7 +75,7 @@ fun ProjectListScreen(
             UnifiedReportItem(
                 reportWithDetails = reportWithDetails,
                 onClick = {
-                    navController.navigate("web3DPreview?unifiedReportId=${reportWithDetails.report.id}")
+                    onNavigateTo3DPreview(reportWithDetails.report.id)
                 },
                 onDelete = { viewModel.deleteReport(reportWithDetails) }
             )

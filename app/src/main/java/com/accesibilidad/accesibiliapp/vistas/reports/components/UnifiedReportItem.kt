@@ -15,6 +15,8 @@ import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDe
 import java.text.SimpleDateFormat
 import java.util.*
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun UnifiedReportItem(
     reportWithDetails: UnifiedReportWithDetails,
@@ -33,7 +35,7 @@ fun UnifiedReportItem(
     ) {
         Row(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(AppTheme.spacing.medium)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -42,18 +44,18 @@ fun UnifiedReportItem(
                 Icon(
                     Icons.Default.Description,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = AppTheme.colors.material.primary
                 )
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
                 Column {
                     Text(
                         text = reportWithDetails.report.name,
-                        style = MaterialTheme.typography.titleMedium
+                        style = AppTheme.typography.material.titleMedium
                     )
                     Text(
                         text = "$dateStr - ${reportWithDetails.issues.size} incidencias",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = AppTheme.typography.material.bodySmall,
+                        color = AppTheme.colors.material.onSurfaceVariant
                     )
                 }
             }
@@ -61,7 +63,7 @@ fun UnifiedReportItem(
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Borrar",
-                    tint = MaterialTheme.colorScheme.error
+                    tint = AppTheme.colors.material.error
                 )
             }
         }

@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.accesibilidad.accesibiliapp.data.deteccion.BoundingBox
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlin.math.min
 
 @Composable
@@ -98,7 +99,7 @@ private fun BoundingBoxItem(
             modifier = Modifier
                 .offset(x = xDp, y = textYDp)
                 .background(color)
-                .padding(horizontal = 4.dp, vertical = 2.dp)
+                .padding(horizontal = AppTheme.spacing.tiny, vertical = 2.dp)
         )
     }
 }

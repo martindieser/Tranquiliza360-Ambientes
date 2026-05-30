@@ -7,25 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.ui.theme.AccesibiliAppTheme
-
-import com.accesibilidad.accesibiliapp.vistas.reports.ProjectListScreen
-
-import com.accesibilidad.accesibiliapp.vistas.preview.GraphEvaluationScreen
-import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
-import com.accesibilidad.accesibiliapp.vistas.editor.WebPreviewScreen
-import com.accesibilidad.accesibiliapp.vistas.preview.Web3DPreviewScreen
-import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
-import com.accesibilidad.accesibiliapp.vistas.curation.CurationScreen
 import dagger.hilt.android.AndroidEntryPoint
-
 
 /**
  * Main activity for the AccesibiliApp.
@@ -45,132 +29,10 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    Screen()
+                    MainScreen()
                 }
             }
         }
     }
 }
 
-@Composable
-fun Screen() {
-    val navController = rememberNavController()
-
-    NavHost(
-        navController = navController,
-        startDestination = "projectList"
-    ) {
-        // Vista de Proyectos agrupados por Categorías
-        composable("projectList") {
-            ProjectListScreen(navController = navController)
-        }
-
-        // Pantalla intermedia de grabación para WebView
-        composable(
-            route = "webPreviewRecording?projectId={projectId}",
-            arguments = listOf(
-                navArgument("projectId") {
-                    type = NavType.LongType
-                    defaultValue = -1L
-                }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            WebPreviewRecordingScreen(
-                navController = navController,
-                projectId = projectId
-            )
-        }
-
-        // Pantalla de curación de objetos grabados
-        composable(
-            route = "webPreviewCuration?projectId={projectId}",
-            arguments = listOf(
-                navArgument("projectId") {
-                    type = NavType.LongType
-                    defaultValue = -1L
-                }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            CurationScreen(
-                navController = navController,
-                projectId = projectId
-            )
-        }
-
-        // WebView para el editor Svelte
-        composable(
-            route = "webPreview?projectId={projectId}",
-            arguments = listOf(
-                navArgument("projectId") {
-                    type = NavType.LongType
-                    defaultValue = -1L
-                }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            WebPreviewScreen(
-                projectId = projectId,
-                onNavigateNext = { id ->
-                    navController.navigate("web3DPreview?projectId=$id")
-                }
-            )
-        }
-
-        // WebView para la visualización 3D interactiva
-        composable(
-            route = "web3DPreview?projectId={projectId}&unifiedReportId={unifiedReportId}",
-            arguments = listOf(
-                navArgument("projectId") {
-                    type = NavType.LongType
-                    defaultValue = -1L
-                },
-                navArgument("unifiedReportId") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
-                }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            val unifiedReportIdStr = backStackEntry.arguments?.getString("unifiedReportId")
-            val unifiedReportId = unifiedReportIdStr?.toLongOrNull()
-            
-            Web3DPreviewScreen(
-                projectId = projectId,
-                unifiedReportId = unifiedReportId,
-                onNavigateNext = { id ->
-                    if (id == -1L) {
-                        navController.navigate("projectList") {
-                            popUpTo("projectList") { inclusive = true }
-                        }
-                    } else {
-                        navController.navigate("graphEvaluation/$id")
-                    }
-                }
-            )
-        }
-
-
-        // Evaluación por Grafos
-        composable(
-            route = "graphEvaluation/{projectId}",
-            arguments = listOf(
-                navArgument("projectId") { type = NavType.LongType }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            GraphEvaluationScreen(
-                navController = navController,
-                projectId = projectId
-            )
-        }
-
-        // Menú de heurísticas
-        composable("heuristicMenu") {
-            HeuristicListScreen(navController = navController)
-        }
-
-    }
-}

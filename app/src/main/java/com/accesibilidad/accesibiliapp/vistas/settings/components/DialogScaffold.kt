@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun DialogScaffold(
     title: String,
@@ -32,24 +34,24 @@ fun DialogScaffold(
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(AppTheme.radius.large),
             // Si necesitas colores específicos, agrégalos aquí, si no usa los defaults de Material3
         ) {
             Column(
-                modifier = Modifier.padding(24.dp)
+                modifier = Modifier.padding(AppTheme.spacing.large)
             ) {
                 // Título
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.headlineSmall
+                    style = AppTheme.typography.material.headlineSmall
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
 
                 // Contenido (inyectado)
                 content()
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(AppTheme.spacing.large))
 
                 // Botones
                 Row(

@@ -16,12 +16,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurationScreen(
-    navController: NavController,
+    onNavigateToWebPreview: (Long) -> Unit,
     projectId: Long = -1L,
     viewModel: WebPreviewCurationViewModel = hiltViewModel()
 ) {
@@ -33,8 +33,8 @@ fun CurationScreen(
             CenterAlignedTopAppBar(
                 title = { Text("Curar Objetos Detectados") },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = AppTheme.colors.material.surface,
+                    titleContentColor = AppTheme.colors.material.onSurface
                 )
             )
         },
@@ -42,8 +42,8 @@ fun CurationScreen(
 
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                containerColor = AppTheme.colors.material.secondaryContainer,
+                contentColor = AppTheme.colors.material.onSecondaryContainer
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir objeto manualmente")
             }
@@ -56,22 +56,15 @@ fun CurationScreen(
                 Button(
                     onClick = {
                         viewModel.confirmCuration()
-                        val route = if (projectId != -1L) {
-                            "webPreview?projectId=$projectId"
-                        } else {
-                            "webPreview"
-                        }
-                        navController.navigate(route) {
-                            popUpTo("webPreviewCuration") { inclusive = true }
-                        }
+                        onNavigateToWebPreview(projectId)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(AppTheme.spacing.medium),
                     shape = MaterialTheme.shapes.medium
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(AppTheme.spacing.small))
                     Text("CONTINUAR AL WEBVIEW")
                 }
             }
@@ -87,7 +80,7 @@ fun CurationScreen(
                 Text(
                     text = "No se detectaron objetos.\nUsa el botón + para añadir manualmente\no pulsa continuar para ver todo.",
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge
+                    style = AppTheme.typography.material.bodyLarge
                 )
             }
         } else {
@@ -95,16 +88,16 @@ fun CurationScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(top = 16.dp, bottom = 80.dp)
+                    .padding(horizontal = AppTheme.spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.listSpacing),
+                contentPadding = PaddingValues(top = AppTheme.spacing.medium, bottom = 80.dp)
             ) {
                 item {
                     Text(
                         text = "Elimina los objetos que no correspondan al recorrido o añade los faltantes:",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp)
+                        style = AppTheme.typography.material.bodyMedium,
+                        color = AppTheme.colors.material.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = AppTheme.spacing.small)
                     )
                 }
                 
@@ -112,31 +105,31 @@ fun CurationScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.material.surfaceVariant.copy(alpha = 0.5f))
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(AppTheme.spacing.medium),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = item.displayName,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = AppTheme.typography.material.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "Tag: ${item.yoloLabel}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = AppTheme.typography.material.bodySmall,
+                                    color = AppTheme.colors.material.onSurfaceVariant
                                 )
                             }
                             
                             IconButton(
                                 onClick = { viewModel.removeItem(item.yoloLabel) },
-                                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                colors = IconButtonDefaults.iconButtonColors(contentColor = AppTheme.colors.material.error)
                             ) {
                                 Icon(Icons.Default.Delete, contentDescription = "Eliminar")
                             }
@@ -172,25 +165,25 @@ fun CurationScreen(
                                         viewModel.addItem(catalogItem.yoloLabel)
                                         showAddDialog = false
                                     }
-                                    .padding(vertical = 12.dp, horizontal = 8.dp),
+                                    .padding(vertical = AppTheme.spacing.listSpacing, horizontal = AppTheme.spacing.small),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
                                     Text(
                                         text = catalogItem.displayName,
-                                        style = MaterialTheme.typography.bodyLarge
+                                        style = AppTheme.typography.material.bodyLarge
                                     )
                                     Text(
                                         text = catalogItem.yoloLabel,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = AppTheme.typography.material.bodySmall,
+                                        color = AppTheme.colors.material.onSurfaceVariant
                                     )
                                 }
                             }
                             HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 8.dp),
+                                modifier = Modifier.padding(horizontal = AppTheme.spacing.small),
                                 thickness = 0.5.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant
+                                color = AppTheme.colors.material.outlineVariant
                             )
                         }
                     }

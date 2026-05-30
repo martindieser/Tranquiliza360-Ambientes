@@ -8,23 +8,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
+
 @Composable
 fun ListScreenScaffold(
-    title: String,
+    title: String? = null,
+    largeTitle: String? = null,
     isEmpty: Boolean,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     emptyMessage: String = "No hay elementos todavía.",
     floatingActionButton: @Composable () -> Unit = {},
+    modifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit
 ) {
     Scaffold(
+        modifier = modifier,
         topBar = {
-            AppTopBar(
-                title = title,
-                onBack = onBack,
-                actions = actions
-            )
+            if (title != null) {
+                AppTopBar(
+                    title = title,
+                    onBack = onBack,
+                    actions = actions
+                )
+            }
         },
         floatingActionButton = floatingActionButton
     ) { paddingValues ->
@@ -40,9 +47,18 @@ fun ListScreenScaffold(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(AppTheme.spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.listSpacing)
             ) {
+                if (title == null && largeTitle != null) {
+                    item {
+                        Text(
+                            text = largeTitle,
+                            style = AppTheme.typography.material.headlineLarge,
+                            modifier = Modifier.padding(bottom = AppTheme.spacing.medium)
+                        )
+                    }
+                }
                 content()
             }
         }

@@ -11,14 +11,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GraphEvaluationScreen(
-    navController: NavController,
+    onNavigateToReport: (Long) -> Unit,
     projectId: Long,
     viewModel: ProjectEvaluationViewModel = hiltViewModel()
 ) {
@@ -43,20 +43,20 @@ fun GraphEvaluationScreen(
             )
         }
     ) { padding ->
-        // ... (LazyColumn content same as before)
+        // ... (rest of LazyColumn)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(AppTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
         ) {
             results.forEach { (heuristicName, issues) ->
                 item {
                     Text(
                         text = heuristicName,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(vertical = 8.dp)
+                        style = AppTheme.typography.material.titleMedium,
+                        modifier = Modifier.padding(vertical = AppTheme.spacing.small)
                     )
                 }
                 
@@ -69,16 +69,16 @@ fun GraphEvaluationScreen(
                     ) {
                         Row(
                             modifier = Modifier
-                                .padding(16.dp)
+                                .padding(AppTheme.spacing.medium)
                                 .fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = issue.desc, style = MaterialTheme.typography.bodyLarge)
+                                Text(text = issue.desc, style = AppTheme.typography.material.bodyLarge)
                                 Text(
                                     text = "Score: ${issue.score}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.secondary
+                                    style = AppTheme.typography.material.bodySmall,
+                                    color = AppTheme.colors.material.secondary
                                 )
                             }
                             
@@ -92,7 +92,7 @@ fun GraphEvaluationScreen(
                                 Icon(
                                     imageVector = if (isDismissed) Icons.Default.Check else Icons.Default.Delete,
                                     contentDescription = if (isDismissed) "Restaurar" else "Descartar",
-                                    tint = if (isDismissed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                    tint = if (isDismissed) AppTheme.colors.material.primary else AppTheme.colors.material.error
                                 )
                             }
                         }
@@ -112,9 +112,7 @@ fun GraphEvaluationScreen(
                     val reportId = viewModel.generateReport(name, activeOnes)
                     if (reportId != null) {
                         showNameDialog = false
-                        navController.navigate("reports/$reportId") {
-                            popUpTo("projectList")
-                        }
+                        onNavigateToReport(reportId)
                     }
                 }
             }
