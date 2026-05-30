@@ -17,7 +17,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,7 +35,7 @@ fun CurationScreen(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Curar Objetos Detectados") },
+                title = { AppText("Curar Objetos Detectados") },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = AppTheme.colors.material.surface,
                     titleContentColor = AppTheme.colors.material.onSurface
@@ -66,7 +68,7 @@ fun CurationScreen(
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null)
                     Spacer(Modifier.width(AppTheme.spacing.small))
-                    Text("CONTINUAR AL WEBVIEW")
+                    AppText("CONTINUAR AL WEBVIEW")
                 }
             }
         }
@@ -78,10 +80,10 @@ fun CurationScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                AppText(
                     text = "No se detectaron objetos.\nUsa el botón + para añadir manualmente\no pulsa continuar para ver todo.",
                     textAlign = TextAlign.Center,
-                    style = AppTheme.typography.material.bodyLarge
+                    variant = TextVariant.BodyLarge
                 )
             }
         } else {
@@ -94,9 +96,9 @@ fun CurationScreen(
                 contentPadding = PaddingValues(top = AppTheme.spacing.medium, bottom = 80.dp)
             ) {
                 item {
-                    Text(
+                    AppText(
                         text = "Elimina los objetos que no correspondan al recorrido o añade los faltantes:",
-                        style = AppTheme.typography.material.bodyMedium,
+                        variant = TextVariant.BodyMedium,
                         color = AppTheme.colors.material.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = AppTheme.spacing.small)
                     )
@@ -116,14 +118,14 @@ fun CurationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                AppText(
                                     text = item.displayName,
-                                    style = AppTheme.typography.material.titleMedium,
+                                    variant = TextVariant.TitleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(
+                                AppText(
                                     text = "Tag: ${item.yoloLabel}",
-                                    style = AppTheme.typography.material.bodySmall,
+                                    variant = TextVariant.BodySmall,
                                     color = AppTheme.colors.material.onSurfaceVariant
                                 )
                             }
@@ -144,14 +146,14 @@ fun CurationScreen(
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text("Añadir Objeto") },
+            title = { AppText("Añadir Objeto") },
             text = {
                 val availableItems = viewModel.fullCatalogItems.filter { catalogItem ->
                     items.none { it.yoloLabel == catalogItem.yoloLabel }
                 }
                 
                 if (availableItems.isEmpty()) {
-                    Text("Todos los objetos ya están en la lista.")
+                    AppText("Todos los objetos ya están en la lista.")
                 } else {
                     LazyColumn(
                         modifier = Modifier
@@ -170,13 +172,13 @@ fun CurationScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column {
-                                    Text(
+                                    AppText(
                                         text = catalogItem.displayName,
-                                        style = AppTheme.typography.material.bodyLarge
+                                        variant = TextVariant.BodyLarge
                                     )
-                                    Text(
+                                    AppText(
                                         text = catalogItem.yoloLabel,
-                                        style = AppTheme.typography.material.bodySmall,
+                                        variant = TextVariant.BodySmall,
                                         color = AppTheme.colors.material.onSurfaceVariant
                                     )
                                 }
@@ -195,7 +197,7 @@ fun CurationScreen(
                     variant = ButtonVariant.Text,
                     onClick = { showAddDialog = false }
                 ) {
-                    Text("Cerrar")
+                    AppText("Cerrar")
                 }
             }
         )

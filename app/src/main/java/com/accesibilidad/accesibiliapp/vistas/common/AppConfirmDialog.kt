@@ -2,6 +2,8 @@ package com.accesibilidad.accesibiliapp.vistas.common
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 
 @Composable
 fun AppConfirmDialog(
@@ -13,14 +15,14 @@ fun AppConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
+        title = { AppText(title) },
+        text = { AppText(message) },
         confirmButton = {
             AppButton(onClick = {
                 onConfirm()
                 onDismiss()
             }) {
-                Text(confirmText)
+                AppText(confirmText)
             }
         },
         dismissButton = {
@@ -28,7 +30,7 @@ fun AppConfirmDialog(
                 variant = ButtonVariant.Text,
                 onClick = onDismiss
             ) {
-                Text("Cancelar")
+                AppText("Cancelar")
             }
         }
     )

@@ -1,7 +1,8 @@
 package com.accesibilidad.accesibiliapp.vistas.common
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,9 +21,9 @@ fun EmptyState(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        AppText(
             text = message,
-            style = AppTheme.typography.material.bodyMedium,
+            variant = TextVariant.BodyMedium,
             color = AppTheme.colors.material.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(AppTheme.spacing.xlarge)

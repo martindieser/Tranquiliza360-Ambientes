@@ -12,6 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDetails
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -48,13 +50,13 @@ fun UnifiedReportItem(
                 )
                 Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
                 Column {
-                    Text(
+                    AppText(
                         text = reportWithDetails.report.name,
-                        style = AppTheme.typography.material.titleMedium
+                        variant = TextVariant.TitleMedium
                     )
-                    Text(
+                    AppText(
                         text = "$dateStr - ${reportWithDetails.issues.size} incidencias",
-                        style = AppTheme.typography.material.bodySmall,
+                        variant = TextVariant.BodySmall,
                         color = AppTheme.colors.material.onSurfaceVariant
                     )
                 }

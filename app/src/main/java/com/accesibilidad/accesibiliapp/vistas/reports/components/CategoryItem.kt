@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
 import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
 
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
@@ -49,14 +50,14 @@ fun CategoryItem(
                         onDismissRequest = { showMenu = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Renombrar") },
+                            text = { AppText("Renombrar") },
                             onClick = {
                                 onRename(category)
                                 showMenu = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text("Eliminar") },
+                            text = { AppText("Eliminar") },
                             onClick = {
                                 onDelete(category)
                                 showMenu = false
@@ -73,10 +74,10 @@ fun CategoryItem(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = category.name)
+                    AppText(text = category.name)
 
                     if (score != null) {
-                        Text(text = String.format("%.2f", score))
+                        AppText(text = String.format("%.2f", score))
                     }
                 }
             }

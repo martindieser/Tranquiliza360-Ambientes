@@ -4,6 +4,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import androidx.compose.runtime.*
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -37,7 +39,7 @@ fun AppBottomBar(navController: NavController) {
     NavigationBar {
         NavigationBarItem(
             icon = { Icon(Icons.Default.Folder, contentDescription = "Proyectos") },
-            label = { Text("Proyectos") },
+            label = { AppText(text = "Proyectos") },
             selected = currentDestination?.hierarchy?.any { it.route == AppRoute.ProjectList.route } == true,
             onClick = {
                 navController.navigate(AppRoute.ProjectList.route) {
@@ -51,7 +53,7 @@ fun AppBottomBar(navController: NavController) {
         )
         NavigationBarItem(
             icon = { Icon(Icons.Default.Settings, contentDescription = "Heurísticas") },
-            label = { Text("Heurísticas") },
+            label = { AppText(text = "Heurísticas") },
             selected = currentDestination?.hierarchy?.any { it.route == AppRoute.HeuristicMenu.route } == true,
             onClick = {
                 navController.navigate(AppRoute.HeuristicMenu.route) {

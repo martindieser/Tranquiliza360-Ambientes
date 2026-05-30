@@ -5,6 +5,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 
 @Composable
 fun AppInputDialog(
@@ -18,7 +20,7 @@ fun AppInputDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { AppText(title) },
         text = {
             AppTextField(
                 value = text,
@@ -33,7 +35,7 @@ fun AppInputDialog(
                 onConfirm(text)
                 onDismiss()
             }) {
-                Text(confirmText)
+                AppText(confirmText)
             }
         },
         dismissButton = {
@@ -41,7 +43,7 @@ fun AppInputDialog(
                 variant = ButtonVariant.Text,
                 onClick = onDismiss
             ) {
-                Text("Cancelar")
+                AppText("Cancelar")
             }
         }
     )

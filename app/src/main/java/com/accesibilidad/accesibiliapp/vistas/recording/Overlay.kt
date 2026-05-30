@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -12,6 +11,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.accesibilidad.accesibiliapp.data.deteccion.BoundingBox
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlin.math.min
 
@@ -92,10 +93,10 @@ private fun BoundingBoxItem(
         )
 
         // Etiqueta
-        Text(
+        AppText(
             text = "${box.clsName} ${String.format("%.2f", box.cnf)}",
+            variant = TextVariant.LabelLarge,
             color = Color.White,
-            fontSize = 16.sp,
             modifier = Modifier
                 .offset(x = xDp, y = textYDp)
                 .background(color)

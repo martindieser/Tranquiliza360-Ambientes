@@ -8,7 +8,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Text
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -123,7 +124,7 @@ private fun HeuristicFormBodyExistence(
                             // Checkbox + Texto
                             androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 Checkbox(checked = isSelected, onCheckedChange = null)
-                                Text(text = option, modifier = Modifier.padding(start = 8.dp))
+                                AppText(text = option, modifier = Modifier.padding(start = 8.dp))
                             }
                         },
                         onClick = {

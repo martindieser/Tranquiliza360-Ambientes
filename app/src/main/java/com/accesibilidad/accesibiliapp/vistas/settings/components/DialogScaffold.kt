@@ -11,14 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
@@ -41,9 +42,9 @@ fun DialogScaffold(
                 modifier = Modifier.padding(AppTheme.spacing.large)
             ) {
                 // Título
-                Text(
+                AppText(
                     text = title,
-                    style = AppTheme.typography.material.headlineSmall
+                    variant = TextVariant.HeadlineSmall
                 )
 
                 Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
@@ -64,14 +65,14 @@ fun DialogScaffold(
                             variant = ButtonVariant.Text,
                             onClick = onDismiss
                         ) {
-                            Text(text = cancelButtonText)
+                            AppText(text = cancelButtonText)
                         }
                     }
                     AppButton(
                         variant = ButtonVariant.Text,
                         onClick = onConfirm
                     ) {
-                        Text(text = confirmButtonText)
+                        AppText(text = confirmButtonText)
                     }
                 }
             }

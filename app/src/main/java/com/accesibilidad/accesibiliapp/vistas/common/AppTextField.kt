@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 
 enum class TextFieldVariant {
     Filled,
@@ -33,8 +35,8 @@ fun AppTextField(
     variant: TextFieldVariant = TextFieldVariant.Outlined
 ) {
     Column(modifier = modifier) {
-        val labelComposable: @Composable (() -> Unit)? = label?.let { { Text(it) } }
-        val placeholderComposable: @Composable (() -> Unit)? = placeholder?.let { { Text(it) } }
+        val labelComposable: @Composable (() -> Unit)? = label?.let { { AppText(it) } }
+        val placeholderComposable: @Composable (() -> Unit)? = placeholder?.let { { AppText(it) } }
 
         when (variant) {
             TextFieldVariant.Filled -> {
@@ -72,17 +74,17 @@ fun AppTextField(
         }
 
         if (isError && errorText != null) {
-            Text(
+            AppText(
                 text = errorText,
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+                variant = TextVariant.BodySmall,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
             )
         } else if (helperText != null) {
-            Text(
+            AppText(
                 text = helperText,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
+                variant = TextVariant.BodySmall,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
             )
         }

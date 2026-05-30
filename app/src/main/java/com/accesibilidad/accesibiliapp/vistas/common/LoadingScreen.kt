@@ -4,7 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,9 +29,9 @@ fun LoadingScreen(text: String) {
                 color = AppTheme.colors.material.primary
             )
             Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
-            Text(
+            AppText(
                 text = text,
-                style = AppTheme.typography.material.bodyLarge
+                variant = TextVariant.BodyLarge
             )
         }
     }

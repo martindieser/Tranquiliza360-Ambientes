@@ -9,9 +9,11 @@ import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.TextFieldVariant
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.settings.factory.HeuristicFactory
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.serialization.PolymorphicSerializer
@@ -112,8 +114,8 @@ fun DeleteHeuristicDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Eliminar Heurística") },
-        text = { Text("¿Estás seguro de que deseas eliminar \"$heuristicName\"?") },
+        title = { AppText(text = "Eliminar Heurística", variant = TextVariant.TitleLarge) },
+        text = { AppText(text = "¿Estás seguro de que deseas eliminar \"$heuristicName\"?") },
         confirmButton = {
             AppButton(
                 onClick = {
@@ -121,13 +123,13 @@ fun DeleteHeuristicDialog(
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = AppTheme.colors.material.error)
-            ) { Text("Eliminar") }
+            ) { AppText(text = "Eliminar") }
         },
         dismissButton = {
             AppButton(
                 variant = ButtonVariant.Text,
                 onClick = onDismiss
-            ) { Text("Cancelar") }
+            ) { AppText(text = "Cancelar") }
         }
     )
 }
@@ -162,7 +164,7 @@ private fun HeuristicTypeSelector(
         ) {
             types.forEach { type ->
                 DropdownMenuItem(
-                    text = { Text(type) },
+                    text = { AppText(text = type) },
                     onClick = {
                         onTypeSelected(type)
                         expanded = false

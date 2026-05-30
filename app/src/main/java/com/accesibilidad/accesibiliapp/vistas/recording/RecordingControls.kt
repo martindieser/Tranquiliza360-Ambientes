@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
@@ -35,10 +37,10 @@ fun RecordingControls(
                 shape = MaterialTheme.shapes.small,
                 contentColor = Color.White
             ) {
-                Text(
+                AppText(
                     text = "Inferencia: ${inferenceTime}ms",
                     modifier = Modifier.padding(horizontal = AppTheme.spacing.listSpacing, vertical = AppTheme.spacing.tiny),
-                    style = AppTheme.typography.material.labelLarge
+                    variant = TextVariant.LabelLarge
                 )
             }
 
@@ -58,9 +60,9 @@ fun RecordingControls(
                                 .background(Color.White, CircleShape)
                         )
                         Spacer(Modifier.width(AppTheme.spacing.small))
-                        Text(
+                        AppText(
                             text = "GRABANDO ($recordedCount)",
-                            style = AppTheme.typography.material.labelLarge
+                            variant = TextVariant.LabelLarge
                         )
                     }
                 }

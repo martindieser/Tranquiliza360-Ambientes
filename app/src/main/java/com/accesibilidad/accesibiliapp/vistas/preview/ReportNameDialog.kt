@@ -3,8 +3,10 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 
 @Composable
 internal fun ReportNameDialog(
@@ -16,7 +18,7 @@ internal fun ReportNameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nombre del reporte") },
+        title = { AppText("Nombre del reporte", variant = TextVariant.HeadlineSmall) },
         text = {
             AppTextField(
                 value = reportNameText,
@@ -29,7 +31,7 @@ internal fun ReportNameDialog(
                 onClick = { onConfirm(reportNameText) },
                 enabled = reportNameText.isNotBlank() // Good practice: disable if empty
             ) {
-                Text("Guardar")
+                AppText("Guardar")
             }
         },
         dismissButton = {
@@ -37,7 +39,7 @@ internal fun ReportNameDialog(
                 variant = ButtonVariant.Text,
                 onClick = onDismiss
             ) {
-                Text("Cancelar")
+                AppText("Cancelar")
             }
         }
     )

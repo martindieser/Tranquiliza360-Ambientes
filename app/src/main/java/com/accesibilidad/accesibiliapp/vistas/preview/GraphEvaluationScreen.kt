@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.launch
 
@@ -35,10 +37,10 @@ fun GraphEvaluationScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Resultados") },
+                title = { AppText("Resultados", variant = TextVariant.TitleLarge) },
                 actions = {
                     AppButton(onClick = { showNameDialog = true }) {
-                        Text("Generar Reporte")
+                        AppText("Generar Reporte")
                     }
                 }
             )
@@ -54,9 +56,9 @@ fun GraphEvaluationScreen(
         ) {
             results.forEach { (heuristicName, issues) ->
                 item {
-                    Text(
+                    AppText(
                         text = heuristicName,
-                        style = AppTheme.typography.material.titleMedium,
+                        variant = TextVariant.TitleMedium,
                         modifier = Modifier.padding(vertical = AppTheme.spacing.small)
                     )
                 }
@@ -75,10 +77,10 @@ fun GraphEvaluationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(text = issue.desc, style = AppTheme.typography.material.bodyLarge)
-                                Text(
+                                AppText(text = issue.desc, variant = TextVariant.BodyLarge)
+                                AppText(
                                     text = "Score: ${issue.score}",
-                                    style = AppTheme.typography.material.bodySmall,
+                                    variant = TextVariant.BodySmall,
                                     color = AppTheme.colors.material.secondary
                                 )
                             }

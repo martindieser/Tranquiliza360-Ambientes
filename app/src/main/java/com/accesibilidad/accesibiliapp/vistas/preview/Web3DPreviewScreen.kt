@@ -38,9 +38,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
+import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -109,7 +111,7 @@ fun Web3DPreviewScreen(
                 LoadingScreen(text = "Cargando datos del proyecto...")
             }
             is Web3DPreviewUiState.Error -> {
-                Text(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
+                AppText(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
             }
             is Web3DPreviewUiState.Success -> {
                 AndroidView(
@@ -261,9 +263,9 @@ fun Web3DPreviewScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
+                        AppText(
                             text = selectedObjectName,
-                            style = AppTheme.typography.material.headlineSmall,
+                            variant = TextVariant.HeadlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.colors.material.onSurface
                         )
@@ -279,7 +281,7 @@ fun Web3DPreviewScreen(
                         ) {
                             Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(AppTheme.spacing.small))
-                            Text("DESCARTAR", style = AppTheme.typography.material.labelLarge)
+                            AppText("DESCARTAR", variant = TextVariant.LabelLarge)
                         }
                     }
                     
@@ -351,7 +353,7 @@ fun Web3DPreviewScreen(
         if (showSaveDialog) {
             AlertDialog(
                 onDismissRequest = { showSaveDialog = false },
-                title = { Text("Guardar Reporte Final") },
+                title = { AppText("Guardar Reporte Final", variant = TextVariant.HeadlineSmall) },
                 text = {
                     AppTextField(
                         value = reportName,
@@ -365,7 +367,7 @@ fun Web3DPreviewScreen(
                         viewModel.saveReport(reportName)
                         showSaveDialog = false
                     }) {
-                        Text("GUARDAR")
+                        AppText("GUARDAR")
                     }
                 },
                 dismissButton = {
@@ -373,7 +375,7 @@ fun Web3DPreviewScreen(
                         variant = ButtonVariant.Text,
                         onClick = { showSaveDialog = false }
                     ) {
-                        Text("CANCELAR")
+                        AppText("CANCELAR")
                     }
                 }
             )
@@ -387,9 +389,10 @@ fun AccessibilitySection(title: String, content: String, icon: ImageVector) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(imageVector = icon, contentDescription = null, tint = AppTheme.colors.material.onSurfaceVariant, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(AppTheme.spacing.small))
-            Text(text = title.uppercase(), style = AppTheme.typography.material.labelMedium, fontWeight = FontWeight.Bold, color = AppTheme.colors.material.onSurfaceVariant, letterSpacing = 1.sp)
+            AppText(text = title.uppercase(), variant = TextVariant.LabelMedium, fontWeight = FontWeight.Bold, color = AppTheme.colors.material.onSurfaceVariant)
         }
         Spacer(modifier = Modifier.height(AppTheme.spacing.small))
-        Text(text = content, style = AppTheme.typography.material.bodyLarge, lineHeight = 24.sp, color = AppTheme.colors.material.onSurface)
+        AppText(text = content, variant = TextVariant.BodyLarge, color = AppTheme.colors.material.onSurface)
     }
 }
+
