@@ -16,7 +16,7 @@ fun AppConfirmDialog(
         title = { Text(title) },
         text = { Text(message) },
         confirmButton = {
-            Button(onClick = {
+            AppButton(onClick = {
                 onConfirm()
                 onDismiss()
             }) {
@@ -24,7 +24,10 @@ fun AppConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = onDismiss
+            ) {
                 Text("Cancelar")
             }
         }

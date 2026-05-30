@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
+import com.accesibilidad.accesibiliapp.vistas.common.AppButton
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.launch
 
@@ -36,7 +37,7 @@ fun GraphEvaluationScreen(
             TopAppBar(
                 title = { Text("Resultados") },
                 actions = {
-                    Button(onClick = { showNameDialog = true }) {
+                    AppButton(onClick = { showNameDialog = true }) {
                         Text("Generar Reporte")
                     }
                 }

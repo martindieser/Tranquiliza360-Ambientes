@@ -4,12 +4,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
-import com.accesibilidad.accesibiliapp.vistas.common.ListScreenScaffold
+import com.accesibilidad.accesibiliapp.vistas.template.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.settings.components.*
 
 import androidx.compose.material3.FloatingActionButton

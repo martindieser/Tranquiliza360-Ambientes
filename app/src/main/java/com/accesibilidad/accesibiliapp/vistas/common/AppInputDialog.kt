@@ -29,7 +29,7 @@ fun AppInputDialog(
             )
         },
         confirmButton = {
-            Button(onClick = {
+            AppButton(onClick = {
                 onConfirm(text)
                 onDismiss()
             }) {
@@ -37,7 +37,10 @@ fun AppInputDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = onDismiss
+            ) {
                 Text("Cancelar")
             }
         }

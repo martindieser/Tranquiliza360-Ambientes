@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
+import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.settings.factory.HeuristicFactory
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.serialization.PolymorphicSerializer
@@ -111,7 +113,7 @@ fun DeleteHeuristicDialog(
         title = { Text("Eliminar Heurística") },
         text = { Text("¿Estás seguro de que deseas eliminar \"$heuristicName\"?") },
         confirmButton = {
-            Button(
+            AppButton(
                 onClick = {
                     onConfirm()
                     onDismiss()
@@ -120,7 +122,10 @@ fun DeleteHeuristicDialog(
             ) { Text("Eliminar") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancelar") }
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = onDismiss
+            ) { Text("Cancelar") }
         }
     )
 }

@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.vistas.common
+package com.accesibilidad.accesibiliapp.vistas.template
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -6,7 +6,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.accesibilidad.accesibiliapp.vistas.common.AppTopBar
+import com.accesibilidad.accesibiliapp.vistas.common.EmptyState
 
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 

@@ -2,6 +2,8 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 
 @Composable
 internal fun ReportNameDialog(
@@ -23,7 +25,7 @@ internal fun ReportNameDialog(
             )
         },
         confirmButton = {
-            Button(
+            AppButton(
                 onClick = { onConfirm(reportNameText) },
                 enabled = reportNameText.isNotBlank() // Good practice: disable if empty
             ) {
@@ -31,7 +33,10 @@ internal fun ReportNameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = onDismiss
+            ) {
                 Text("Cancelar")
             }
         }

@@ -3,13 +3,11 @@ package com.accesibilidad.accesibiliapp.vistas.reports
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.vistas.common.ListScreenScaffold
+import com.accesibilidad.accesibiliapp.vistas.template.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryItem
 import com.accesibilidad.accesibiliapp.vistas.reports.components.CategoryItem

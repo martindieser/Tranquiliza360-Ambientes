@@ -12,13 +12,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-
+import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
@@ -60,11 +60,17 @@ fun DialogScaffold(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showCancelButton) {
-                        TextButton(onClick = onDismiss) {
+                        AppButton(
+                            variant = ButtonVariant.Text,
+                            onClick = onDismiss
+                        ) {
                             Text(text = cancelButtonText)
                         }
                     }
-                    TextButton(onClick = onConfirm) {
+                    AppButton(
+                        variant = ButtonVariant.Text,
+                        onClick = onConfirm
+                    ) {
                         Text(text = confirmButtonText)
                     }
                 }

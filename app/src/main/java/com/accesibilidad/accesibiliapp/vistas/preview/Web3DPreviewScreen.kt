@@ -37,6 +37,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
+import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
@@ -265,17 +267,17 @@ fun Web3DPreviewScreen(
                             color = AppTheme.colors.material.onSurface
                         )
                         
-                        TextButton(
+                        AppButton(
+                            variant = ButtonVariant.Text,
                             onClick = {
                                 if (pagerState.currentPage < selectedIssues.size) {
                                     val currentIssue = selectedIssues[pagerState.currentPage]
                                     viewModel.dismissIssueForNode(currentIssue.id, selectedObjectId)
                                 }
-                            },
-                            colors = ButtonDefaults.textButtonColors(contentColor = AppTheme.colors.material.outline)
+                            }
                         ) {
                             Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(AppTheme.spacing.tiny))
+                            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
                             Text("DESCARTAR", style = AppTheme.typography.material.labelLarge)
                         }
                     }
@@ -358,7 +360,7 @@ fun Web3DPreviewScreen(
                     )
                 },
                 confirmButton = {
-                    Button(onClick = {
+                    AppButton(onClick = {
                         viewModel.saveReport(reportName)
                         showSaveDialog = false
                     }) {
@@ -366,7 +368,10 @@ fun Web3DPreviewScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showSaveDialog = false }) {
+                    AppButton(
+                        variant = ButtonVariant.Text,
+                        onClick = { showSaveDialog = false }
+                    ) {
                         Text("CANCELAR")
                     }
                 }

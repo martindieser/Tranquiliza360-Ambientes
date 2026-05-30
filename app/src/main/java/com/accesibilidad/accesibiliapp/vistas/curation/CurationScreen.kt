@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,15 +55,14 @@ fun CurationScreen(
                 tonalElevation = 8.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Button(
+                AppButton(
                     onClick = {
                         viewModel.confirmCuration()
                         onNavigateToWebPreview(projectId)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(AppTheme.spacing.medium),
-                    shape = MaterialTheme.shapes.medium
+                        .padding(AppTheme.spacing.medium)
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null)
                     Spacer(Modifier.width(AppTheme.spacing.small))
@@ -190,7 +191,10 @@ fun CurationScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAddDialog = false }) {
+                AppButton(
+                    variant = ButtonVariant.Text,
+                    onClick = { showAddDialog = false }
+                ) {
                     Text("Cerrar")
                 }
             }
