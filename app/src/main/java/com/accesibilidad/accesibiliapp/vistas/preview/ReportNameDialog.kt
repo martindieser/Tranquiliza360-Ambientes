@@ -3,6 +3,7 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 
 @Composable
@@ -17,11 +18,10 @@ internal fun ReportNameDialog(
         onDismissRequest = onDismiss,
         title = { Text("Nombre del reporte") },
         text = {
-            OutlinedTextField(
+            AppTextField(
                 value = reportNameText,
                 onValueChange = { reportNameText = it },
-                label = { Text("Nombre") },
-                singleLine = true
+                label = "Nombre"
             )
         },
         confirmButton = {

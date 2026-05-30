@@ -9,7 +9,9 @@ import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
+import com.accesibilidad.accesibiliapp.vistas.common.TextFieldVariant
 import com.accesibilidad.accesibiliapp.vistas.settings.factory.HeuristicFactory
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.serialization.PolymorphicSerializer
@@ -145,12 +147,13 @@ private fun HeuristicTypeSelector(
         expanded = expanded,
         onExpandedChange = { expanded = !expanded }
     ) {
-        TextField(
+        AppTextField(
             value = selectedType,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Tipo de heurística") },
+            label = "Tipo de heurística",
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            variant = TextFieldVariant.Filled,
             modifier = Modifier.menuAnchor()
         )
         ExposedDropdownMenu(

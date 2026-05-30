@@ -9,7 +9,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
+import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
+import com.accesibilidad.accesibiliapp.vistas.common.TextFieldVariant
 import java.util.UUID
 
 class ExistenceHeuristicFactory(private val targetOptions: List<String>) : IHeuristicFactory {
@@ -75,18 +76,18 @@ private fun HeuristicFormBodyExistence(
 ) {
     Column {
         // Nombre
-        TextField(
+        AppTextField(
             value = inputValues["name"] ?: "",
             onValueChange = { onValueChange("name", it) },
-            label = { Text("Nombre") },
+            label = "Nombre",
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
 
         // Descripción
-        TextField(
+        AppTextField(
             value = inputValues["desc"] ?: "",
             onValueChange = { onValueChange("desc", it) },
-            label = { Text("Descripción") },
+            label = "Descripción",
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
 
@@ -102,12 +103,13 @@ private fun HeuristicFormBodyExistence(
             onExpandedChange = { expanded = !expanded },
             modifier = Modifier.padding(vertical = 4.dp)
         ) {
-            TextField(
+            AppTextField(
                 value = selectedTargets.joinToString(", "),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Objetos") },
+                label = "Objetos",
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                variant = TextFieldVariant.Filled,
                 modifier = Modifier.fillMaxWidth().menuAnchor()
             )
             ExposedDropdownMenu(
@@ -138,18 +140,18 @@ private fun HeuristicFormBodyExistence(
         }
 
         // Score Present
-        TextField(
+        AppTextField(
             value = inputValues["scorePresent"] ?: "",
             onValueChange = { onValueChange("scorePresent", it) },
-            label = { Text("Puntaje si presente") },
+            label = "Puntaje si presente",
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
 
         // Score Missing
-        TextField(
+        AppTextField(
             value = inputValues["scoreMissing"] ?: "",
             onValueChange = { onValueChange("scoreMissing", it) },
-            label = { Text("Puntaje si ausente") },
+            label = "Puntaje si ausente",
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
     }

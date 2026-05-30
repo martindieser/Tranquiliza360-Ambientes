@@ -38,6 +38,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
@@ -352,10 +353,10 @@ fun Web3DPreviewScreen(
                 onDismissRequest = { showSaveDialog = false },
                 title = { Text("Guardar Reporte Final") },
                 text = {
-                    OutlinedTextField(
+                    AppTextField(
                         value = reportName,
                         onValueChange = { reportName = it },
-                        label = { Text("Nombre del Reporte") },
+                        label = "Nombre del Reporte",
                         modifier = Modifier.fillMaxWidth()
                     )
                 },
