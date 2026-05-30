@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
-import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
@@ -22,7 +22,7 @@ fun HeuristicItem(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    AppListItem(onClick = onClick) {
+    AppCard(onClick = onClick) {
         Row(
             modifier = Modifier.padding(horizontal = AppTheme.spacing.medium, vertical = AppTheme.spacing.small),
             horizontalArrangement = Arrangement.SpaceBetween,

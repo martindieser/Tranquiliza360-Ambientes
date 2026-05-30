@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
@@ -16,7 +16,7 @@ import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 fun AddCategoryItem(
     onClick: () -> Unit
 ) {
-    AppListItem(
+    AppCard(
         onClick = onClick,
         content = {
             Row(

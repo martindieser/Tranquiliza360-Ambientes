@@ -17,8 +17,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
+import com.accesibilidad.accesibiliapp.vistas.common.CardVariant
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
@@ -53,8 +55,8 @@ fun CurationScreen(
             }
         },
         bottomBar = {
-            Surface(
-                tonalElevation = 8.dp,
+            AppCard(
+                variant = CardVariant.Elevated,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 AppButton(
@@ -105,10 +107,9 @@ fun CurationScreen(
                 }
                 
                 items(items, key = { it.yoloLabel }) { item ->
-                    Card(
+                    AppCard(
                         modifier = Modifier.fillMaxWidth(),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                        colors = CardDefaults.cardColors(containerColor = AppTheme.colors.material.surfaceVariant.copy(alpha = 0.5f))
+                        containerColor = AppTheme.colors.material.surfaceVariant.copy(alpha = 0.5f)
                     ) {
                         Row(
                             modifier = Modifier

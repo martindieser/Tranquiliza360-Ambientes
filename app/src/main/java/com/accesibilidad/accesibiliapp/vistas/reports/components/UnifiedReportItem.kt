@@ -12,7 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDetails
+import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.CardVariant
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import java.text.SimpleDateFormat
 import java.util.*
@@ -29,11 +31,10 @@ fun UnifiedReportItem(
         SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(reportWithDetails.report.createdAt))
     }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() },
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        variant = CardVariant.Elevated
     ) {
         Row(
             modifier = Modifier

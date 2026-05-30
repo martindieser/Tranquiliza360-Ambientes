@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
+import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
@@ -66,7 +67,7 @@ fun GraphEvaluationScreen(
                 items(issues) { issue ->
                     val isDismissed = dismissedIssues.contains(issue)
                     
-                    StyledCard(
+                    AppCard(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {}
                     ) {

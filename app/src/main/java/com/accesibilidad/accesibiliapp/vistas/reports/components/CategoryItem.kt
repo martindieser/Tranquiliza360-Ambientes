@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.vistas.common.AppListItem
+import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
@@ -26,7 +26,7 @@ fun CategoryItem(
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
-    AppListItem(
+    AppCard(
         modifier = modifier,
         onClick = onClick,
         content = {
