@@ -15,7 +15,7 @@ import androidx.core.content.PermissionChecker
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
+import com.accesibilidad.accesibiliapp.vistas.common.AppLoader
 
 @Composable
 fun WebPreviewRecordingScreen(
@@ -60,7 +60,7 @@ fun WebPreviewRecordingScreen(
             onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) }
         )
     } else if (!isDetectorInitialized) {
-        LoadingScreen(text = "Iniciando motor IA...")
+        AppLoader(text = "Iniciando motor IA...")
     } else {
         Scaffold(
             modifier = Modifier.fillMaxSize()

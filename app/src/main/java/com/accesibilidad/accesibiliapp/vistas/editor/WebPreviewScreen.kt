@@ -22,7 +22,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
-import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
+import com.accesibilidad.accesibiliapp.vistas.common.AppLoader
 import kotlinx.coroutines.launch
 
 @Composable
@@ -42,13 +42,10 @@ fun WebPreviewScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
-            is WebPreviewUiState.Loading -> {
-                LoadingScreen(text = "Cargando datos del proyecto...")
-            }
             is WebPreviewUiState.Error -> {
                 AppText(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
             }
-            is WebPreviewUiState.Success -> {
+            else -> {
                 AndroidView(
                     factory = { context ->
                         val assetLoader = WebViewAssetLoader.Builder()
@@ -155,7 +152,7 @@ fun WebPreviewScreen(
                 )
 
                 if (!isEditorLoaded) {
-                    LoadingScreen(text = "Cargando editor...")
+                    AppLoader(text = "Cargando editor...")
                 }
             }
         }

@@ -42,7 +42,7 @@ import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
-import com.accesibilidad.accesibiliapp.vistas.common.LoadingScreen
+import com.accesibilidad.accesibiliapp.vistas.common.AppLoader
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
@@ -108,13 +108,10 @@ fun Web3DPreviewScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
-            is Web3DPreviewUiState.Loading -> {
-                LoadingScreen(text = "Cargando datos del proyecto...")
-            }
             is Web3DPreviewUiState.Error -> {
                 AppText(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
             }
-            is Web3DPreviewUiState.Success -> {
+            else -> {
                 AndroidView(
                     factory = { context ->
                         val assetLoader = WebViewAssetLoader.Builder()
@@ -228,7 +225,7 @@ fun Web3DPreviewScreen(
                 )
 
                 if (!isEditorLoaded) {
-                    LoadingScreen(text = "Cargando Vista 3D...")
+                    AppLoader(text = "Cargando Vista 3D...")
                 }
             }
         }
