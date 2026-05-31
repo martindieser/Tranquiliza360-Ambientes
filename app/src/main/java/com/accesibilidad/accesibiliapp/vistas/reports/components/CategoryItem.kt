@@ -11,7 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
+import com.accesibilidad.accesibiliapp.vistas.common.AppDropdown
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.MenuAction
 
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
@@ -24,47 +26,37 @@ fun CategoryItem(
     onDelete: (CategoryEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showMenu by remember { mutableStateOf(false) }
-
     AppCard(
         modifier = modifier,
         onClick = onClick,
         content = {
-            // El código decompilado muestra un Row con un botón y un menú
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Menú de opciones (3 puntos o carpeta según icono en decompilado)
-                Box {
-                    IconButton(onClick = { showMenu = true }) {
-                        Icon(
-                            imageVector = Icons.Filled.Folder, // Icono usado en el decompilado
-                            contentDescription = "Opciones de carpeta"
+                // Menú de opciones
+                AppDropdown(
+                    actions = listOf(
+                        MenuAction(
+                            label = "Renombrar",
+                            onClick = { onRename(category) }
+                        ),
+                        MenuAction(
+                            label = "Eliminar",
+                            onClick = { onDelete(category) },
+                            isDestructive = true
                         )
+                    ),
+                    anchor = { onClickMenu ->
+                        IconButton(onClick = onClickMenu) {
+                            Icon(
+                                imageVector = Icons.Filled.Folder,
+                                contentDescription = "Opciones de carpeta"
+                            )
+                        }
                     }
-
-                    DropdownMenu(
-                        expanded = showMenu,
-                        onDismissRequest = { showMenu = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { AppText("Renombrar") },
-                            onClick = {
-                                onRename(category)
-                                showMenu = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { AppText("Eliminar") },
-                            onClick = {
-                                onDelete(category)
-                                showMenu = false
-                            }
-                        )
-                    }
-                }
+                )
 
                 Spacer(modifier = Modifier.width(AppTheme.spacing.small))
 

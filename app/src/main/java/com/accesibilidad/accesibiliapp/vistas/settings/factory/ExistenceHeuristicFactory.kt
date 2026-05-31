@@ -3,24 +3,15 @@ package com.accesibilidad.accesibiliapp.vistas.settings.factory
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
-import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
+import com.accesibilidad.accesibiliapp.vistas.common.AppSelectField
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
-import com.accesibilidad.accesibiliapp.vistas.common.TextFieldVariant
 import java.util.UUID
 
 class ExistenceHeuristicFactory(private val targetOptions: List<String>) : IHeuristicFactory {
@@ -68,7 +59,6 @@ class ExistenceHeuristicFactory(private val targetOptions: List<String>) : IHeur
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HeuristicFormBodyExistence(
     inputValues: Map<String, String>,
@@ -97,48 +87,16 @@ private fun HeuristicFormBodyExistence(
         val selectedTargets = remember(currentTargetsString) {
             currentTargetsString.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
         }
-        var expanded by remember { mutableStateOf(false) }
 
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = !expanded },
+        AppSelectField(
+            options = targetOptions,
+            selectedOptions = selectedTargets,
+            onSelectionChange = { newSet ->
+                onValueChange("targets", newSet.joinToString(","))
+            },
+            label = "Objetos",
             modifier = Modifier.padding(vertical = 4.dp)
-        ) {
-            AppTextField(
-                value = selectedTargets.joinToString(", "),
-                onValueChange = {},
-                readOnly = true,
-                label = "Objetos",
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                variant = TextFieldVariant.Filled,
-                modifier = Modifier.fillMaxWidth().menuAnchor()
-            )
-            ExposedDropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                targetOptions.forEach { option ->
-                    val isSelected = selectedTargets.contains(option)
-                    DropdownMenuItem(
-                        text = {
-                            // Checkbox + Texto
-                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Checkbox(checked = isSelected, onCheckedChange = null)
-                                AppText(text = option, modifier = Modifier.padding(start = 8.dp))
-                            }
-                        },
-                        onClick = {
-                            val newSet = if (isSelected) {
-                                selectedTargets - option
-                            } else {
-                                selectedTargets + option
-                            }
-                            onValueChange("targets", newSet.joinToString(","))
-                        }
-                    )
-                }
-            }
-        }
+        )
 
         // Score Present
         AppTextField(

@@ -10,10 +10,10 @@ import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.json
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
 import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
+import com.accesibilidad.accesibiliapp.vistas.common.AppSelectField
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
-import com.accesibilidad.accesibiliapp.vistas.common.TextFieldVariant
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.settings.factory.HeuristicFactory
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
@@ -152,43 +152,18 @@ fun DeleteHeuristicDialog(
 
 // --- Componentes Privados Auxiliares ---
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HeuristicTypeSelector(
     types: List<String>,
     selectedType: String,
     onTypeSelected: (String) -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = !expanded }
-    ) {
-        AppTextField(
-            value = selectedType,
-            onValueChange = {},
-            readOnly = true,
-            label = "Tipo de heurística",
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            variant = TextFieldVariant.Filled,
-            modifier = Modifier.menuAnchor()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            types.forEach { type ->
-                DropdownMenuItem(
-                    text = { AppText(text = type) },
-                    onClick = {
-                        onTypeSelected(type)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
+    AppSelectField(
+        options = types,
+        selectedOption = selectedType,
+        onOptionSelected = onTypeSelected,
+        label = "Tipo de heurística"
+    )
 }
 
 // Lógica pura: Convierte el objeto Heuristic a Map<String, String> para la UI

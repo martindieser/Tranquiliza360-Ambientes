@@ -33,6 +33,7 @@ webkit = "1.12.1"
 
 litert = "1.4.1"
 turbine="1.2.1"
+foundationLayout = "1.11.2"
 
 
 [libraries]
@@ -106,6 +107,7 @@ litert-metadata = { group = "com.google.ai.edge.litert", name = "litert-metadata
 litert-gpu = { group = "com.google.ai.edge.litert", name = "litert-gpu", version.ref = "litert" }
 litert-gpu-api = { group = "com.google.ai.edge.litert", name = "litert-gpu-api", version.ref = "litert" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayout" }
 
 
 [plugins]

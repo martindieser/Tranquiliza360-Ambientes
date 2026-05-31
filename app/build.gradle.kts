@@ -47,6 +47,7 @@ android {
 dependencies {
 
     implementation(libs.charts)
+    implementation(libs.androidx.compose.foundation.layout)
 
     // Dependencias para testeo
     testImplementation(libs.junit)
