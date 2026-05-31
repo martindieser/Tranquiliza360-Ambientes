@@ -44,28 +44,21 @@ fun CurationScreen(
                     IconButton(onClick = { showAddDialog = true }) {
                         Icon(Icons.Default.Add, contentDescription = "Añadir objeto manualmente")
                     }
+                    TextButton(
+                        onClick = {
+                            viewModel.confirmCuration()
+                            onNavigateToWebPreview(projectId)
+                        }
+                    ) {
+                        AppText(
+                            text = "CONTINUAR",
+                            variant = TextVariant.LabelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = AppTheme.colors.material.primary
+                        )
+                    }
                 }
             )
-        },
-        bottomBar = {
-            AppCard(
-                variant = CardVariant.Elevated,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                AppButton(
-                    onClick = {
-                        viewModel.confirmCuration()
-                        onNavigateToWebPreview(projectId)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(AppTheme.spacing.medium)
-                ) {
-                    Icon(Icons.Default.Check, contentDescription = null)
-                    Spacer(Modifier.width(AppTheme.spacing.small))
-                    AppText("CONTINUAR AL WEBVIEW")
-                }
-            }
         }
     ) { paddingValues ->
         if (items.isEmpty()) {

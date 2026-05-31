@@ -21,7 +21,7 @@ fun AppDialogScaffold(
     Dialog(onDismissRequest = onDismiss) {
         AppCard(
             modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(AppTheme.radius.large),
+            shape = RoundedCornerShape(AppTheme.radius.medium), // Minimalist: avoid overly rounded corners
         ) {
             Column(
                 modifier = Modifier.padding(AppTheme.spacing.large)

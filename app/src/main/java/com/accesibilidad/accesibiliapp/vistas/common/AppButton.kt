@@ -1,9 +1,13 @@
 package com.accesibilidad.accesibiliapp.vistas.common
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 enum class ButtonVariant {
     Primary,
@@ -20,6 +24,7 @@ fun AppButton(
     variant: ButtonVariant = ButtonVariant.Primary,
     enabled: Boolean = true,
     colors: ButtonColors? = null,
+    shape: CornerBasedShape = RoundedCornerShape(AppTheme.radius.medium),
     content: @Composable RowScope.() -> Unit
 ) {
     when (variant) {
@@ -28,6 +33,7 @@ fun AppButton(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
+                shape = shape,
                 colors = colors ?: ButtonDefaults.buttonColors(),
                 content = content
             )
@@ -37,6 +43,7 @@ fun AppButton(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
+                shape = shape,
                 colors = colors ?: ButtonDefaults.textButtonColors(),
                 content = content
             )
@@ -46,16 +53,20 @@ fun AppButton(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
+                shape = shape,
                 colors = colors ?: ButtonDefaults.outlinedButtonColors(),
                 content = content
             )
         }
         ButtonVariant.Elevated -> {
-            ElevatedButton(
+            // Flatten elevated button in minimalist style
+            Button(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
-                colors = colors ?: ButtonDefaults.elevatedButtonColors(),
+                shape = shape,
+                colors = colors ?: ButtonDefaults.buttonColors(),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                 content = content
             )
         }
@@ -64,6 +75,7 @@ fun AppButton(
                 onClick = onClick,
                 modifier = modifier,
                 enabled = enabled,
+                shape = shape,
                 colors = colors ?: ButtonDefaults.filledTonalButtonColors(),
                 content = content
             )

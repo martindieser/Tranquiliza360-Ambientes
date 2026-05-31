@@ -9,16 +9,21 @@ import com.accesibilidad.accesibiliapp.vistas.tokens.AppThemeTokens
 
 // Define tus colores personalizados
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF000000),         // ← Negro para elementos primarios
+    primary = Color(0xFF000000),         // Negro
     onPrimary = Color.White,
-    primaryContainer = Color(0xFF333333), // ← Gris oscuro
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFF666666),       // ← Gris medio
+    primaryContainer = Color(0xFFF5F5F5), // Gris muy claro neutro
+    onPrimaryContainer = Color.Black,
+    secondary = Color(0xFF666666),       // Gris medio
     onSecondary = Color.White,
     background = Color.White,
     onBackground = Color.Black,
-    surface = Color.White,
+    surface = Color.White,               // Superficie pura blanca
     onSurface = Color.Black,
+    surfaceVariant = Color(0xFFF5F5F5),  // Superficie variante neutra
+    onSurfaceVariant = Color.Black,
+    surfaceTint = Color.White,           // Eliminar tinte rosáceo/tonal
+    outline = Color(0xFFCCCCCC),         // Gris para bordes
+    outlineVariant = Color(0xFFE0E0E0),  // Gris claro para divisores
     error = Color(0xFFB00020),
     onError = Color.White
 )

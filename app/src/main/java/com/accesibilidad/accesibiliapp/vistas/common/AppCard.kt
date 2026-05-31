@@ -1,6 +1,7 @@
 package com.accesibilidad.accesibiliapp.vistas.common
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,7 +25,7 @@ fun AppCard(
     onClick: (() -> Unit)? = null,
     variant: CardVariant = CardVariant.Default,
     containerColor: Color = AppTheme.colors.material.surface,
-    shape: Shape = MaterialTheme.shapes.medium,
+    shape: Shape = RoundedCornerShape(AppTheme.radius.medium),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardModifier = modifier
@@ -39,18 +40,21 @@ fun AppCard(
                 modifier = cardModifier,
                 shape = shape,
                 colors = CardDefaults.cardColors(containerColor = containerColor),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                border = BorderStroke(1.dp, AppTheme.colors.material.outlineVariant.copy(alpha = 0.5f)),
                 content = content
             )
         }
         CardVariant.Elevated -> {
-            ElevatedCard(
+            // In minimalist style, we flatten elevated cards too
+            Card(
                 onClick = onClick ?: {},
                 enabled = onClick != null,
                 modifier = cardModifier,
                 shape = shape,
-                colors = CardDefaults.elevatedCardColors(containerColor = containerColor),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
+                colors = CardDefaults.cardColors(containerColor = containerColor),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                border = BorderStroke(1.dp, AppTheme.colors.material.outlineVariant),
                 content = content
             )
         }
