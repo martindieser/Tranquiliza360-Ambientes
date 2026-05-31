@@ -1,7 +1,9 @@
 package com.accesibilidad.accesibiliapp.vistas.reports.components
 
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.*
 import com.accesibilidad.accesibiliapp.vistas.common.*
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
 internal fun AddCategoryDialog(
@@ -88,10 +90,47 @@ internal fun DeleteCategoryDialog(
             AppText("¿Estás seguro de eliminar $categoryName?")
         },
         confirmButton = {
-            AppButton(onClick = {
-                onConfirm()
-                onDismiss()
-            }) {
+            AppButton(
+                onClick = {
+                    onConfirm()
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = AppTheme.colors.material.error)
+            ) {
+                AppText("Eliminar")
+            }
+        },
+        dismissButton = {
+            AppButton(
+                variant = ButtonVariant.Text,
+                onClick = onDismiss
+            ) {
+                AppText("Cancelar")
+            }
+        }
+    )
+}
+
+@Composable
+internal fun DeleteReportDialog(
+    reportName: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    AppDialogScaffold(
+        title = "Eliminar reporte",
+        onDismiss = onDismiss,
+        content = {
+            AppText("¿Estás seguro de eliminar el reporte \"$reportName\"?")
+        },
+        confirmButton = {
+            AppButton(
+                onClick = {
+                    onConfirm()
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = AppTheme.colors.material.error)
+            ) {
                 AppText("Eliminar")
             }
         },

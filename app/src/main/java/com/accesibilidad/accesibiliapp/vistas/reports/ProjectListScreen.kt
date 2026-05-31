@@ -10,10 +10,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDetails
 import com.accesibilidad.accesibiliapp.vistas.template.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.CategoryItem
 import com.accesibilidad.accesibiliapp.vistas.reports.components.DeleteCategoryDialog
+import com.accesibilidad.accesibiliapp.vistas.reports.components.DeleteReportDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.RenameCategoryDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.UnifiedReportItem
 
@@ -33,6 +35,7 @@ fun ProjectListScreen(
     var showAddCategoryDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf<CategoryEntity?>(null) }
     var showDeleteDialog by remember { mutableStateOf<CategoryEntity?>(null) }
+    var showDeleteReportDialog by remember { mutableStateOf<UnifiedReportWithDetails?>(null) }
 
     BackHandler(enabled = canNavigateBack) {
         viewModel.navigateBack()
@@ -79,7 +82,7 @@ fun ProjectListScreen(
                 onClick = {
                     onNavigateTo3DPreview(reportWithDetails.report.id)
                 },
-                onDelete = { viewModel.deleteReport(reportWithDetails) }
+                onDelete = { showDeleteReportDialog = reportWithDetails }
             )
         }
     }
@@ -104,6 +107,14 @@ fun ProjectListScreen(
             categoryName = category.name,
             onDismiss = { showDeleteDialog = null },
             onConfirm = { viewModel.deleteCategory(category) }
+        )
+    }
+
+    showDeleteReportDialog?.let { reportWithDetails ->
+        DeleteReportDialog(
+            reportName = reportWithDetails.report.name,
+            onDismiss = { showDeleteReportDialog = null },
+            onConfirm = { viewModel.deleteReport(reportWithDetails) }
         )
     }
 }
