@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
+import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 enum class TextFieldVariant {
     Filled,
@@ -78,14 +79,14 @@ fun AppTextField(
                 text = errorText,
                 color = MaterialTheme.colorScheme.error,
                 variant = TextVariant.BodySmall,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                modifier = Modifier.padding(start = AppTheme.spacing.medium, top = AppTheme.spacing.tiny)
             )
         } else if (helperText != null) {
             AppText(
                 text = helperText,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 variant = TextVariant.BodySmall,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                modifier = Modifier.padding(start = AppTheme.spacing.medium, top = AppTheme.spacing.tiny)
             )
         }
     }
