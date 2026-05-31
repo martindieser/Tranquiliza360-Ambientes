@@ -43,6 +43,7 @@ import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.AppLoader
+import com.accesibilidad.accesibiliapp.vistas.common.AppTopBar
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
@@ -106,277 +107,282 @@ fun Web3DPreviewScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when (val state = uiState) {
-            is Web3DPreviewUiState.Error -> {
-                AppText(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
-            }
-            else -> {
-                AndroidView(
-                    factory = { context ->
-                        val assetLoader = WebViewAssetLoader.Builder()
-                            .addPathHandler("/assets/", AssetsPathHandler(context))
-                            .build()
+    Scaffold(
+        topBar = {
+            AppTopBar(
+                title = "",
+                actions = {
+                    if (!isSavedReport) {
+                        IconButton(onClick = {
+                            reportName = "Reporte ${System.currentTimeMillis() % 10000}"
+                            showSaveDialog = true
+                        }) {
+                            Icon(Icons.Default.Check, contentDescription = "Guardar Reporte Final")
+                        }
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            when (val state = uiState) {
+                is Web3DPreviewUiState.Error -> {
+                    AppText(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
+                }
+                else -> {
+                    AndroidView(
+                        factory = { context ->
+                            val assetLoader = WebViewAssetLoader.Builder()
+                                .addPathHandler("/assets/", AssetsPathHandler(context))
+                                .build()
 
-                        WebView(context).apply {
-                            webViewRef = this
-                            layoutParams = ViewGroup.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT
-                            )
-                            
-                            settings.javaScriptEnabled = true
-                            settings.domStorageEnabled = true
-                            settings.allowFileAccess = true
-                            settings.allowContentAccess = true
-                            settings.allowFileAccessFromFileURLs = true
-                            settings.allowUniversalAccessFromFileURLs = true
+                            WebView(context).apply {
+                                webViewRef = this
+                                layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT
+                                )
+                                
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.allowFileAccess = true
+                                settings.allowContentAccess = true
+                                settings.allowFileAccessFromFileURLs = true
+                                settings.allowUniversalAccessFromFileURLs = true
 
-                            WebView.setWebContentsDebuggingEnabled(true)
+                                WebView.setWebContentsDebuggingEnabled(true)
 
-                            addJavascriptInterface(object {
-                                @JavascriptInterface
-                                fun saveProject(json: String) { Log.d("Web3DPreview", "Save ignored") }
+                                addJavascriptInterface(object {
+                                    @JavascriptInterface
+                                    fun saveProject(json: String) { Log.d("Web3DPreview", "Save ignored") }
 
-                                @JavascriptInterface
-                                fun onNextStep() {
-                                    webViewRef?.post { onNavigateNext(projectId ?: -1L) }
-                                }
-
-                                @JavascriptInterface
-                                fun onEditorLoaded() {
-                                    Log.d("Web3DPreview", "3D UI is fully loaded")
-                                    webViewRef?.post {
-                                        isEditorLoaded = true
+                                    @JavascriptInterface
+                                    fun onNextStep() {
+                                        webViewRef?.post { onNavigateNext(projectId ?: -1L) }
                                     }
-                                }
 
-                                @JavascriptInterface
-                                fun onObjectSelected(json: String) {
-                                    try {
-                                        val jsonObj = JSONObject(json)
-                                        val id = jsonObj.optString("id")
-                                        val name = jsonObj.optString("name", "Objeto")
+                                    @JavascriptInterface
+                                    fun onEditorLoaded() {
+                                        Log.d("Web3DPreview", "3D UI is fully loaded")
+                                        webViewRef?.post {
+                                            isEditorLoaded = true
+                                        }
+                                    }
+
+                                    @JavascriptInterface
+                                    fun onObjectSelected(json: String) {
+                                        try {
+                                            val jsonObj = JSONObject(json)
+                                            val id = jsonObj.optString("id")
+                                            val name = jsonObj.optString("name", "Objeto")
+                                            
+                                            webViewRef?.post {
+                                                if (issuesMap.containsKey(id)) {
+                                                    selectedObjectId = id
+                                                    selectedObjectName = name
+                                                    showBottomSheet = true
+                                                } else {
+                                                    showBottomSheet = false
+                                                }
+                                            }
+                                        } catch (e: Exception) {
+                                            Log.e("Web3DPreview", "Error parsing object JSON", e)
+                                        }
+                                    }
+
+                                    @JavascriptInterface
+                                    fun onEditorReady() {
+                                        Log.d("Web3DPreview", "Ready, loading project...")
+                                        val currentState = viewModel.uiState.value
+                                        val projectJson = if (currentState is Web3DPreviewUiState.Success) {
+                                            currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
+                                        } else {
+                                            viewModel.getInitialProjectJson()
+                                        }
+
+                                        val safeProjectJson = projectJson.replace("'", "\\'")
+                                        val configJson = viewModel.getBridgeConfigJson()
+                                        val script = "window.loadFromKotlin('$safeProjectJson', $configJson)"
                                         
                                         webViewRef?.post {
-                                            if (issuesMap.containsKey(id)) {
-                                                selectedObjectId = id
-                                                selectedObjectName = name
-                                                showBottomSheet = true
-                                            } else {
-                                                showBottomSheet = false
-                                            }
-                                        }
-                                    } catch (e: Exception) {
-                                        Log.e("Web3DPreview", "Error parsing object JSON", e)
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                fun onEditorReady() {
-                                    Log.d("Web3DPreview", "Ready, loading project...")
-                                    val currentState = viewModel.uiState.value
-                                    val projectJson = if (currentState is Web3DPreviewUiState.Success) {
-                                        currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
-                                    } else {
-                                        viewModel.getInitialProjectJson()
-                                    }
-
-                                    val safeProjectJson = projectJson.replace("'", "\\'")
-                                    val configJson = viewModel.getBridgeConfigJson()
-                                    val script = "window.loadFromKotlin('$safeProjectJson', $configJson)"
-                                    
-                                    webViewRef?.post {
-                                        webViewRef?.evaluateJavascript(script) {
-                                            scope.launch {
-                                                delay(1500)
-                                                issuesMap.keys.forEach { nodeId ->
-                                                    webViewRef?.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
+                                            webViewRef?.evaluateJavascript(script) {
+                                                scope.launch {
+                                                    delay(1500)
+                                                    issuesMap.keys.forEach { nodeId ->
+                                                        webViewRef?.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
+                                                    }
                                                 }
                                             }
                                         }
                                     }
-                                }
-                            }, "AndroidInterface")
+                                }, "AndroidInterface")
 
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
-                                    return assetLoader.shouldInterceptRequest(request!!.url)?.also {
-                                        it.responseHeaders = (it.responseHeaders ?: mutableMapOf()).apply {
-                                            put("Access-Control-Allow-Origin", "*")
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                                        return assetLoader.shouldInterceptRequest(request!!.url)?.also {
+                                            it.responseHeaders = (it.responseHeaders ?: mutableMapOf()).apply {
+                                                put("Access-Control-Allow-Origin", "*")
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            webChromeClient = object : WebChromeClient() {
-                                override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                                    consoleMessage?.let { Log.d("Web3DConsole", "${it.message()} -- ${it.sourceId()}:${it.lineNumber()}") }
-                                    return true
+                                webChromeClient = object : WebChromeClient() {
+                                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                                        consoleMessage?.let { Log.d("Web3DConsole", "${it.message()} -- ${it.sourceId()}:${it.lineNumber()}") }
+                                        return true
+                                    }
                                 }
+                                loadUrl(url)
                             }
-                            loadUrl(url)
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        update = { view -> 
+                            webViewRef = view
+                            view.visibility = if (isEditorLoaded) View.VISIBLE else View.INVISIBLE
                         }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                    update = { view -> 
-                        webViewRef = view
-                        view.visibility = if (isEditorLoaded) View.VISIBLE else View.INVISIBLE
-                    }
-                )
+                    )
 
-                if (!isEditorLoaded) {
-                    AppLoader(text = "Cargando Vista 3D...")
+                    if (!isEditorLoaded) {
+                        AppLoader(text = "Cargando Vista 3D...")
+                    }
                 }
             }
-        }
 
-        if (showBottomSheet && selectedIssues.isNotEmpty()) {
-            ModalBottomSheet(
-                onDismissRequest = { showBottomSheet = false },
-                sheetState = sheetState,
-                modifier = Modifier.fillMaxWidth(),
-                containerColor = AppTheme.colors.material.surface,
-                tonalElevation = 4.dp,
-                dragHandle = {
-                    Box(
-                        modifier = Modifier
-                            .padding(vertical = AppTheme.spacing.listSpacing)
-                            .size(40.dp, 4.dp)
-                            .background(AppTheme.colors.material.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)
-                            .align(Alignment.TopCenter)
-                    )
-                }
-            ) {
-                val pagerState = rememberPagerState(pageCount = { selectedIssues.size })
-                
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = AppTheme.spacing.large)
-                        .padding(bottom = AppTheme.spacing.huge)
-                ) {
-                    // Header con Nombre y Botón Descartar
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AppText(
-                            text = selectedObjectName,
-                            variant = TextVariant.HeadlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = AppTheme.colors.material.onSurface
+            if (showBottomSheet && selectedIssues.isNotEmpty()) {
+                ModalBottomSheet(
+                    onDismissRequest = { showBottomSheet = false },
+                    sheetState = sheetState,
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = AppTheme.colors.material.surface,
+                    tonalElevation = 4.dp,
+                    dragHandle = {
+                        Box(
+                            modifier = Modifier
+                                .padding(vertical = AppTheme.spacing.listSpacing)
+                                .size(40.dp, 4.dp)
+                                .background(AppTheme.colors.material.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)
+                                .align(Alignment.TopCenter)
                         )
-                        
-                        AppButton(
-                            variant = ButtonVariant.Text,
-                            onClick = {
-                                if (pagerState.currentPage < selectedIssues.size) {
-                                    val currentIssue = selectedIssues[pagerState.currentPage]
-                                    viewModel.dismissIssueForNode(currentIssue.id, selectedObjectId)
-                                }
-                            }
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
-                            AppText("DESCARTAR", variant = TextVariant.LabelLarge)
-                        }
                     }
+                ) {
+                    val pagerState = rememberPagerState(pageCount = { selectedIssues.size })
                     
-                    Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
-                    HorizontalDivider(thickness = 1.dp, color = AppTheme.colors.material.outlineVariant.copy(alpha = 0.5f))
-                    Spacer(modifier = Modifier.height(AppTheme.spacing.large))
-                    
-                    HorizontalPager(
-                        state = pagerState,
-                        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
-                        verticalAlignment = Alignment.Top
-                    ) { page ->
-                        if (page < selectedIssues.size) {
-                            val issue = selectedIssues[page]
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                            ) {
-                                AccessibilitySection(title = "Descripción", content = issue.desc, icon = Icons.Default.Info)
-                                Spacer(modifier = Modifier.height(AppTheme.spacing.large))
-                                AccessibilitySection(title = "Problema Detectado", content = issue.warning.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
-                                Spacer(modifier = Modifier.height(AppTheme.spacing.large))
-                                AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fix.ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
-                            }
-                        }
-                    }
-                    
-                    if (selectedIssues.size > 1) {
-                        Spacer(modifier = Modifier.height(AppTheme.spacing.xlarge))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = AppTheme.spacing.large)
+                            .padding(bottom = AppTheme.spacing.huge)
+                    ) {
+                        // Header con Nombre y Botón Descartar
                         Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            repeat(selectedIssues.size) { iteration ->
-                                val active = pagerState.currentPage == iteration
-                                Box(
+                            AppText(
+                                text = selectedObjectName,
+                                variant = TextVariant.HeadlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = AppTheme.colors.material.onSurface
+                            )
+                            
+                            AppButton(
+                                variant = ButtonVariant.Text,
+                                onClick = {
+                                    if (pagerState.currentPage < selectedIssues.size) {
+                                        val currentIssue = selectedIssues[pagerState.currentPage]
+                                        viewModel.dismissIssueForNode(currentIssue.id, selectedObjectId)
+                                    }
+                                }
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+                                AppText("DESCARTAR", variant = TextVariant.LabelLarge)
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
+                        HorizontalDivider(thickness = 1.dp, color = AppTheme.colors.material.outlineVariant.copy(alpha = 0.5f))
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.large))
+                        
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                            verticalAlignment = Alignment.Top
+                        ) { page ->
+                            if (page < selectedIssues.size) {
+                                val issue = selectedIssues[page]
+                                Column(
                                     modifier = Modifier
-                                        .padding(AppTheme.spacing.tiny)
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(if (active) AppTheme.colors.material.onSurface else AppTheme.colors.material.outlineVariant)
-                                )
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    AccessibilitySection(title = "Descripción", content = issue.desc, icon = Icons.Default.Info)
+                                    Spacer(modifier = Modifier.height(AppTheme.spacing.large))
+                                    AccessibilitySection(title = "Problema Detectado", content = issue.warning.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
+                                    Spacer(modifier = Modifier.height(AppTheme.spacing.large))
+                                    AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fix.ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
+                                }
+                            }
+                        }
+                        
+                        if (selectedIssues.size > 1) {
+                            Spacer(modifier = Modifier.height(AppTheme.spacing.xlarge))
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                repeat(selectedIssues.size) { iteration ->
+                                    val active = pagerState.currentPage == iteration
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(AppTheme.spacing.tiny)
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(if (active) AppTheme.colors.material.onSurface else AppTheme.colors.material.outlineVariant)
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Botón Guardar Reporte (Solo si no es un reporte ya guardado)
-        if (!isSavedReport) {
-            FloatingActionButton(
-                onClick = {
-                    reportName = "Reporte ${System.currentTimeMillis() % 10000}"
-                    showSaveDialog = true
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(AppTheme.spacing.xlarge),
-                containerColor = AppTheme.colors.material.primary,
-                contentColor = Color.White
-            ) {
-                Icon(Icons.Default.Check, contentDescription = "Guardar Reporte Final")
+            if (showSaveDialog) {
+                AppDialogScaffold(
+                    onDismiss = { showSaveDialog = false },
+                    title = "Guardar Reporte Final",
+                    content = {
+                        AppTextField(
+                            value = reportName,
+                            onValueChange = { reportName = it },
+                            label = "Nombre del Reporte",
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    },
+                    confirmButton = {
+                        AppButton(onClick = {
+                            viewModel.saveReport(reportName)
+                            showSaveDialog = false
+                        }) {
+                            AppText("GUARDAR")
+                        }
+                    },
+                    dismissButton = {
+                        AppButton(
+                            variant = ButtonVariant.Text,
+                            onClick = { showSaveDialog = false }
+                        ) {
+                            AppText("CANCELAR")
+                        }
+                    }
+                )
             }
-        }
-
-        if (showSaveDialog) {
-            AppDialogScaffold(
-                onDismiss = { showSaveDialog = false },
-                title = "Guardar Reporte Final",
-                content = {
-                    AppTextField(
-                        value = reportName,
-                        onValueChange = { reportName = it },
-                        label = "Nombre del Reporte",
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                },
-                confirmButton = {
-                    AppButton(onClick = {
-                        viewModel.saveReport(reportName)
-                        showSaveDialog = false
-                    }) {
-                        AppText("GUARDAR")
-                    }
-                },
-                dismissButton = {
-                    AppButton(
-                        variant = ButtonVariant.Text,
-                        onClick = { showSaveDialog = false }
-                    ) {
-                        AppText("CANCELAR")
-                    }
-                }
-            )
         }
     }
 }

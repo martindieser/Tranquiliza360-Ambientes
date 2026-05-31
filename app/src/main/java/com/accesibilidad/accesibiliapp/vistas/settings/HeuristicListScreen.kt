@@ -4,13 +4,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.vistas.template.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.settings.components.*
 
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 
 @Composable
@@ -27,17 +27,14 @@ fun HeuristicListScreen(
     var heuristicToEdit by remember { mutableStateOf<Heuristic?>(null) }
 
     ListScreenScaffold(
-        title = null,
-        largeTitle = "Heurísticas",
+        title = "Heurísticas",
         isEmpty = heuristics.isEmpty(),
-        floatingActionButton = {
-            FloatingActionButton(
+        actions = {
+            IconButton(
                 onClick = {
                     heuristicToEdit = null // Modo Crear
                     showAddEditDialog = true
-                },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                }
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir heurística")
             }

@@ -20,6 +20,7 @@ import com.accesibilidad.accesibiliapp.vistas.common.AppButton
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
+import com.accesibilidad.accesibiliapp.vistas.common.AppTopBar
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.CardVariant
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
@@ -37,23 +38,14 @@ fun CurationScreen(
 
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
-                title = { AppText("Curar Objetos Detectados") },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = AppTheme.colors.material.surface,
-                    titleContentColor = AppTheme.colors.material.onSurface
-                )
+            AppTopBar(
+                title = "Curar Objetos Detectados",
+                actions = {
+                    IconButton(onClick = { showAddDialog = true }) {
+                        Icon(Icons.Default.Add, contentDescription = "Añadir objeto manualmente")
+                    }
+                }
             )
-        },
-        floatingActionButton = {
-
-            FloatingActionButton(
-                onClick = { showAddDialog = true },
-                containerColor = AppTheme.colors.material.secondaryContainer,
-                contentColor = AppTheme.colors.material.onSecondaryContainer
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Añadir objeto manualmente")
-            }
         },
         bottomBar = {
             AppCard(
