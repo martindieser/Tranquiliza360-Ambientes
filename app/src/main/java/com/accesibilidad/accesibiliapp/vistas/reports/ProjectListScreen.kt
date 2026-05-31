@@ -1,5 +1,6 @@
 package com.accesibilidad.accesibiliapp.vistas.reports
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
@@ -32,6 +33,10 @@ fun ProjectListScreen(
     var showAddCategoryDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf<CategoryEntity?>(null) }
     var showDeleteDialog by remember { mutableStateOf<CategoryEntity?>(null) }
+
+    BackHandler(enabled = canNavigateBack) {
+        viewModel.navigateBack()
+    }
 
     ListScreenScaffold(
         title = if (canNavigateBack) currentCategory?.name ?: "Accesibilidad" else "Proyectos",
