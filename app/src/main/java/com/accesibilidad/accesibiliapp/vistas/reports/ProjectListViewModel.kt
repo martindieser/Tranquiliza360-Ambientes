@@ -24,14 +24,57 @@ class ProjectListViewModel @Inject constructor(
     private val _currentCategoryId = MutableStateFlow<Long?>(null)
     val currentCategoryId: StateFlow<Long?> = _currentCategoryId.asStateFlow()
 
+    // Map to store prefetched subcategories: ParentId -> List of Children
+    // We use Long? to support the root level (key = null)
+    private val _prefetchedSubcategories = MutableStateFlow<Map<Long?, List<CategoryEntity>>>(emptyMap())
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val categoriesToShow: StateFlow<List<CategoryEntity>> = _currentCategoryId.flatMapLatest { id ->
-        if (id == null) {
+        val prefetched = _prefetchedSubcategories.value[id]
+        val baseFlow = if (id == null) {
             categoryRepository.getRootCategories()
         } else {
             categoryRepository.getSubcategories(id)
         }
+        
+        // If we have prefetched data, we emit it immediately while Room connects
+        if (prefetched != null) {
+            baseFlow.onStart { emit(prefetched) }
+        } else {
+            baseFlow
+        }
+    }.onEach { categories ->
+        // Trigger prefetch for each visible category (N+1 depth)
+        categories.forEach { category ->
+            prefetchSubcategories(category.id)
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    init {
+        // Initial prefetch for root categories
+        prefetchSubcategories(null)
+    }
+
+    private fun prefetchSubcategories(parentId: Long?) {
+        viewModelScope.launch {
+            val flow = if (parentId == null) {
+                categoryRepository.getRootCategories()
+            } else {
+                categoryRepository.getSubcategories(parentId)
+            }
+            
+            flow.firstOrNull()?.let { subcategories ->
+                _prefetchedSubcategories.update { currentMap ->
+                    currentMap + (parentId to subcategories)
+                }
+            }
+        }
+    }
+
+    // Helper to get categories synchronously if prefetched
+    fun getPrefetchedSubcategories(parentId: Long): List<CategoryEntity>? {
+        return _prefetchedSubcategories.value[parentId]
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val reportsToShow: StateFlow<List<UnifiedReportWithDetails>> = _currentCategoryId.flatMapLatest { id ->
