@@ -383,6 +383,7 @@ fun EditorBottomBar(
 ) {
     val items = listOf(
         BottomNavItem("Build", Icons.Default.Build),
+        BottomNavItem("Templates", Icons.Default.Dashboard),
         BottomNavItem("Objects", Icons.Default.Category),
         BottomNavItem("View", Icons.Default.Visibility),
         BottomNavItem("Edit", Icons.Default.Edit)
@@ -455,6 +456,14 @@ fun EditorBottomSheetContent(
                         EditorActionItem("Columna Redonda", "editorActions.addColumn('round')", Icons.Default.Circle),
                         EditorActionItem("Columna Cuadrada", "editorActions.addColumn('square')", Icons.Default.Square),
                         EditorActionItem("Escalera", "editorActions.addStair()", Icons.Default.TableRows)
+                    )
+                    "Templates" -> listOf(
+                        EditorActionItem("Sala", "editorActions.addRoomTemplate('Living Room')", Icons.Default.Weekend),
+                        EditorActionItem("Dormitorio", "editorActions.addRoomTemplate('Bedroom')", Icons.Default.Bed),
+                        EditorActionItem("Cocina", "editorActions.addRoomTemplate('Kitchen')", Icons.Default.Kitchen),
+                        EditorActionItem("Baño", "editorActions.addRoomTemplate('Bathroom')", Icons.Default.Bathtub),
+                        EditorActionItem("Oficina", "editorActions.addRoomTemplate('Office')", Icons.Default.Work),
+                        EditorActionItem("Comedor", "editorActions.addRoomTemplate('Dining Room')", Icons.Default.TableBar)
                     )
                     "Objects" -> catalogItems.map { item ->
                         EditorActionItem(
