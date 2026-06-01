@@ -44,6 +44,8 @@ import com.accesibilidad.accesibiliapp.vistas.common.AppTextField
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
 import com.accesibilidad.accesibiliapp.vistas.common.AppLoader
 import com.accesibilidad.accesibiliapp.vistas.common.AppTopBar
+import com.accesibilidad.accesibiliapp.vistas.common.AppWebView
+import com.accesibilidad.accesibiliapp.vistas.common.AppWebViewBridge
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 import kotlinx.coroutines.delay
@@ -65,7 +67,6 @@ fun Web3DPreviewScreen(
     val scope = rememberCoroutineScope()
     
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
-    var isEditorLoaded by remember { mutableStateOf(false) }
     
     // Estado para el objeto actualmente seleccionado
     var selectedObjectName by remember { mutableStateOf("") }
@@ -107,6 +108,59 @@ fun Web3DPreviewScreen(
         }
     }
 
+    val bridge = remember {
+        object : AppWebViewBridge {
+            override fun onObjectSelected(json: String) {
+                try {
+                    val jsonObj = org.json.JSONObject(json)
+                    val id = jsonObj.optString("id")
+                    val name = jsonObj.optString("name", "Objeto")
+                    
+                    webViewRef?.post {
+                        if (issuesMap.containsKey(id)) {
+                            selectedObjectId = id
+                            selectedObjectName = name
+                            showBottomSheet = true
+                        } else {
+                            showBottomSheet = false
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("Web3DPreview", "Error parsing object JSON", e)
+                }
+            }
+
+            override fun onNextStep() {
+                webViewRef?.post { onNavigateNext(projectId ?: -1L) }
+            }
+
+            override fun onEditorReady() {
+                Log.d("Web3DPreview", "Ready, loading project...")
+                val currentState = viewModel.uiState.value
+                val projectJson = if (currentState is Web3DPreviewUiState.Success) {
+                    currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
+                } else {
+                    viewModel.getInitialProjectJson()
+                }
+
+                val safeProjectJson = projectJson.replace("'", "\\'")
+                val configJson = viewModel.getBridgeConfigJson()
+                val script = "window.loadFromKotlin('$safeProjectJson', $configJson)"
+                
+                webViewRef?.post {
+                    webViewRef?.evaluateJavascript(script) {
+                        scope.launch {
+                            delay(1500)
+                            issuesMap.keys.forEach { nodeId ->
+                                webViewRef?.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             AppTopBar(
@@ -134,121 +188,16 @@ fun Web3DPreviewScreen(
                     AppText(text = "Error: ${state.message}", modifier = Modifier.align(Alignment.Center))
                 }
                 else -> {
-                    AndroidView(
-                        factory = { context ->
-                            val assetLoader = WebViewAssetLoader.Builder()
-                                .addPathHandler("/assets/", AssetsPathHandler(context))
-                                .build()
-
-                            WebView(context).apply {
-                                webViewRef = this
-                                layoutParams = ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT
-                                )
-                                
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.allowFileAccess = true
-                                settings.allowContentAccess = true
-                                settings.allowFileAccessFromFileURLs = true
-                                settings.allowUniversalAccessFromFileURLs = true
-
-                                WebView.setWebContentsDebuggingEnabled(true)
-
-                                addJavascriptInterface(object {
-                                    @JavascriptInterface
-                                    fun saveProject(json: String) { Log.d("Web3DPreview", "Save ignored") }
-
-                                    @JavascriptInterface
-                                    fun onNextStep() {
-                                        webViewRef?.post { onNavigateNext(projectId ?: -1L) }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onEditorLoaded() {
-                                        Log.d("Web3DPreview", "3D UI is fully loaded")
-                                        webViewRef?.post {
-                                            isEditorLoaded = true
-                                        }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onObjectSelected(json: String) {
-                                        try {
-                                            val jsonObj = JSONObject(json)
-                                            val id = jsonObj.optString("id")
-                                            val name = jsonObj.optString("name", "Objeto")
-                                            
-                                            webViewRef?.post {
-                                                if (issuesMap.containsKey(id)) {
-                                                    selectedObjectId = id
-                                                    selectedObjectName = name
-                                                    showBottomSheet = true
-                                                } else {
-                                                    showBottomSheet = false
-                                                }
-                                            }
-                                        } catch (e: Exception) {
-                                            Log.e("Web3DPreview", "Error parsing object JSON", e)
-                                        }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onEditorReady() {
-                                        Log.d("Web3DPreview", "Ready, loading project...")
-                                        val currentState = viewModel.uiState.value
-                                        val projectJson = if (currentState is Web3DPreviewUiState.Success) {
-                                            currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
-                                        } else {
-                                            viewModel.getInitialProjectJson()
-                                        }
-
-                                        val safeProjectJson = projectJson.replace("'", "\\'")
-                                        val configJson = viewModel.getBridgeConfigJson()
-                                        val script = "window.loadFromKotlin('$safeProjectJson', $configJson)"
-                                        
-                                        webViewRef?.post {
-                                            webViewRef?.evaluateJavascript(script) {
-                                                scope.launch {
-                                                    delay(1500)
-                                                    issuesMap.keys.forEach { nodeId ->
-                                                        webViewRef?.evaluateJavascript("window.highlightObject('$nodeId', '#DAA520', 0)", null)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }, "AndroidInterface")
-
-                                webViewClient = object : WebViewClient() {
-                                    override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
-                                        return assetLoader.shouldInterceptRequest(request!!.url)?.also {
-                                            it.responseHeaders = (it.responseHeaders ?: mutableMapOf()).apply {
-                                                put("Access-Control-Allow-Origin", "*")
-                                            }
-                                        }
-                                    }
-                                }
-                                webChromeClient = object : WebChromeClient() {
-                                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                                        consoleMessage?.let { Log.d("Web3DConsole", "${it.message()} -- ${it.sourceId()}:${it.lineNumber()}") }
-                                        return true
-                                    }
-                                }
-                                loadUrl(url)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        update = { view -> 
-                            webViewRef = view
-                            view.visibility = if (isEditorLoaded) View.VISIBLE else View.INVISIBLE
+                    AppWebView(
+                        url = url,
+                        bridge = bridge,
+                        loaderText = "Cargando Vista 3D...",
+                        onWebViewCreated = { webViewRef = it },
+                        additionalSettings = { webView ->
+                            webView.settings.allowFileAccessFromFileURLs = true
+                            webView.settings.allowUniversalAccessFromFileURLs = true
                         }
                     )
-
-                    if (!isEditorLoaded) {
-                        AppLoader(text = "Cargando Vista 3D...")
-                    }
                 }
             }
 
@@ -386,6 +335,7 @@ fun Web3DPreviewScreen(
         }
     }
 }
+
 
 @Composable
 fun AccessibilitySection(title: String, content: String, icon: ImageVector) {

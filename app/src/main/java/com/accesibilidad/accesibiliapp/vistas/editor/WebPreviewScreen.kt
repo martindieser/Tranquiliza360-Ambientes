@@ -44,7 +44,6 @@ fun WebPreviewScreen(
     val uiState by viewModel.uiState.collectAsState()
     val catalogItems by viewModel.catalogItems.collectAsState()
     val scope = rememberCoroutineScope()
-    var isEditorLoaded by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     
     var showSheet by remember { mutableStateOf(false) }
@@ -56,6 +55,51 @@ fun WebPreviewScreen(
 
     LaunchedEffect(projectId) {
         viewModel.loadProject(projectId)
+    }
+
+    val bridge = remember {
+        object : AppWebViewBridge {
+            override fun saveProject(json: String) {
+                Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
+                scope.launch {
+                    viewModel.saveProject(json)
+                }
+            }
+
+            override fun onObjectSelected(json: String) {
+                Log.d("WebPreview", "Object selected in Web: $json")
+                try {
+                    selectedElement = Json.parseToJsonElement(json).jsonObject
+                } catch (e: Exception) {
+                    Log.e("WebPreview", "Error parsing selection JSON", e)
+                }
+            }
+
+            override fun onNextStep() {
+                Log.d("WebPreview", "User clicked Next in Web")
+                val id = projectId ?: -1L
+                onNavigateNext(id)
+            }
+
+            override fun onEditorReady() {
+                Log.d("WebPreview", "Editor is ready, loading project...")
+                
+                val currentState = viewModel.uiState.value
+                val projectJson = if (currentState is WebPreviewUiState.Success) {
+                    currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
+                } else {
+                    viewModel.getInitialProjectJson()
+                }
+
+                val safeProjectJson = projectJson.replace("'", "\\'")
+                val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
+                
+                webViewRef?.post {
+                    Log.d("WebPreview", "Calling loadFromKotlin from onEditorReady")
+                    webViewRef?.evaluateJavascript(script, null)
+                }
+            }
+        }
     }
 
     Scaffold(
@@ -137,125 +181,12 @@ fun WebPreviewScreen(
                     )
                 }
                 else -> {
-                    AndroidView(
-                        factory = { context ->
-                            val assetLoader = WebViewAssetLoader.Builder()
-                                .addPathHandler("/assets/", AssetsPathHandler(context))
-                                .build()
-
-                            WebView(context).apply {
-                                webViewRef = this
-                                layoutParams = ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT
-                                )
-                                
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.allowFileAccess = true
-                                settings.allowContentAccess = true
-
-                                WebView.setWebContentsDebuggingEnabled(true)
-
-                                // Inyectar Interfaz
-                                val webViewInstance = this
-                                addJavascriptInterface(object {
-                                    @JavascriptInterface
-                                    fun saveProject(json: String) {
-                                        Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
-                                        scope.launch {
-                                            viewModel.saveProject(json)
-                                        }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onObjectSelected(json: String) {
-                                        Log.d("WebPreview", "Object selected in Web: $json")
-                                        webViewInstance.post {
-                                            try {
-                                                selectedElement = Json.parseToJsonElement(json).jsonObject
-                                            } catch (e: Exception) {
-                                                Log.e("WebPreview", "Error parsing selection JSON", e)
-                                            }
-                                        }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onNextStep() {
-                                        Log.d("WebPreview", "User clicked Next in Web")
-                                        webViewInstance.post {
-                                            val id = projectId ?: -1L
-                                            onNavigateNext(id)
-                                        }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onEditorLoaded() {
-                                        Log.d("WebPreview", "Editor UI is fully loaded")
-                                        webViewInstance.post {
-                                            isEditorLoaded = true
-                                        }
-                                    }
-
-                                    @JavascriptInterface
-                                    fun onEditorReady() {
-                                        Log.d("WebPreview", "Editor is ready, loading project...")
-                                        
-                                        val currentState = viewModel.uiState.value
-                                        val projectJson = if (currentState is WebPreviewUiState.Success) {
-                                            currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
-                                        } else {
-                                            viewModel.getInitialProjectJson()
-                                        }
-
-                                        val safeProjectJson = projectJson.replace("'", "\\'")
-                                        val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
-                                        
-                                        webViewInstance.post {
-                                            Log.d("WebPreview", "Calling loadFromKotlin from onEditorReady")
-                                            webViewInstance.evaluateJavascript(script, null)
-                                        }
-                                    }
-                                }, "AndroidInterface")
-
-                                webViewClient = object : WebViewClient() {
-                                    override fun shouldInterceptRequest(
-                                        view: WebView?,
-                                        request: WebResourceRequest?
-                                    ): WebResourceResponse? {
-                                        val response = request?.let { assetLoader.shouldInterceptRequest(it.url) }
-                                        if (response != null) {
-                                            val headers = response.responseHeaders?.toMutableMap() ?: mutableMapOf()
-                                            headers["Access-Control-Allow-Origin"] = "*"
-                                            headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
-                                            headers["Access-Control-Allow-Headers"] = "*"
-                                            response.responseHeaders = headers
-                                        }
-                                        return response
-                                    }
-                                }
-
-                                webChromeClient = object : WebChromeClient() {
-                                    override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                                        consoleMessage?.let {
-                                            Log.d("WebViewConsole", "${it.message()} -- From line ${it.lineNumber()} of ${it.sourceId()}")
-                                        }
-                                        return true
-                                    }
-                                }
-
-                                loadUrl(url)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        update = { view ->
-                            view.visibility = if (isEditorLoaded) View.VISIBLE else View.INVISIBLE
-                        }
+                    AppWebView(
+                        url = url,
+                        bridge = bridge,
+                        loaderText = "Cargando editor...",
+                        onWebViewCreated = { webViewRef = it }
                     )
-
-                    if (!isEditorLoaded) {
-                        AppLoader(text = "Cargando editor...")
-                    }
                 }
             }
         }
@@ -286,6 +217,7 @@ fun WebPreviewScreen(
         }
     }
 }
+
 
 @Composable
 fun PropertyEditorContent(
