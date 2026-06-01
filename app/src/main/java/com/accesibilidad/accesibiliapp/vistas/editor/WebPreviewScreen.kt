@@ -294,38 +294,62 @@ fun PropertyEditorContent(
 ) {
     val id = element["id"]?.jsonPrimitive?.content ?: ""
     val type = element["type"]?.jsonPrimitive?.content ?: ""
-    val properties = element["properties"]?.jsonObject ?: JsonObject(emptyMap())
+    
+    // Usamos un estado local para que la UI sea responsiva y no dependa del round-trip del WebView
+    val propertiesState = remember(element) {
+        val initialProps = element["properties"]?.jsonObject ?: JsonObject(emptyMap())
+        
+        mutableStateMapOf<String, JsonElement>().apply {
+            putAll(initialProps)
+        }
+    }
+
+    // Ordenar llaves para consistencia visual
+    val sortedKeys = remember(propertiesState.keys) {
+        propertiesState.keys.toList().sortedWith(compareBy<String>({ 
+            when(it) {
+                "name" -> 0
+                "width", "height", "depth" -> 1
+                "elevation" -> 2
+                else -> 3
+            }
+        }).thenBy { it })
+    }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
             .navigationBarsPadding()
     ) {
         AppText(
             text = "Propiedades: ${type.replaceFirstChar { it.uppercase() }}",
             variant = TextVariant.TitleLarge,
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(vertical = 16.dp)
         )
 
         LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            properties.forEach { (key, value) ->
-                item {
+            items(sortedKeys) { key ->
+                val value = propertiesState[key]
+                if (value != null) {
                     PropertyField(
                         label = key,
                         value = value,
                         onValueChange = { newValue ->
+                            propertiesState[key] = newValue
                             onUpdate(id, mapOf(key to newValue))
                         }
                     )
                 }
             }
+            
+            item { Spacer(modifier = Modifier.height(32.dp)) }
         }
-        
-        Spacer(modifier = Modifier.height(32.dp))
     }
 }
 
@@ -336,6 +360,7 @@ fun PropertyField(
     onValueChange: (JsonElement) -> Unit
 ) {
     val primitive = value as? JsonPrimitive ?: return
+    val friendlyLabel = remember(label) { getFriendlyLabel(label) }
     
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -343,7 +368,7 @@ fun PropertyField(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppText(text = label, variant = TextVariant.LabelMedium)
+            AppText(text = friendlyLabel, variant = TextVariant.LabelMedium)
             
             val booleanValue = primitive.booleanOrNull
             if (booleanValue != null && !primitive.isString) {
@@ -359,7 +384,7 @@ fun PropertyField(
                 AppTextField(
                     value = primitive.content,
                     onValueChange = { onValueChange(JsonPrimitive(it)) },
-                    placeholder = label
+                    placeholder = friendlyLabel
                 )
             }
             primitive.doubleOrNull != null && primitive.booleanOrNull == null -> {
@@ -370,10 +395,40 @@ fun PropertyField(
                         if (num != null) onValueChange(JsonPrimitive(num))
                         else if (it.isEmpty()) onValueChange(JsonPrimitive(0.0))
                     },
-                    placeholder = label
+                    placeholder = friendlyLabel
                 )
             }
         }
+    }
+}
+
+private fun getFriendlyLabel(key: String): String {
+    return when (key) {
+        "name" -> "Nombre"
+        "width" -> "Ancho (cm)"
+        "depth" -> "Profundidad (cm)"
+        "height" -> "Alto (cm)"
+        "elevation" -> "Elevación (cm)"
+        "rotation" -> "Rotación (°)"
+        "color" -> "Color"
+        "material" -> "Material"
+        "thickness" -> "Grosor (cm)"
+        "length" -> "Largo (cm)"
+        "type" -> "Tipo"
+        "swingDirection" -> "Dirección de apertura"
+        "flipSide" -> "Invertir lado"
+        "position" -> "Posición (0-1)"
+        "sillHeight" -> "Altura de antepecho (cm)"
+        "stairType" -> "Tipo de escalera"
+        "riserCount" -> "N° de escalones"
+        "direction" -> "Dirección"
+        "shape" -> "Forma"
+        "diameter" -> "Diámetro (cm)"
+        "area" -> "Área (m²)"
+        "roomType" -> "Tipo de ambiente"
+        "text" -> "Texto"
+        "fontSize" -> "Tamaño de letra"
+        else -> key.replaceFirstChar { it.uppercase() }
     }
 }
 
