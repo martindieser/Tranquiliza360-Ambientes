@@ -131,9 +131,9 @@ fun AppNavGraph(
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
             GraphEvaluationScreen(
                 projectId = projectId,
-                onNavigateToReport = { reportId ->
-                    navController.navigate(AppRoute.ReportDetail.createRoute(reportId)) {
-                        popUpTo(AppRoute.ProjectList.route)
+                onNavigateToReport = { _ ->
+                    navController.navigate(AppRoute.ProjectList.route) {
+                        popUpTo(AppRoute.ProjectList.route) { inclusive = true }
                     }
                 }
             )

@@ -33,10 +33,4 @@ sealed class AppRoute(val route: String) {
             return "graphEvaluation/$projectId"
         }
     }
-
-    object ReportDetail : AppRoute("reports/{reportId}") {
-        fun createRoute(reportId: Long): String {
-            return "reports/$reportId"
-        }
-    }
 }

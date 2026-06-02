@@ -34,8 +34,5 @@ object DatabaseModule {
     fun provideHeuristicDao(db: AppDatabase): HeuristicDao = db.heuristicDao()
 
     @Provides
-    fun provideReportDao(db: AppDatabase): ReportDao = db.reportDao()
-
-    @Provides
     fun provideProjectDao(db: AppDatabase): ProjectDao = db.projectDao()
 }
