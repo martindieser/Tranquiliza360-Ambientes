@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.data.entity.graph.ProjectGraph
-import com.accesibilidad.accesibiliapp.data.model.BridgeConfig
-import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
+import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
@@ -19,7 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class Web3DPreviewViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
-    private val catalogManager: CatalogManager,
+    private val catalogRepository: CatalogRepository,
     private val heuristicRepository: HeuristicRepository,
     private val captureRepository: CaptureRepository
 ) : ViewModel() {
@@ -149,7 +149,7 @@ class Web3DPreviewViewModel @Inject constructor(
             viewMode = "3d",
             readOnly = _hasSavedIssues.value, 
             integrationMode = true,
-            catalog = catalogManager.getBridgeCatalog(recordedLabels)
+            catalog = catalogRepository.getBridgeCatalog(recordedLabels)
         )
         return Json.encodeToString(config)
     }

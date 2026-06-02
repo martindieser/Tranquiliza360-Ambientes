@@ -25,12 +25,12 @@ import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.min
 
-import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 
 class Detector(
     private val context: Context,
     private val modelPath: String,
-    private val catalogManager: CatalogManager
+    private val catalogRepository: CatalogRepository
 ) {
 
     companion object {
@@ -66,7 +66,7 @@ class Detector(
         val model = FileUtil.loadMappedFile(context, modelPath)
         interpreter = createInterpreter(model)
 
-        var loadedLabels = catalogManager.getLabelsForYolo()
+        var loadedLabels = catalogRepository.getLabelsForYolo()
         if (loadedLabels.isEmpty()) {
             loadedLabels = MetaData.extractNamesFromMetadata(model)
             if (loadedLabels.isEmpty()) {

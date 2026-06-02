@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.data.model
+package com.accesibilidad.accesibiliapp.data.repository
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -44,7 +44,7 @@ data class BridgeConfig(
 )
 
 @Singleton
-class CatalogManager @Inject constructor(
+class CatalogRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val json = Json { ignoreUnknownKeys = true }

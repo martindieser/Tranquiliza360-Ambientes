@@ -2,7 +2,7 @@ package com.accesibilidad.accesibiliapp.vistas.curation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -17,7 +17,7 @@ data class CurationItem(
 @HiltViewModel
 class WebPreviewCurationViewModel @Inject constructor(
     private val captureRepository: CaptureRepository,
-    private val catalogManager: CatalogManager
+    private val catalogRepository: CatalogRepository
 ) : ViewModel() {
 
     private val _selectedLabels = MutableStateFlow<Set<String>>(emptySet())
@@ -25,7 +25,7 @@ class WebPreviewCurationViewModel @Inject constructor(
 
     val curationItems: StateFlow<List<CurationItem>> = _selectedLabels.map { labels ->
         labels.map { label ->
-            val catalogItem = catalogManager.items.find { it.yoloLabel == label }
+            val catalogItem = catalogRepository.items.find { it.yoloLabel == label }
             CurationItem(
                 yoloLabel = label,
                 displayName = catalogItem?.name ?: label,
@@ -35,7 +35,7 @@ class WebPreviewCurationViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val fullCatalogItems: List<CurationItem> by lazy {
-        catalogManager.items.map { 
+        catalogRepository.items.map {
             CurationItem(it.yoloLabel, it.name, it.icon)
         }
     }

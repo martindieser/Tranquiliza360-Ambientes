@@ -14,7 +14,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -24,12 +24,12 @@ object DetectorModule {
     @Singleton
     fun provideDetector(
         @ApplicationContext context: Context,
-        catalogManager: CatalogManager
+        catalogRepository: CatalogRepository
     ): Detector {
         val detector = Detector(
             context,
             Constants.MODEL_PATH,
-            catalogManager
+            catalogRepository
         )
 
         // Se lanza la inicialización en un hilo de IO para no bloquear el inicio de la app

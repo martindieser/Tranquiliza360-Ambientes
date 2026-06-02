@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.accesibilidad.accesibiliapp.data.deteccion.Detector
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
-import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -16,7 +16,7 @@ import javax.inject.Inject
 class HeuristicListViewModel @Inject constructor(
     private val repo: HeuristicRepository,
     private val detector: Detector,
-    private val catalogManager: CatalogManager
+    private val catalogRepository: CatalogRepository
 ) : ViewModel() {
 
     // Flujos de datos directos del repositorio
@@ -24,7 +24,7 @@ class HeuristicListViewModel @Inject constructor(
     val labels: Flow<List<String>> = detector.labels
     
     // Map de name -> id para las heurísticas
-    val labelToIdMap: Map<String, String> = catalogManager.items.associate { it.yoloLabel to it.id }
+    val labelToIdMap: Map<String, String> = catalogRepository.items.associate { it.yoloLabel to it.id }
 
     fun getById(id: String): Flow<Heuristic?> = repo.getHeuristic(id)
 

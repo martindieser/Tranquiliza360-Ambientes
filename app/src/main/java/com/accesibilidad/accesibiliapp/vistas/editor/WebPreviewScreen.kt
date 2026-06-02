@@ -1,15 +1,7 @@
 package com.accesibilidad.accesibiliapp.vistas.editor
 
 import android.util.Log
-import android.view.View
-import android.view.ViewGroup
-import android.webkit.ConsoleMessage
-import android.webkit.JavascriptInterface
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,16 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.webkit.WebViewAssetLoader
-import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
 import com.accesibilidad.accesibiliapp.vistas.common.*
-import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
-import com.accesibilidad.accesibiliapp.data.model.CatalogItem
+import com.accesibilidad.accesibiliapp.data.repository.CatalogItem
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
-import kotlinx.serialization.encodeToString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

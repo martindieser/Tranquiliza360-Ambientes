@@ -3,9 +3,10 @@ package com.accesibilidad.accesibiliapp.vistas.editor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.model.BridgeConfig
-import com.accesibilidad.accesibiliapp.data.model.CatalogManager
+import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
+import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
+import com.accesibilidad.accesibiliapp.data.repository.CatalogItem
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -17,16 +18,16 @@ import javax.inject.Inject
 class WebPreviewViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
     private val captureRepository: CaptureRepository,
-    private val catalogManager: CatalogManager
+    private val catalogRepository: CatalogRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<WebPreviewUiState>(WebPreviewUiState.Loading)
     val uiState: StateFlow<WebPreviewUiState> = _uiState.asStateFlow()
 
-    val catalogItems: StateFlow<List<com.accesibilidad.accesibiliapp.data.model.CatalogItem>> = captureRepository.recordedLabels.map { labels ->
-        if (labels.isEmpty()) catalogManager.items
-        else catalogManager.items.filter { it.yoloLabel in labels }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), catalogManager.items)
+    val catalogItems: StateFlow<List<CatalogItem>> = captureRepository.recordedLabels.map { labels ->
+        if (labels.isEmpty()) catalogRepository.items
+        else catalogRepository.items.filter { it.yoloLabel in labels }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), catalogRepository.items)
 
     fun loadProject(projectId: Long?) {
         viewModelScope.launch {
@@ -58,7 +59,7 @@ class WebPreviewViewModel @Inject constructor(
             viewMode = "2d",
             readOnly = false,
             integrationMode = true,
-            catalog = catalogManager.getBridgeCatalog(recordedLabels)
+            catalog = catalogRepository.getBridgeCatalog(recordedLabels)
         )
         return Json.encodeToString(config)
     }
