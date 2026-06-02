@@ -10,16 +10,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDetails
+import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.vistas.template.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.CategoryItem
 import com.accesibilidad.accesibiliapp.vistas.reports.components.DeleteCategoryDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.DeleteReportDialog
 import com.accesibilidad.accesibiliapp.vistas.reports.components.RenameCategoryDialog
-import com.accesibilidad.accesibiliapp.vistas.reports.components.UnifiedReportItem
-
-import androidx.compose.material3.MaterialTheme
+import com.accesibilidad.accesibiliapp.vistas.reports.components.ProjectItem
 
 @Composable
 fun ProjectListScreen(
@@ -28,14 +26,14 @@ fun ProjectListScreen(
     viewModel: ProjectListViewModel = hiltViewModel()
 ) {
     val categories by viewModel.categoriesToShow.collectAsState()
-    val reports by viewModel.reportsToShow.collectAsState()
+    val projects by viewModel.projectsToShow.collectAsState()
     val currentCategory by viewModel.currentCategory.collectAsState()
     val canNavigateBack by viewModel.canNavigateBack.collectAsState()
 
     var showAddCategoryDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf<CategoryEntity?>(null) }
     var showDeleteDialog by remember { mutableStateOf<CategoryEntity?>(null) }
-    var showDeleteReportDialog by remember { mutableStateOf<UnifiedReportWithDetails?>(null) }
+    var showDeleteProjectDialog by remember { mutableStateOf<ProjectWithIssues?>(null) }
 
     BackHandler(enabled = canNavigateBack) {
         viewModel.navigateBack()
@@ -43,7 +41,7 @@ fun ProjectListScreen(
 
     ListScreenScaffold(
         title = if (canNavigateBack) currentCategory?.name ?: "Accesibilidad" else "Proyectos",
-        isEmpty = categories.isEmpty() && reports.isEmpty(),
+        isEmpty = categories.isEmpty() && projects.isEmpty(),
         emptyMessage = "No hay nada aquí todavía.\nCrea una categoría o empieza una captura.",
         onBack = if (canNavigateBack) { { viewModel.navigateBack() } } else null,
         actions = {
@@ -75,14 +73,14 @@ fun ProjectListScreen(
             )
         }
 
-        // Reportes Unificados
-        items(reports, key = { "rep_${it.report.id}" }) { reportWithDetails ->
-            UnifiedReportItem(
-                reportWithDetails = reportWithDetails,
+        // Proyectos (que incluyen sus incidencias)
+        items(projects, key = { "proj_${it.project.id}" }) { projectWithIssues ->
+            ProjectItem(
+                projectWithIssues = projectWithIssues,
                 onClick = {
-                    onNavigateTo3DPreview(reportWithDetails.report.id)
+                    onNavigateTo3DPreview(projectWithIssues.project.id)
                 },
-                onDelete = { showDeleteReportDialog = reportWithDetails }
+                onDelete = { showDeleteProjectDialog = projectWithIssues }
             )
         }
     }
@@ -110,11 +108,11 @@ fun ProjectListScreen(
         )
     }
 
-    showDeleteReportDialog?.let { reportWithDetails ->
+    showDeleteProjectDialog?.let { projectWithIssues ->
         DeleteReportDialog(
-            reportName = reportWithDetails.report.name,
-            onDismiss = { showDeleteReportDialog = null },
-            onConfirm = { viewModel.deleteReport(reportWithDetails) }
+            reportName = projectWithIssues.project.name,
+            onDismiss = { showDeleteProjectDialog = null },
+            onConfirm = { viewModel.deleteProject(projectWithIssues) }
         )
     }
 }

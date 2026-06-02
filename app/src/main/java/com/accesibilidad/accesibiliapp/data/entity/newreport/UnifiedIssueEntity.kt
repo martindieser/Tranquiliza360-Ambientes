@@ -4,22 +4,23 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
 
 @Entity(
     tableName = "unified_issues",
     foreignKeys = [
         ForeignKey(
-            entity = UnifiedReportEntity::class,
+            entity = ProjectEntity::class,
             parentColumns = ["id"],
-            childColumns = ["reportId"],
+            childColumns = ["projectId"],
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("reportId")]
+    indices = [Index("projectId")]
 )
 data class UnifiedIssueEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val reportId: Long,
+    val projectId: Long,
     val originalIssueId: String, // UUID from GraphIssue
     val type: String,
     val description: String,

@@ -2,6 +2,10 @@ package com.accesibilidad.accesibiliapp.data.repository
 
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
+import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
+import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedIssueEntity
+import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedNodeRefEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -19,6 +23,8 @@ class ProjectRepository @Inject constructor(
 
     fun getAllProjects(): Flow<List<ProjectEntity>> = projectDao.getAllProjects()
 
+    fun getAllProjectsWithIssues(): Flow<List<ProjectWithIssues>> = projectDao.getAllProjectsWithIssues()
+
     fun getProjectsByCategoryId(categoryId: Long?): Flow<List<ProjectEntity>> {
         return if (categoryId == null) {
             projectDao.getRootProjects()
@@ -27,7 +33,17 @@ class ProjectRepository @Inject constructor(
         }
     }
 
+    fun getProjectsWithIssuesByCategoryId(categoryId: Long?): Flow<List<ProjectWithIssues>> {
+        return if (categoryId == null) {
+            projectDao.getRootProjectsWithIssues()
+        } else {
+            projectDao.getProjectsByCategoryWithIssues(categoryId)
+        }
+    }
+
     fun getProjectById(id: Long): Flow<ProjectEntity?> = projectDao.getProjectById(id)
+
+    fun getProjectWithIssuesById(id: Long): Flow<ProjectWithIssues?> = projectDao.getProjectWithIssuesById(id)
 
     suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null): Long? = withContext(Dispatchers.IO) {
         try {
@@ -59,6 +75,39 @@ class ProjectRepository @Inject constructor(
         } catch (e: Exception) {
             e.printStackTrace()
             null
+        }
+    }
+
+    suspend fun saveEvaluationResults(
+        projectId: Long,
+        issues: List<GraphIssue>
+    ) = withContext(Dispatchers.IO) {
+        // First, clear old issues for this project
+        projectDao.deleteIssuesForProject(projectId)
+
+        // Then, insert new issues
+        issues.forEach { graphIssue ->
+            val issueId = projectDao.insertIssue(
+                UnifiedIssueEntity(
+                    projectId = projectId,
+                    originalIssueId = graphIssue.id,
+                    type = graphIssue.type,
+                    description = graphIssue.desc,
+                    fixSuggestion = graphIssue.fix,
+                    warningText = graphIssue.warning,
+                    ruleId = graphIssue.ruleId,
+                    score = graphIssue.score
+                )
+            )
+
+            graphIssue.nodeBarriers.forEach { nodeId ->
+                projectDao.insertNodeRef(
+                    UnifiedNodeRefEntity(
+                        issueId = issueId,
+                        nodeId = nodeId
+                    )
+                )
+            }
         }
     }
 

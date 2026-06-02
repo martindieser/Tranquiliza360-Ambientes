@@ -38,7 +38,4 @@ object DatabaseModule {
 
     @Provides
     fun provideProjectDao(db: AppDatabase): ProjectDao = db.projectDao()
-
-    @Provides
-    fun provideUnifiedReportDao(db: AppDatabase): UnifiedReportDao = db.unifiedReportDao()
 }

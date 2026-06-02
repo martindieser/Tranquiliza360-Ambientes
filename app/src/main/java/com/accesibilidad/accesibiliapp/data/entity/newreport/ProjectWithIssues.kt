@@ -2,6 +2,7 @@ package com.accesibilidad.accesibiliapp.data.entity.newreport
 
 import androidx.room.Embedded
 import androidx.room.Relation
+import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
 
 data class UnifiedIssueWithNodes(
     @Embedded val issue: UnifiedIssueEntity,
@@ -12,11 +13,11 @@ data class UnifiedIssueWithNodes(
     val nodes: List<UnifiedNodeRefEntity>
 )
 
-data class UnifiedReportWithDetails(
-    @Embedded val report: UnifiedReportEntity,
+data class ProjectWithIssues(
+    @Embedded val project: ProjectEntity,
     @Relation(
         parentColumn = "id",
-        entityColumn = "reportId",
+        entityColumn = "projectId",
         entity = UnifiedIssueEntity::class
     )
     val issues: List<UnifiedIssueWithNodes>

@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDetails
+import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.CardVariant
@@ -22,13 +22,13 @@ import java.util.*
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
 @Composable
-fun UnifiedReportItem(
-    reportWithDetails: UnifiedReportWithDetails,
+fun ProjectItem(
+    projectWithIssues: ProjectWithIssues,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val dateStr = remember(reportWithDetails.report.createdAt) {
-        SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(reportWithDetails.report.createdAt))
+    val dateStr = remember(projectWithIssues.project.updatedAt) {
+        SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date(projectWithIssues.project.updatedAt))
     }
 
     AppCard(
@@ -52,11 +52,16 @@ fun UnifiedReportItem(
                 Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
                 Column {
                     AppText(
-                        text = reportWithDetails.report.name,
+                        text = projectWithIssues.project.name,
                         variant = TextVariant.TitleMedium
                     )
+                    val statusText = if (projectWithIssues.issues.isEmpty()) {
+                        "Sin evaluación"
+                    } else {
+                        "${projectWithIssues.issues.size} incidencias"
+                    }
                     AppText(
-                        text = "$dateStr - ${reportWithDetails.issues.size} incidencias",
+                        text = "$dateStr - $statusText",
                         variant = TextVariant.BodySmall,
                         color = AppTheme.colors.material.onSurfaceVariant
                     )

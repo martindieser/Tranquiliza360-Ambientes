@@ -4,10 +4,10 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedReportWithDetails
+import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.CategoryRepository
-import com.accesibilidad.accesibiliapp.data.repository.UnifiedReportRepository
+import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProjectListViewModel @Inject constructor(
-    private val unifiedReportRepository: UnifiedReportRepository,
+    private val projectRepository: ProjectRepository,
     private val categoryRepository: CategoryRepository,
     private val captureRepository: CaptureRepository
 ) : ViewModel() {
@@ -77,8 +77,8 @@ class ProjectListViewModel @Inject constructor(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val reportsToShow: StateFlow<List<UnifiedReportWithDetails>> = _currentCategoryId.flatMapLatest { id ->
-        unifiedReportRepository.getReportsByCategory(id)
+    val projectsToShow: StateFlow<List<ProjectWithIssues>> = _currentCategoryId.flatMapLatest { id ->
+        projectRepository.getProjectsWithIssuesByCategoryId(id)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val currentCategory: StateFlow<CategoryEntity?> = combine(
@@ -126,9 +126,9 @@ class ProjectListViewModel @Inject constructor(
         }
     }
 
-    fun deleteReport(report: UnifiedReportWithDetails) {
+    fun deleteProject(projectWithIssues: ProjectWithIssues) {
         viewModelScope.launch {
-            unifiedReportRepository.deleteReport(report.report)
+            projectRepository.deleteProject(projectWithIssues.project)
         }
     }
 

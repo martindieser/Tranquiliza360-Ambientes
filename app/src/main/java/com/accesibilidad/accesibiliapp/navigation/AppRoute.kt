@@ -22,14 +22,9 @@ sealed class AppRoute(val route: String) {
         }
     }
 
-    object Web3DPreview : AppRoute("web3DPreview?projectId={projectId}&unifiedReportId={unifiedReportId}") {
-        fun createRoute(projectId: Long, unifiedReportId: Long? = null): String {
-            val base = "web3DPreview?projectId=$projectId"
-            return if (unifiedReportId != null) {
-                "$base&unifiedReportId=$unifiedReportId"
-            } else {
-                base
-            }
+    object Web3DPreview : AppRoute("web3DPreview?projectId={projectId}") {
+        fun createRoute(projectId: Long): String {
+            return "web3DPreview?projectId=$projectId"
         }
     }
 

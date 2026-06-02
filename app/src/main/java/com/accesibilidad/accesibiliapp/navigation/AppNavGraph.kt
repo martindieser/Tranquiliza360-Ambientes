@@ -33,8 +33,8 @@ fun AppNavGraph(
                 onNavigateToCapture = {
                     navController.navigate(AppRoute.WebPreviewRecording.route)
                 },
-                onNavigateTo3DPreview = { reportId ->
-                    navController.navigate(AppRoute.Web3DPreview.createRoute(-1L, reportId))
+                onNavigateTo3DPreview = { projectId ->
+                    navController.navigate(AppRoute.Web3DPreview.createRoute(projectId))
                 }
             )
         }
@@ -103,21 +103,13 @@ fun AppNavGraph(
                 navArgument("projectId") {
                     type = NavType.LongType
                     defaultValue = -1L
-                },
-                navArgument("unifiedReportId") {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = null
                 }
             )
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            val unifiedReportIdStr = backStackEntry.arguments?.getString("unifiedReportId")
-            val unifiedReportId = unifiedReportIdStr?.toLongOrNull()
             
             Web3DPreviewScreen(
                 projectId = projectId,
-                unifiedReportId = unifiedReportId,
                 onNavigateNext = { id ->
                     if (id == -1L) {
                         navController.navigate(AppRoute.ProjectList.route) {

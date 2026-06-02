@@ -56,7 +56,6 @@ import org.json.JSONObject
 @Composable
 fun Web3DPreviewScreen(
     projectId: Long? = -1L,
-    unifiedReportId: Long? = null,
     viewModel: Web3DPreviewViewModel = hiltViewModel(),
     url: String = "http://192.168.0.2:5173/preview",
     onNavigateNext: (Long) -> Unit = {}
@@ -81,8 +80,8 @@ fun Web3DPreviewScreen(
     // Issues reactivas para el objeto seleccionado
     val selectedIssues = issuesMap[selectedObjectId] ?: emptyList()
 
-    LaunchedEffect(projectId, unifiedReportId) {
-        viewModel.loadProject(projectId, unifiedReportId)
+    LaunchedEffect(projectId) {
+        viewModel.loadProject(projectId)
     }
 
     LaunchedEffect(Unit) {

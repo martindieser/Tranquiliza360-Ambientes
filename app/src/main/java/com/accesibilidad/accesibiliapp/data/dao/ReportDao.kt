@@ -55,7 +55,7 @@ interface ReportDao {
 
     @Transaction
     @Query("SELECT * FROM reports")
-    fun getAllReports(): Flow<List<ReportEntity?>>
+    fun getAllReports(): Flow<List<ReportEntity>>
 
     // Query extraída de lambda$getCalculatedFinalScoreForReport$8
     @Query("SELECT IFNULL(SUM(score), 0.0) FROM Issue WHERE reportId = :reportId")

@@ -2,15 +2,10 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.accesibilidad.accesibiliapp.data.entity.Issue
-import com.accesibilidad.accesibiliapp.data.entity.IssueWithBarriers
-import com.accesibilidad.accesibiliapp.data.entity.ReportEntity
-import com.accesibilidad.accesibiliapp.data.entity.ReportMetadata
 import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
 import com.accesibilidad.accesibiliapp.data.entity.graph.ProjectGraph
 import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
-import com.accesibilidad.accesibiliapp.data.repository.ReportRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,10 +17,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProjectEvaluationViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
-    private val heuristicsRepository: HeuristicRepository,
-    private val reportRepository: ReportRepository
+    private val heuristicsRepository: HeuristicRepository
 ) : ViewModel() {
-// ... rest of class
 
     private val _projectId = MutableStateFlow<Long?>(null)
     
@@ -50,30 +43,9 @@ class ProjectEvaluationViewModel @Inject constructor(
         
         return withContext(Dispatchers.IO) {
             try {
-                val metadata = ReportMetadata(
-                    name = reportName,
-                    image = ByteArray(0), // No hay imagen en evaluación de grafo por ahora
-                    categoryId = null // O podrías obtener la del proyecto
-                )
-
-                val issuesWithBarriers = activeIssues.map { graphIssue ->
-                    val issue = Issue(
-                        type = graphIssue.type,
-                        desc = graphIssue.desc,
-                        score = graphIssue.score
-                    )
-                    // Como pediste no contaminar Barrier, aquí creamos barreras "dummy" o vacías 
-                    // si el sistema de reportes actual las exige, o simplemente no las incluimos.
-                    // Para que sea compatible con el sistema de reportes, creamos una lista vacía.
-                    IssueWithBarriers(issue, emptyList())
-                }
-
-                val reportEntity = ReportEntity(
-                    metadata = metadata,
-                    issues = issuesWithBarriers
-                )
-
-                reportRepository.insertReport(reportEntity)
+                // Now we save results directly to the project
+                projectRepository.saveEvaluationResults(projectId, activeIssues)
+                projectId
             } catch (e: Exception) {
                 e.printStackTrace()
                 null

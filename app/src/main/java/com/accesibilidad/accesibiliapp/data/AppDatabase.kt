@@ -7,7 +7,6 @@ import com.accesibilidad.accesibiliapp.data.dao.CategoryDao
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
 import com.accesibilidad.accesibiliapp.data.dao.ReportDao
-import com.accesibilidad.accesibiliapp.data.dao.UnifiedReportDao
 import com.accesibilidad.accesibiliapp.data.entity.*
 import com.accesibilidad.accesibiliapp.data.entity.newreport.*
 
@@ -19,11 +18,10 @@ import com.accesibilidad.accesibiliapp.data.entity.newreport.*
         Issue::class,
         Barrier::class,
         ProjectEntity::class,
-        UnifiedReportEntity::class,
         UnifiedIssueEntity::class,
         UnifiedNodeRefEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,5 +29,4 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun heuristicDao(): HeuristicDao
     abstract fun reportDao(): ReportDao
     abstract fun projectDao(): ProjectDao
-    abstract fun unifiedReportDao(): UnifiedReportDao
 }
