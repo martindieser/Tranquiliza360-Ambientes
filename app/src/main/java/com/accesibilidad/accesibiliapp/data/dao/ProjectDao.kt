@@ -2,9 +2,8 @@ package com.accesibilidad.accesibiliapp.data.dao
 
 import androidx.room.*
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedIssueEntity
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedNodeRefEntity
+import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -30,14 +29,14 @@ interface ProjectDao {
     @Delete
     suspend fun deleteProject(project: ProjectEntity)
 
-    // Methods for evaluation results (Issues and Node References)
+    // Methods for evaluation results (Accessibility Issues)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertIssue(issue: UnifiedIssueEntity): Long
+    suspend fun insertIssue(issue: AccessibilityIssue)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertNodeRef(nodeRef: UnifiedNodeRefEntity)
+    suspend fun insertIssues(issues: List<AccessibilityIssue>)
 
-    @Query("DELETE FROM unified_issues WHERE projectId = :projectId")
+    @Query("DELETE FROM accessibility_issues WHERE projectId = :projectId")
     suspend fun deleteIssuesForProject(projectId: Long)
 
     @Transaction

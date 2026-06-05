@@ -11,7 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.CardVariant

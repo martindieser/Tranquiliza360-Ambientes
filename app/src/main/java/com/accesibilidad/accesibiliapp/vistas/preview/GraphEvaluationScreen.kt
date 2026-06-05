@@ -9,9 +9,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
+import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
@@ -27,7 +26,7 @@ fun GraphEvaluationScreen(
     viewModel: ProjectEvaluationViewModel = hiltViewModel()
 ) {
     val results by viewModel.evaluationResults.collectAsState()
-    var dismissedIssues by remember { mutableStateOf(setOf<GraphIssue>()) }
+    var dismissedIssues by remember { mutableStateOf(setOf<AccessibilityIssue>()) }
     var showNameDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -47,7 +46,6 @@ fun GraphEvaluationScreen(
             )
         }
     ) { padding ->
-        // ... (rest of LazyColumn)
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -78,7 +76,8 @@ fun GraphEvaluationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                AppText(text = issue.desc, variant = TextVariant.BodyLarge)
+                                AppText(text = issue.shortDescription, variant = TextVariant.BodyLarge)
+                                AppText(text = "Category: ${issue.category.label}", variant = TextVariant.BodySmall)
                                 AppText(
                                     text = "Score: ${issue.score}",
                                     variant = TextVariant.BodySmall,

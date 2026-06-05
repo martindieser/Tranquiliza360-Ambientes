@@ -34,7 +34,7 @@ fun AppNavGraph(
                     navController.navigate(AppRoute.WebPreviewRecording.route)
                 },
                 onNavigateTo3DPreview = { projectId ->
-                    navController.navigate(AppRoute.Web3DPreview.createRoute(projectId))
+                    navController.navigate(AppRoute.Web3DPreview.createRoute(projectId, readOnly = true))
                 }
             )
         }
@@ -103,14 +103,21 @@ fun AppNavGraph(
                 navArgument("projectId") {
                     type = NavType.LongType
                     defaultValue = -1L
+                },
+                navArgument("readOnly") {
+                    type = NavType.StringType // Usamos String porque Boolean a veces da problemas en query params
+                    defaultValue = "false"
                 }
             )
         ) { backStackEntry ->
             val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            
+            val readOnly = backStackEntry.arguments?.getString("readOnly")?.toBoolean() ?: false
+
             Web3DPreviewScreen(
                 projectId = projectId,
+                readOnly = readOnly,
                 onNavigateNext = { id ->
+
                     if (id == -1L) {
                         navController.navigate(AppRoute.ProjectList.route) {
                             popUpTo(AppRoute.ProjectList.route) { inclusive = true }

@@ -47,7 +47,7 @@ fun WebPreviewScreen(
     val bridge = remember {
         object : AppWebViewBridge {
             override fun saveProject(json: String) {
-                Log.d("WebPreview", "Received JSON for saving: ${json.take(100)}...")
+                Log.d("WebPreview", "Received JSON for saving: ${json}...")
                 scope.launch {
                     viewModel.saveProject(json)
                 }
@@ -72,12 +72,8 @@ fun WebPreviewScreen(
                 Log.d("WebPreview", "Editor is ready, loading project...")
                 
                 val currentState = viewModel.uiState.value
-                val projectJson = if (currentState is WebPreviewUiState.Success) {
-                    currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
-                } else {
-                    viewModel.getInitialProjectJson()
-                }
 
+                val projectJson = viewModel.getInitialProjectJson()
                 val safeProjectJson = projectJson.replace("'", "\\'")
                 val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
                 

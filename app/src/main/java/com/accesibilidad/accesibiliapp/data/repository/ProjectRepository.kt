@@ -2,16 +2,14 @@ package com.accesibilidad.accesibiliapp.data.repository
 
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
-import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedIssueEntity
-import com.accesibilidad.accesibiliapp.data.entity.newreport.UnifiedNodeRefEntity
+import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.entity.ProjectData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,12 +43,12 @@ class ProjectRepository @Inject constructor(
 
     fun getProjectWithIssuesById(id: Long): Flow<ProjectWithIssues?> = projectDao.getProjectWithIssuesById(id)
 
-    suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null): Long? = withContext(Dispatchers.IO) {
+    suspend fun saveProjectFromJson(contentJson: String, categoryId: Long? = null, overrideName: String? = null): Long? = withContext(Dispatchers.IO) {
         try {
             android.util.Log.d("ProjectRepository", "Guardando proyecto desde JSON: $contentJson")
-            val jsonElement = json.parseToJsonElement(contentJson).jsonObject
-            val externalId = jsonElement["id"]?.jsonPrimitive?.content ?: "unknown"
-            val name = jsonElement["name"]?.jsonPrimitive?.content ?: "Untitled Project"
+            val projectData = json.decodeFromString<ProjectData>(contentJson)
+            val externalId = projectData.id
+            val name = overrideName ?: projectData.name
 
             // Buscar si ya existe por externalId
             val existingProject = projectDao.getProjectByExternalId(externalId)
@@ -58,7 +56,8 @@ class ProjectRepository @Inject constructor(
             val projectEntity = if (existingProject != null) {
                 existingProject.copy(
                     name = name,
-                    contentJson = contentJson,
+                    floors = projectData.floors,
+                    activeFloorId = projectData.activeFloorId,
                     categoryId = categoryId ?: existingProject.categoryId,
                     updatedAt = System.currentTimeMillis()
                 )
@@ -66,49 +65,43 @@ class ProjectRepository @Inject constructor(
                 ProjectEntity(
                     externalId = externalId,
                     name = name,
-                    contentJson = contentJson,
+                    floors = projectData.floors,
+                    activeFloorId = projectData.activeFloorId,
                     categoryId = categoryId
                 )
             }
             
-            projectDao.upsertProject(projectEntity)
+            val resultId = projectDao.upsertProject(projectEntity)
+            // Si resultId es -1, Room hizo un UPDATE. En ese caso devolvemos el ID del proyecto que ya existía.
+            // Si es > 0, es el ID generado por el nuevo INSERT.
+            if (resultId == -1L) existingProject?.id else resultId
         } catch (e: Exception) {
             e.printStackTrace()
             null
         }
     }
 
+    suspend fun updateProjectName(id: Long, name: String) = withContext(Dispatchers.IO) {
+        try {
+            val project = projectDao.getProjectById(id).firstOrNull()
+            if (project != null) {
+                projectDao.upsertProject(project.copy(name = name, updatedAt = System.currentTimeMillis()))
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
     suspend fun saveEvaluationResults(
         projectId: Long,
-        issues: List<GraphIssue>
+        issues: List<AccessibilityIssue>
     ) = withContext(Dispatchers.IO) {
         // First, clear old issues for this project
         projectDao.deleteIssuesForProject(projectId)
 
-        // Then, insert new issues
-        issues.forEach { graphIssue ->
-            val issueId = projectDao.insertIssue(
-                UnifiedIssueEntity(
-                    projectId = projectId,
-                    originalIssueId = graphIssue.id,
-                    type = graphIssue.type,
-                    description = graphIssue.desc,
-                    fixSuggestion = graphIssue.fix,
-                    warningText = graphIssue.warning,
-                    ruleId = graphIssue.ruleId,
-                    score = graphIssue.score
-                )
-            )
-
-            graphIssue.nodeBarriers.forEach { nodeId ->
-                projectDao.insertNodeRef(
-                    UnifiedNodeRefEntity(
-                        issueId = issueId,
-                        nodeId = nodeId
-                    )
-                )
-            }
-        }
+        // Assign projectId to each issue and save them
+        val issuesToSave = issues.map { it.copy(projectId = projectId) }
+        projectDao.insertIssues(issuesToSave)
     }
 
     suspend fun deleteProject(project: ProjectEntity) = withContext(Dispatchers.IO) {

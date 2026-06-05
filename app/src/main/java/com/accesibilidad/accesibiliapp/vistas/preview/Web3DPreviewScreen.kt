@@ -56,6 +56,7 @@ import org.json.JSONObject
 @Composable
 fun Web3DPreviewScreen(
     projectId: Long? = -1L,
+    readOnly: Boolean = false,
     viewModel: Web3DPreviewViewModel = hiltViewModel(),
     url: String = "http://192.168.0.2:5173/preview",
     onNavigateNext: (Long) -> Unit = {}
@@ -80,8 +81,8 @@ fun Web3DPreviewScreen(
     // Issues reactivas para el objeto seleccionado
     val selectedIssues = issuesMap[selectedObjectId] ?: emptyList()
 
-    LaunchedEffect(projectId) {
-        viewModel.loadProject(projectId)
+    LaunchedEffect(projectId, readOnly) {
+        viewModel.loadProject(projectId, forceReadOnly = readOnly)
     }
 
     LaunchedEffect(Unit) {
@@ -137,7 +138,7 @@ fun Web3DPreviewScreen(
                 Log.d("Web3DPreview", "Ready, loading project...")
                 val currentState = viewModel.uiState.value
                 val projectJson = if (currentState is Web3DPreviewUiState.Success) {
-                    currentState.project?.contentJson ?: viewModel.getInitialProjectJson()
+                    currentState.project?.toProjectDataJson() ?: viewModel.getInitialProjectJson()
                 } else {
                     viewModel.getInitialProjectJson()
                 }
@@ -238,18 +239,20 @@ fun Web3DPreviewScreen(
                                 color = AppTheme.colors.material.onSurface
                             )
                             
-                            AppButton(
-                                variant = ButtonVariant.Text,
-                                onClick = {
-                                    if (pagerState.currentPage < selectedIssues.size) {
-                                        val currentIssue = selectedIssues[pagerState.currentPage]
-                                        viewModel.dismissIssueForNode(currentIssue.id, selectedObjectId)
+                            if (!isSavedReport) {
+                                AppButton(
+                                    variant = ButtonVariant.Text,
+                                    onClick = {
+                                        if (pagerState.currentPage < selectedIssues.size) {
+                                            val currentIssue = selectedIssues[pagerState.currentPage]
+                                            viewModel.dismissIssueForNode(currentIssue.identifier.toString(), selectedObjectId)
+                                        }
                                     }
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+                                    AppText("DESCARTAR", variant = TextVariant.LabelLarge)
                                 }
-                            ) {
-                                Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(AppTheme.spacing.small))
-                                AppText("DESCARTAR", variant = TextVariant.LabelLarge)
                             }
                         }
                         
@@ -269,11 +272,11 @@ fun Web3DPreviewScreen(
                                         .fillMaxWidth()
                                         .verticalScroll(rememberScrollState())
                                 ) {
-                                    AccessibilitySection(title = "Descripción", content = issue.desc, icon = Icons.Default.Info)
+                                    AccessibilitySection(title = "Descripción", content = issue.longDescription, icon = Icons.Default.Info)
                                     Spacer(modifier = Modifier.height(AppTheme.spacing.large))
-                                    AccessibilitySection(title = "Problema Detectado", content = issue.warning.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
+                                    AccessibilitySection(title = "Problema Detectado", content = issue.messageTemplate.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
                                     Spacer(modifier = Modifier.height(AppTheme.spacing.large))
-                                    AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fix.ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
+                                    AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fixSuggestions.joinToString("\n").ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
                                 }
                             }
                         }

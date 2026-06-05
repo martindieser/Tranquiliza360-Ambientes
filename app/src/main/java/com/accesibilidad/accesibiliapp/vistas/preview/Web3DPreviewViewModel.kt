@@ -3,8 +3,10 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
-import com.accesibilidad.accesibiliapp.data.entity.graph.ProjectGraph
+import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.entity.IssueStatus
+import com.accesibilidad.accesibiliapp.data.entity.ProjectData
+import com.accesibilidad.accesibiliapp.data.entity.ContextProject
 import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
@@ -13,6 +15,7 @@ import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -28,19 +31,9 @@ class Web3DPreviewViewModel @Inject constructor(
     val uiState: StateFlow<Web3DPreviewUiState> = _uiState.asStateFlow()
 
     private val _projectId = MutableStateFlow<Long?>(null)
-    
-    // El reporte se considera "guardado" si el proyecto ya tiene issues en la base de datos.
-    // Para simplificar la UI, podemos mantener este flag si hay issues cargadas.
-    private val _hasSavedIssues = MutableStateFlow(false)
-    val isSavedReport: StateFlow<Boolean> = _hasSavedIssues.asStateFlow()
+    private val _forceReadOnly = MutableStateFlow(false)
 
-    private val _navigationEvent = MutableSharedFlow<Unit>()
-    val navigationEvent = _navigationEvent.asSharedFlow()
-    
-    // Conjunto de IDs de (issueId, nodeId) descartadas por el usuario
-    private val _dismissedPairs = MutableStateFlow<Set<Pair<String, String>>>(emptySet())
-
-    // Flujo reactivo del proyecto y sus issues
+    // Flujo reactivo del proyecto y sus issues cargadas desde DB
     private val projectWithIssuesFlow = _projectId.flatMapLatest { pid ->
         if (pid == null || pid == -1L) {
             flowOf(null)
@@ -49,11 +42,23 @@ class Web3DPreviewViewModel @Inject constructor(
         }
     }
 
+    // El reporte se considera "guardado" si el proyecto ya tiene issues en la base de datos o si se fuerza por flag.
+    val isSavedReport: StateFlow<Boolean> = projectWithIssuesFlow
+        .map { it != null && it.issues.isNotEmpty() }
+        .combine(_forceReadOnly) { hasIssues, forced -> hasIssues || forced }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    private val _navigationEvent = MutableSharedFlow<Unit>()
+    val navigationEvent = _navigationEvent.asSharedFlow()
+    
+    // Conjunto de IDs de issues descartadas por el usuario (temporal en memoria)
+    private val _dismissedIssueIds = MutableStateFlow<Set<String>>(emptySet())
+
     val currentProjectJson = _projectId.flatMapLatest { pid ->
         if (pid == null || pid == -1L) {
             captureRepository.currentProjectJson
         } else {
-            projectRepository.getProjectById(pid).map { it?.contentJson }
+            projectRepository.getProjectById(pid).map { it?.toProjectDataJson() }
         }
     }.onEach { json ->
         if (json != null) {
@@ -61,59 +66,63 @@ class Web3DPreviewViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    // Mapa reactivo de issues: Si ya hay issues en DB para este proyecto, las usamos. Si no, calculamos.
-    val objectIssuesMap: StateFlow<Map<String, List<GraphIssue>>> = combine(
+    // 1. Evaluación estable: Calculamos o cargamos las issues SIN aplicar descartes de memoria todavía.
+    // Esto asegura que los UUIDs generados por las heurísticas se mantengan estables mientras no cambie el JSON.
+    private val evaluatedIssuesFlow: StateFlow<List<AccessibilityIssue>> = combine(
         currentProjectJson,
         projectWithIssuesFlow,
-        heuristicRepository.getAll(),
-        _dismissedPairs
-    ) { json, projectWithIssues, heuristics, dismissedPairs ->
-        if (json.isNullOrEmpty() || json == "{}") return@combine emptyMap<String, List<GraphIssue>>()
+        heuristicRepository.getAll()
+    ) { json, projectWithIssues, heuristics ->
+        if (json.isNullOrEmpty() || json == "{}") return@combine emptyList<AccessibilityIssue>()
         
-        val allIssues = if (projectWithIssues != null && projectWithIssues.issues.isNotEmpty()) {
-            _hasSavedIssues.value = true
-            projectWithIssues.issues.map { detail ->
-                GraphIssue(
-                    id = detail.issue.originalIssueId,
-                    type = detail.issue.type,
-                    desc = detail.issue.description,
-                    fix = detail.issue.fixSuggestion,
-                    warning = detail.issue.warningText,
-                    nodeBarriers = detail.nodes.map { it.nodeId },
-                    ruleId = detail.issue.ruleId,
-                    score = detail.issue.score
-                )
-            }
+        if (projectWithIssues != null && projectWithIssues.issues.isNotEmpty()) {
+            projectWithIssues.issues
         } else {
-            _hasSavedIssues.value = false
             // Calcular heurísticas al vuelo
             try {
-                val graph = ProjectGraph.fromJson(json)
-                heuristics.flatMap { it.calcular(graph) }
+                val projectData = Json { ignoreUnknownKeys = true }.decodeFromString<ProjectData>(json)
+                val context = ContextProject.fromFloors(projectData.floors)
+                heuristics.flatMap { it.calcular(context) }
             } catch (e: Exception) {
                 emptyList()
             }
         }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-        // Aplicar descartes
-        val issuesByNode = mutableMapOf<String, MutableList<GraphIssue>>()
-        allIssues.forEach { issue ->
-            issue.nodeBarriers.forEach { nodeId ->
-                if (!dismissedPairs.contains(issue.id to nodeId)) {
+    // 2. Aplicación de estados: Combinamos la evaluación estable con los descartes del usuario.
+    private val allIssuesWithStatusFlow: StateFlow<List<AccessibilityIssue>> = combine(
+        evaluatedIssuesFlow,
+        _dismissedIssueIds
+    ) { allIssues, dismissedIds ->
+        allIssues.map { issue ->
+            if (dismissedIds.contains(issue.identifier.toString())) {
+                issue.copy(status = IssueStatus.CANCELLED)
+            } else {
+                issue
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // 3. Mapa para la UI: Filtramos solo las issues ACTIVAS para mostrar en el visor 3D y el sheet.
+    val objectIssuesMap: StateFlow<Map<String, List<AccessibilityIssue>>> = allIssuesWithStatusFlow
+        .map { list ->
+            val issuesByNode = mutableMapOf<String, MutableList<AccessibilityIssue>>()
+            list.forEach { issue ->
+                val nodeId = issue.sourceObjectId
+                if (nodeId != null && issue.status == IssueStatus.ACTIVE) {
                     issuesByNode.getOrPut(nodeId) { mutableListOf() }.add(issue)
                 }
             }
-        }
-        issuesByNode
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+            issuesByNode
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
-    fun loadProject(projectId: Long?, unifiedReportId: Long? = null) {
-        // Ignoramos unifiedReportId ya que ahora todo es por projectId
+    fun loadProject(projectId: Long?, forceReadOnly: Boolean = false) {
         _projectId.value = projectId
+        _forceReadOnly.value = forceReadOnly
     }
 
     fun dismissIssueForNode(issueId: String, nodeId: String) {
-        _dismissedPairs.update { it + (issueId to nodeId) }
+        _dismissedIssueIds.update { it + issueId }
     }
 
     fun saveReport(reportName: String) {
@@ -123,21 +132,24 @@ class Web3DPreviewViewModel @Inject constructor(
                 // Si el proyecto no existe en DB, primero lo guardamos
                 val contentJson = currentProjectJson.value ?: "{}"
                 val categoryId = captureRepository.categoryId.value
-                val newId = projectRepository.saveProjectFromJson(contentJson, categoryId)
+                val newId = projectRepository.saveProjectFromJson(contentJson, categoryId, reportName)
                 if (newId != null) {
                     saveIssuesToProject(newId)
                 }
             } else {
+                // Si ya existe, actualizamos su nombre y guardamos los issues
+                projectRepository.updateProjectName(projectId, reportName)
                 saveIssuesToProject(projectId)
             }
 
+            captureRepository.clear()
             _navigationEvent.emit(Unit)
         }
     }
 
     private suspend fun saveIssuesToProject(projectId: Long) {
-        val currentIssuesMap = objectIssuesMap.value
-        val issuesToSave = currentIssuesMap.values.flatten().distinctBy { it.id }
+        // Guardamos todas las issues con su estado final (incluyendo CANCELLED)
+        val issuesToSave = allIssuesWithStatusFlow.value.distinctBy { it.identifier }
         projectRepository.saveEvaluationResults(projectId, issuesToSave)
     }
 
@@ -147,7 +159,7 @@ class Web3DPreviewViewModel @Inject constructor(
         val recordedLabels = captureRepository.recordedLabels.value
         val config = BridgeConfig(
             viewMode = "3d",
-            readOnly = _hasSavedIssues.value, 
+            readOnly = isSavedReport.value, 
             integrationMode = true,
             catalog = catalogRepository.getBridgeCatalog(recordedLabels)
         )

@@ -56,5 +56,7 @@ class CaptureRepository @Inject constructor() {
         _imageUri.value = null
         _detectionResult.value = null
         _originalDetectionResult.value = null
+        _currentProjectJson.value = null
+        _recordedLabels.value = emptySet()
     }
 }

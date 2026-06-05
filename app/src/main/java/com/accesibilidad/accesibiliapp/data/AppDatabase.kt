@@ -3,23 +3,24 @@ package com.accesibilidad.accesibiliapp.data
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import com.accesibilidad.accesibiliapp.data.dao.CategoryDao
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
 import com.accesibilidad.accesibiliapp.data.entity.*
-import com.accesibilidad.accesibiliapp.data.entity.newreport.*
+import com.accesibilidad.accesibiliapp.data.entity.ProjectConverters
 
 @Database(
     entities = [
         CategoryEntity::class,
         HeuristicEntity::class,
         ProjectEntity::class,
-        UnifiedIssueEntity::class,
-        UnifiedNodeRefEntity::class
+        AccessibilityIssue::class
     ],
-    version = 6,
+    version = 8,
     exportSchema = false
 )
+@TypeConverters(ProjectConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun heuristicDao(): HeuristicDao

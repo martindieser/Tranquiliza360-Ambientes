@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.newreport.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.CategoryRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository

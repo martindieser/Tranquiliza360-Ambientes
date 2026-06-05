@@ -1,7 +1,8 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
-import com.accesibilidad.accesibiliapp.data.entity.graph.GraphIssue
-import com.accesibilidad.accesibiliapp.data.entity.graph.ProjectGraph
+import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
+import com.accesibilidad.accesibiliapp.data.entity.ContextProject
 import android.util.Log
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -17,34 +18,48 @@ data class ExistenceHeuristic(
     val scoreMissing: Float
 ) : Heuristic {
 
-    override fun calcular(graph: ProjectGraph): List<GraphIssue> {
+    override fun calcular(context: ContextProject): List<AccessibilityIssue> {
         Log.d("ExistenceHeuristic", "Evaluando '$name' (ID: $id). Buscando targets: $targets")
 
+        val issues = mutableListOf<AccessibilityIssue>()
 
-        val issues = mutableListOf<GraphIssue>()
-        val nodes = graph.nodes.values
-        Log.d("ExistenceHeuristic", "Nodos totales en el grafo: ${graph.nodes.size}, Nodos: $nodes")
+        // Buscamos objetos cuyos tipos coincidan con los targets
+        val detectedObjects = targets.flatMap { target ->
+            context.findObjectsByType(target)
+        }
 
-        // Buscamos nodos cuyo tipo coincida con nuestros targets
-        val detectedNodes = graph.nodes.values.filter { it.type in targets }
-        
-        Log.d("ExistenceHeuristic", "Nodos detectados (${detectedNodes.size}): ${detectedNodes.map { "${it.type}(${it.id})" }}")
+        // Buscamos superficies cuyos tipos coincidan con los targets
+        val detectedSurfaces = targets.flatMap { target ->
+            context.findSurfacesByType(target)
+        }
 
-        if (detectedNodes.isNotEmpty()) {
-            // Si existen, creamos un hallazgo que agrupa los IDs de los nodos encontrados
-            issues.add(
-                GraphIssue(
-                    ruleId = id,
-                    type = "existencia",
-                    desc = desc,
-                    score = scorePresent,
-                    nodeBarriers = detectedNodes.map { it.id }
-                )
-            )
-        } else {
-            // Si no hay ninguno, nada
+        Log.d("ExistenceHeuristic", "Objetos detectados (${detectedObjects.size}), Superficies detectadas (${detectedSurfaces.size})")
+
+        detectedObjects.forEach { obj ->
+            issues.add(createIssue(obj.id))
+        }
+
+        detectedSurfaces.forEach { surface ->
+            issues.add(createIssue(surface.id))
         }
 
         return issues
+    }
+
+    private fun createIssue(elementId: String): AccessibilityIssue {
+        return AccessibilityIssue(
+            category = IssueCategory.RISKY_ITEM,
+            sourceObjectId = elementId,
+            violationLabel = "PRESENT",
+            requirementType = "Existence",
+            messageTemplate = "Item '$name' detected",
+            shortDescription = "Risky item: $name",
+            longDescription = desc,
+            fixSuggestions = listOf("Evaluate if this item is necessary or if it obstructs accessibility."),
+            affectedCommunities = listOf("People with reduced mobility"),
+            referenceValuesInches = emptyList(),
+            referenceValuesCm = emptyList(),
+            score = scorePresent
+        )
     }
 }
