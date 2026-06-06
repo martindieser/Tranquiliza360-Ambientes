@@ -20,6 +20,8 @@ data class ExistenceHeuristic(
 
     override fun calcular(context: ContextProject): List<AccessibilityIssue> {
         Log.d("ExistenceHeuristic", "Evaluando '$name' (ID: $id). Buscando targets: $targets")
+        Log.d("ExistenceHeuristic", context.surfaces.toString())
+        Log.d("ExistenceHeuristic", context.objects.toString())
 
         val issues = mutableListOf<AccessibilityIssue>()
 

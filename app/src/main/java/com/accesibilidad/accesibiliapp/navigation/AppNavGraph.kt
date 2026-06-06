@@ -9,7 +9,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.accesibilidad.accesibiliapp.vistas.curation.CurationScreen
 import com.accesibilidad.accesibiliapp.vistas.editor.WebPreviewScreen
-import com.accesibilidad.accesibiliapp.vistas.preview.GraphEvaluationScreen
 import com.accesibilidad.accesibiliapp.vistas.preview.Web3DPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
 import com.accesibilidad.accesibiliapp.vistas.reports.ProjectListScreen
@@ -129,22 +128,6 @@ fun AppNavGraph(
             )
         }
 
-        composable(
-            route = AppRoute.GraphEvaluation.route,
-            arguments = listOf(
-                navArgument("projectId") { type = NavType.LongType }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            GraphEvaluationScreen(
-                projectId = projectId,
-                onNavigateToReport = { _ ->
-                    navController.navigate(AppRoute.ProjectList.route) {
-                        popUpTo(AppRoute.ProjectList.route) { inclusive = true }
-                    }
-                }
-            )
-        }
 
         composable(AppRoute.HeuristicMenu.route) {
             HeuristicListScreen()

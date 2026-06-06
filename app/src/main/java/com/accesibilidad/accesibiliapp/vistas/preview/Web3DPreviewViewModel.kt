@@ -1,5 +1,6 @@
 package com.accesibilidad.accesibiliapp.vistas.preview
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
@@ -7,12 +8,14 @@ import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueStatus
 import com.accesibilidad.accesibiliapp.data.entity.ProjectData
 import com.accesibilidad.accesibiliapp.data.entity.ContextProject
+import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
@@ -60,34 +63,56 @@ class Web3DPreviewViewModel @Inject constructor(
         } else {
             projectRepository.getProjectById(pid).map { it?.toProjectDataJson() }
         }
-    }.onEach { json ->
-        if (json != null) {
-            _uiState.value = Web3DPreviewUiState.Success(null)
-        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    // 1. Evaluación estable: Calculamos o cargamos las issues SIN aplicar descartes de memoria todavía.
-    // Esto asegura que los UUIDs generados por las heurísticas se mantengan estables mientras no cambie el JSON.
-    private val evaluatedIssuesFlow: StateFlow<List<AccessibilityIssue>> = combine(
-        currentProjectJson,
-        projectWithIssuesFlow,
-        heuristicRepository.getAll()
-    ) { json, projectWithIssues, heuristics ->
-        if (json.isNullOrEmpty() || json == "{}") return@combine emptyList<AccessibilityIssue>()
-        
-        if (projectWithIssues != null && projectWithIssues.issues.isNotEmpty()) {
-            projectWithIssues.issues
-        } else {
-            // Calcular heurísticas al vuelo
-            try {
-                val projectData = Json { ignoreUnknownKeys = true }.decodeFromString<ProjectData>(json)
-                val context = ContextProject.fromFloors(projectData.floors)
-                heuristics.flatMap { it.calcular(context) }
-            } catch (e: Exception) {
-                emptyList()
+    init {
+        // Aseguramos que el estado pase a Success cuando el JSON esté disponible,
+        // sin depender de cuándo se suscribe la UI al flujo.
+        viewModelScope.launch {
+            currentProjectJson.collect { json ->
+                if (!json.isNullOrEmpty() && json != "{}") {
+                    _uiState.value = Web3DPreviewUiState.Success(null)
+                }
             }
         }
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }
+
+    // 1. Evaluación estable: Calculamos o cargamos las issues SIN aplicar descartes de memoria todavía.
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val evaluatedIssuesFlow: StateFlow<List<AccessibilityIssue>> = _projectId.flatMapLatest { pid ->
+        if (pid == null || pid == -1L) {
+            // MODO CAPTURA: Siempre evaluamos sobre el JSON actual
+            combine(captureRepository.currentProjectJson, heuristicRepository.getAll()) { json, heuristics ->
+                if (json.isNullOrEmpty() || json == "{}") return@combine emptyList<AccessibilityIssue>()
+                Log.d("Web3DPreviewVM", "Modo captura: Realizando evaluación inicial")
+                performEvaluation(json, heuristics)
+            }
+        } else {
+            // MODO PROYECTO GUARDADO: Priorizamos lo que hay en DB
+            combine(projectRepository.getProjectWithIssuesById(pid), heuristicRepository.getAll()) { projectWithIssues, heuristics ->
+                if (projectWithIssues != null && projectWithIssues.issues.isNotEmpty()) {
+                    Log.d("Web3DPreviewVM", "Modo proyecto: Usando ${projectWithIssues.issues.size} issues persistidas para proyecto $pid")
+                    projectWithIssues.issues
+                } else {
+                    val json = projectWithIssues?.project?.toProjectDataJson()
+                    if (json.isNullOrEmpty()) return@combine emptyList<AccessibilityIssue>()
+                    Log.d("Web3DPreviewVM", "Modo proyecto: No hay issues persistidas, evaluando")
+                    performEvaluation(json, heuristics)
+                }
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private fun performEvaluation(json: String, heuristics: List<Heuristic>): List<AccessibilityIssue> {
+        return try {
+            val projectData = Json { ignoreUnknownKeys = true }.decodeFromString<ProjectData>(json)
+            val context = ContextProject.fromFloors(projectData.floors)
+            heuristics.flatMap { it.calcular(context) }
+        } catch (e: Exception) {
+            Log.e("Web3DPreviewVM", "Error en evaluación de heurísticas", e)
+            emptyList()
+        }
+    }
 
     // 2. Aplicación de estados: Combinamos la evaluación estable con los descartes del usuario.
     private val allIssuesWithStatusFlow: StateFlow<List<AccessibilityIssue>> = combine(
