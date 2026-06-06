@@ -48,9 +48,7 @@ fun WebPreviewScreen(
         object : AppWebViewBridge {
             override fun saveProject(json: String) {
                 Log.d("WebPreview", "Received JSON for saving: ${json}...")
-                scope.launch {
-                    viewModel.saveProject(json)
-                }
+                viewModel.saveProject(json)
             }
 
             override fun onObjectSelected(json: String) {
