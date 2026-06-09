@@ -2,7 +2,7 @@ package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
-import com.accesibilidad.accesibiliapp.data.entity.ContextProject
+import com.accesibilidad.accesibiliapp.data.entity.Scene
 import android.util.Log
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -18,31 +18,18 @@ data class ExistenceHeuristic(
     val scoreMissing: Float
 ) : Heuristic {
 
-    override fun calcular(context: ContextProject): List<AccessibilityIssue> {
+    override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("ExistenceHeuristic", "Evaluando '$name' (ID: $id). Buscando targets: $targets")
-        Log.d("ExistenceHeuristic", context.surfaces.toString())
-        Log.d("ExistenceHeuristic", context.objects.toString())
 
         val issues = mutableListOf<AccessibilityIssue>()
 
-        // Buscamos objetos cuyos tipos coincidan con los targets
-        val detectedObjects = targets.flatMap { target ->
-            context.findObjectsByType(target)
-        }
+        // Buscamos elementos cuyos catalogId coincidan con los targets
+        val detectedElements = scene.allElements.filter { it.catalogId in targets }
 
-        // Buscamos superficies cuyos tipos coincidan con los targets
-        val detectedSurfaces = targets.flatMap { target ->
-            context.findSurfacesByType(target)
-        }
+        Log.d("ExistenceHeuristic", "Elementos detectados (${detectedElements.size})")
 
-        Log.d("ExistenceHeuristic", "Objetos detectados (${detectedObjects.size}), Superficies detectadas (${detectedSurfaces.size})")
-
-        detectedObjects.forEach { obj ->
-            issues.add(createIssue(obj.id))
-        }
-
-        detectedSurfaces.forEach { surface ->
-            issues.add(createIssue(surface.id))
+        detectedElements.forEach { element ->
+            issues.add(createIssue(element.id))
         }
 
         return issues

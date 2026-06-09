@@ -9,7 +9,7 @@ data class Point2D(val x: Double, val y: Double)
 data class Point3D(val x: Double, val y: Double, val z: Double)
 
 @Serializable
-data class Wall(
+data class OpenFloorWall(
     val id: String,
     val start: Point2D,
     val end: Point2D,
@@ -19,7 +19,7 @@ data class Wall(
 )
 
 @Serializable
-data class Door(
+data class OpenFloorDoor(
     val id: String,
     val wallId: String,
     val position: Double,
@@ -31,7 +31,7 @@ data class Door(
 )
 
 @Serializable
-data class Window(
+data class OpenFloorWindow(
     val id: String,
     val wallId: String,
     val position: Double,
@@ -42,16 +42,17 @@ data class Window(
 )
 
 @Serializable
-data class Furniture(
+data class OpenFloorFurniture(
     val id: String,
     val catalogId: String,
     val position: Point2D,
     val rotation: Double,
+    val elevation: Double,
     val scale: Point3D
 )
 
 @Serializable
-data class Stairs(
+data class OpenFloorStairs(
     val id: String,
     val position: Point2D,
     val rotation: Double,
@@ -68,12 +69,12 @@ data class Floor(
     val id: String,
     val name: String,
     val level: Int,
-    val walls: List<Wall> = emptyList(),
+    val walls: List<OpenFloorWall> = emptyList(),
     val rooms: List<String> = emptyList(),
-    val doors: List<Door> = emptyList(),
-    val windows: List<Window> = emptyList(),
-    val furniture: List<Furniture> = emptyList(),
-    val stairs: List<Stairs> = emptyList(),
+    val doors: List<OpenFloorDoor> = emptyList(),
+    val windows: List<OpenFloorWindow> = emptyList(),
+    val furniture: List<OpenFloorFurniture> = emptyList(),
+    val stairs: List<OpenFloorStairs> = emptyList(),
     val columns: List<String> = emptyList(),
     val guides: List<String> = emptyList(),
     val measurements: List<String> = emptyList(),

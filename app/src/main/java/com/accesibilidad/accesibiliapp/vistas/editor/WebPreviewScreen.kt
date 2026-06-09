@@ -76,7 +76,7 @@ fun WebPreviewScreen(
                 val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
                 
                 webViewRef?.post {
-                    Log.d("WebPreview", "Calling loadFromKotlin from onEditorReady")
+                    Log.d("WebPreview", "Calling loadFromKotlin from onEditorReady ${viewModel.getBridgeConfigJson()}")
                     webViewRef?.evaluateJavascript(script, null)
                 }
             }

@@ -7,7 +7,7 @@ import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueStatus
 import com.accesibilidad.accesibiliapp.data.entity.ProjectData
-import com.accesibilidad.accesibiliapp.data.entity.ContextProject
+import com.accesibilidad.accesibiliapp.data.entity.ProjectMapper
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
@@ -106,8 +106,9 @@ class Web3DPreviewViewModel @Inject constructor(
     private fun performEvaluation(json: String, heuristics: List<Heuristic>): List<AccessibilityIssue> {
         return try {
             val projectData = Json { ignoreUnknownKeys = true }.decodeFromString<ProjectData>(json)
-            val context = ContextProject.fromFloors(projectData.floors)
-            heuristics.flatMap { it.calcular(context) }
+            val catalogMap = catalogRepository.items.associateBy { it.id }
+            val scene = ProjectMapper.toScene(projectData.floors, catalogMap)
+            heuristics.flatMap { it.calcular(scene) }
         } catch (e: Exception) {
             Log.e("Web3DPreviewVM", "Error en evaluación de heurísticas", e)
             emptyList()

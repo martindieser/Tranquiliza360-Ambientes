@@ -1,144 +1,194 @@
 package com.accesibilidad.accesibiliapp.data.entity
 
-/**
- * Representa un objeto/mueble en el espacio con sus propiedades geométricas explícitas.
- */
-data class RoomObject(
-    val id: String,
-    val type: String,
-    val name: String,
-    val position: Point2D,
-    val rotation: Double,
-    val scale: Point3D,
-    val catalogId: String
+import kotlin.math.pow
+
+
+data class Dimensions(
+    val width: Double,
+    val height: Double,
+    val depth: Double,
 )
 
-/**
- * Representa una superficie o elemento arquitectónico.
- */
-sealed class RoomSurface {
-    abstract val id: String
-    abstract val type: String
-    abstract val name: String
-    abstract val width: Double
-    abstract val height: Double
+interface SpatialElement {
+    val id: String
+    val catalogId: String       // para identificar tipo en existencia/riesgo
+
+    fun position(): Point3D
+    fun dimensions(): Dimensions
+    fun heightFromFloor(): Double   // posicionamiento respecto del suelo
 }
 
-/**
- * Representa una pared con sus puntos de inicio y fin.
- */
-data class WallSurface(
+data class RoomObject(
     override val id: String,
-    override val type: String = "wall",
-    override val name: String = "Pared",
-    override val width: Double, // Espesor de la pared
-    override val height: Double,
-    val startPoint: Point2D,
-    val endPoint: Point2D
-) : RoomSurface()
+    override val catalogId: String,
+    val pos: Point3D,
+    val rotation: Double,
 
-/**
- * Representa un vano o apertura en una pared (puerta o ventana).
- */
-data class OpeningSurface(
+    val width: Double,
+    val height: Double,
+    val depth: Double,
+
+    val flipX: Boolean,
+    val flipY: Boolean,
+
+) : SpatialElement {
+    override fun position() = pos
+    override fun dimensions() = Dimensions(width, height, depth)
+    override fun heightFromFloor() = pos.z
+}
+
+enum class SwingDirection { left, right }
+
+data class Window (
     override val id: String,
-    override val type: String, // "door" o "window"
-    override val name: String,
-    override val width: Double,
-    override val height: Double,
-    val positionOnWall: Double,
-    val wallId: String
-) : RoomSurface()
+    val width: Double,
+    val height: Double,
+    val sillHeight: Double,
+    val absolutePosition: Point3D,
+    )  : SpatialElement {
+    override val catalogId = "window"
+    override fun position() = absolutePosition
+    override fun dimensions() = Dimensions(width, height, depth = 0.0)
+    override fun heightFromFloor() = sillHeight  // las puertas arrancan del suelo
+}
 
-/**
- * Contexto enriquecido de un proyecto para la evaluación de heurísticas.
- */
-class ContextProject(
-    val objects: List<RoomObject>,
-    val surfaces: List<RoomSurface>
+data class Door (
+    override val id: String,
+    val width: Double,
+    val height: Double,
+    val absolutePosition: Point3D,
+    val swingDirection: SwingDirection,
+) : SpatialElement {
+    override val catalogId = "door"
+    override fun position() = absolutePosition
+    override fun dimensions() = Dimensions(width, height, depth = 0.0)
+    override fun heightFromFloor() = 0.0  // las puertas arrancan del suelo
+}
+
+class Wall (
+    val id: String,
+    val thickness: Double,
+    val startPoint: Point3D,
+    val endPoint: Point3D,
 ) {
-    companion object {
-        fun fromFloors(floors: List<Floor>): ContextProject {
-            val objects = mutableListOf<RoomObject>()
-            val surfaces = mutableListOf<RoomSurface>()
+    private val _doors = mutableListOf<Door>()
+    private val _windows = mutableListOf<Window>()
+    val doors : List<Door> get() = _doors
+    val windows: List<Window> get() = _windows
 
-            floors.forEach { floor ->
-                // Mapear muebles
-                floor.furniture.forEach { f ->
-                    if (f.id.isNotEmpty()) {
-                        objects.add(
-                            RoomObject(
-                                id = f.id,
-                                type = f.catalogId,
-                                name = f.catalogId,
-                                position = f.position,
-                                rotation = f.rotation,
-                                scale = f.scale,
-                                catalogId = f.catalogId
-                            )
-                        )
-                    }
-                }
 
-                // Mapear puertas
-                floor.doors.forEach { d ->
-                    if (d.id.isNotEmpty()) {
-                        surfaces.add(
-                            OpeningSurface(
-                                id = d.id,
-                                type = "door",
-                                name = "Puerta",
-                                width = d.width,
-                                height = d.height,
-                                positionOnWall = d.position,
-                                wallId = d.wallId
-                            )
-                        )
-                    }
-                }
+    fun addDoor(
+        id: String,
+        width: Double,
+        height: Double,
+        positionOnWall: Double,
+        swingDirection: SwingDirection,
+    ): Door {
+        val door = Door(
+            id = id,
+            width = width,
+            height = height,
+            swingDirection = swingDirection,
+            absolutePosition = absolutePositionAt(positionOnWall),
+        )
+        _doors.add(door)
+        return door
+    }
 
-                // Mapear ventanas
-                floor.windows.forEach { w ->
-                    if (w.id.isNotEmpty()) {
-                        surfaces.add(
-                            OpeningSurface(
-                                id = w.id,
-                                type = "window",
-                                name = "Ventana",
-                                width = w.width,
-                                height = w.height,
-                                positionOnWall = w.position,
-                                wallId = w.wallId
-                            )
-                        )
-                    }
-                }
+    fun addWindow(
+        id: String,
+        width: Double,
+        height: Double,
+        sillHeight: Double,
+        positionOnWall: Double,
+    ): Window {
+        val window = Window(
+            id = id,
+            width = width,
+            height = height,
+            sillHeight = sillHeight,
+            absolutePosition = absolutePositionAt(positionOnWall),
+        )
+        _windows.add(window)
+        return window
+    }
 
-                // Mapear paredes
-                floor.walls.forEach { wall ->
-                    if (wall.id.isNotEmpty()) {
-                        surfaces.add(
-                            WallSurface(
-                                id = wall.id,
-                                width = wall.thickness,
-                                height = wall.height,
-                                startPoint = wall.start,
-                                endPoint = wall.end
-                            )
-                        )
-                    }
-                }
+    private fun absolutePositionAt(offset: Double): Point3D {
+        val dx = endPoint.x - startPoint.x
+        val dy = endPoint.y - startPoint.y
+        val length = Math.sqrt(dx * dx + dy * dy)
+        val ratio = offset / length
+        return Point3D(
+            x = startPoint.x + dx * ratio,
+            y = startPoint.y + dy * ratio,
+            z = 0.0,
+        )
+    }
+};
+
+
+data class Room (
+    val id: String,
+    val objects: List<RoomObject>,
+    val walls: List<Wall>
+)
+
+
+object DistanceCalculator {
+    fun distanceBetween(a: SpatialElement, b: SpatialElement): Double {
+        val dx = a.position().x - b.position().x
+        val dy = a.position().y - b.position().y
+        val dz = a.position().z - b.position().z
+        return Math.sqrt(dx*dx + dy*dy + dz*dz)
+    }
+    fun distanceToWall(point: Point3D, wall: Wall): Double {
+        val ax = wall.startPoint.x;  val ay = wall.startPoint.y
+        val bx = wall.endPoint.x;    val by = wall.endPoint.y
+        val px = point.x;            val py = point.y
+
+        val dx = bx - ax;  val dy = by - ay
+        val lenSq = dx*dx + dy*dy
+
+        // t es qué tan "avanzado" sobre el segmento está el punto más cercano
+        // si t=0 es el inicio, t=1 es el final, en el medio es algún punto intermedio
+        val t = ((px - ax)*dx + (py - ay)*dy) / lenSq
+
+        // clamp: si cae fuera del segmento, usamos el extremo más cercano
+        val tClamped = t.coerceIn(0.0, 1.0)
+
+        val closestX = ax + tClamped * dx
+        val closestY = ay + tClamped * dy
+
+        val distXY = Math.sqrt((px - closestX).pow(2) + (py - closestY).pow(2))
+        // podés ignorar Z si todas las paredes están al mismo nivel
+        return distXY
+    }
+}
+
+
+class Scene (
+    val rooms: List<Room>,
+) {
+    val allElements: List<SpatialElement>
+        get() = rooms.flatMap { room ->
+            val objects: List<SpatialElement> = room.objects
+            val wallElements: List<SpatialElement> = room.walls.flatMap { wall ->
+                wall.doors + wall.windows
             }
-
-            return ContextProject(objects, surfaces)
+            objects + wallElements
         }
-    }
 
-    fun findObjectsByType(type: String): List<RoomObject> {
-        return objects.filter { it.type == type }
-    }
 
-    fun findSurfacesByType(type: String): List<RoomSurface> {
-        return surfaces.filter { it.type == type }
-    }
+    // El elemento más cercano a uno dado
+    fun nearestTo(element: SpatialElement): SpatialElement? =
+        allElements
+            .filter { it.id != element.id }
+            .minByOrNull { DistanceCalculator.distanceBetween(element, it) }
+
+    // Todos los elementos dentro de un radio
+    fun elementsWithinRadius(element: SpatialElement, radius: Double): List<SpatialElement> =
+        allElements
+            .filter { it.id != element.id }
+            .filter { DistanceCalculator.distanceBetween(element, it) <= radius }
+
 }

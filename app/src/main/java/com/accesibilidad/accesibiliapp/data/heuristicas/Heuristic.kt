@@ -1,7 +1,7 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.entity.ContextProject
+import com.accesibilidad.accesibiliapp.data.entity.Scene
 import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.Serializable
 
@@ -13,5 +13,5 @@ sealed interface Heuristic {
     val desc: String
     val targets: List<String>
 
-    fun calcular(context: ContextProject): List<AccessibilityIssue>
+    fun calcular(scene: Scene): List<AccessibilityIssue>
 }
