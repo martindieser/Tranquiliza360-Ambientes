@@ -1,5 +1,6 @@
 package com.accesibilidad.accesibiliapp.data.repository
 
+import android.content.SharedPreferences
 import android.util.Log
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.entity.HeuristicEntity
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 import kotlinx.serialization.serializer
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -32,8 +32,24 @@ val json = Json {
 
 @Singleton
 class HeuristicRepository @Inject constructor(
-    private val dao: HeuristicDao
+    private val dao: HeuristicDao,
+    private val rubricsLoader: RubricsLoader,
+    private val prefs: SharedPreferences
 ) {
+
+    /**
+     * Inicializa las rúbricas por defecto si es la primera vez que se abre la app.
+     */
+    suspend fun initializeDefaultRubricsIfNeeded() {
+        val isLoaded = prefs.getBoolean("is_rubrics_loaded", false)
+        if (!isLoaded) {
+            Log.d("HeuristicRepository", "Initializing default rubrics from JSON...")
+            val defaultHeuristics = rubricsLoader.loadHeuristics()
+            defaultHeuristics.forEach { add(it) }
+            prefs.edit().putBoolean("is_rubrics_loaded", true).apply()
+            Log.d("HeuristicRepository", "Default rubrics initialized: ${defaultHeuristics.size} items.")
+        }
+    }
 
     /**
      * Obtiene todas las heurísticas de la base de datos

@@ -10,8 +10,6 @@ import kotlinx.serialization.Serializable
 sealed interface Heuristic {
     val id: String
     val name: String
-    val desc: String
-    val targets: List<String>
 
     fun calcular(scene: Scene): List<AccessibilityIssue>
 }

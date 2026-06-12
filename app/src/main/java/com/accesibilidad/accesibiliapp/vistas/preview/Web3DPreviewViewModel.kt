@@ -66,6 +66,11 @@ class Web3DPreviewViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     init {
+        // Inicializar rúbricas si es necesario
+        viewModelScope.launch {
+            heuristicRepository.initializeDefaultRubricsIfNeeded()
+        }
+
         // Aseguramos que el estado pase a Success cuando el JSON esté disponible,
         // sin depender de cuándo se suscribe la UI al flujo.
         viewModelScope.launch {

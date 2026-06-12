@@ -69,7 +69,6 @@ data class AccessibilityIssue @RequiresApi(Build.VERSION_CODES.O) constructor(
     val shortDescription: String,       // Ej: "The bed is too LOW!"
     val longDescription: String,        // Descripción completa con normas ADA
     val fixSuggestions: List<String>,   // Lista de consejos
-    val affectedCommunities: List<String>, // Ej: ["Wheelchair Users", "Seniors"]
     
     val score: Float
 )

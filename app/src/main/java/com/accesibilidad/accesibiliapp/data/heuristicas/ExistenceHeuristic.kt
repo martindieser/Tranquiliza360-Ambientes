@@ -8,47 +8,65 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class ExistenceRule(
+    val targetId: String,
+    val mustExist: Boolean,
+    val score: Float,
+    val messageTemplate: String,
+    val fixSuggestions: List<String> = emptyList(),
+    val description: String = ""
+)
+
+@Serializable
 @SerialName("existencia")
 data class ExistenceHeuristic(
     override val id: String,
     override val name: String,
-    override val desc: String,
-    override val targets: List<String>,
-    val scorePresent: Float,
-    val scoreMissing: Float
+    val rules: List<ExistenceRule> = emptyList(),
+    val category: IssueCategory = IssueCategory.RISKY_ITEM
 ) : Heuristic {
 
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
-        Log.d("ExistenceHeuristic", "Evaluando '$name' (ID: $id). Buscando targets: $targets")
+        Log.d("ExistenceHeuristic", "Evaluando heurística compuesta '$name' (ID: $id). Reglas: ${rules.size}")
 
         val issues = mutableListOf<AccessibilityIssue>()
+        val detectedElements = scene.allElements
 
-        // Buscamos elementos cuyos catalogId coincidan con los targets
-        val detectedElements = scene.allElements.filter { it.catalogId in targets }
+        rules.forEach { rule ->
+            val targetIdLower = rule.targetId.lowercase()
+            val matches = detectedElements.filter { it.catalogId.lowercase() == targetIdLower }
 
-        Log.d("ExistenceHeuristic", "Elementos detectados (${detectedElements.size})")
-
-        detectedElements.forEach { element ->
-            issues.add(createIssue(element.id))
+            if (rule.mustExist) {
+                // Caso: El objeto DEBE existir
+                if (matches.isEmpty()) {
+                    Log.d("ExistenceHeuristic", "REGLA FALLIDA: Falta objeto obligatorio '${rule.targetId}'")
+                    issues.add(createIssue("scene", rule, isMissing = true))
+                }
+            } else {
+                // Caso: El objeto NO DEBE existir
+                matches.forEach { element ->
+                    Log.d("ExistenceHeuristic", "REGLA FALLIDA: Objeto prohibido detectado '${rule.targetId}' (ID: ${element.id})")
+                    issues.add(createIssue(element.id, rule, isMissing = false))
+                }
+            }
         }
 
         return issues
     }
 
-    private fun createIssue(elementId: String): AccessibilityIssue {
+    private fun createIssue(sourceId: String, rule: ExistenceRule, isMissing: Boolean): AccessibilityIssue {
         return AccessibilityIssue(
-            category = IssueCategory.RISKY_ITEM,
-            sourceObjectId = elementId,
-            violationLabel = "PRESENT",
+            category = category,
+            sourceObjectId = sourceId,
+            violationLabel = if (isMissing) "MISSING" else "PRESENT",
             requirementType = "Existence",
-            messageTemplate = "Item '$name' detected",
-            shortDescription = "Risky item: $name",
-            longDescription = desc,
-            fixSuggestions = listOf("Evaluate if this item is necessary or if it obstructs accessibility."),
-            affectedCommunities = listOf("People with reduced mobility"),
+            messageTemplate = rule.messageTemplate,
+            shortDescription = if (isMissing) "Missing item: ${rule.targetId}" else "Forbidden item: ${rule.targetId}",
+            longDescription = rule.description,
+            fixSuggestions = rule.fixSuggestions,
             referenceValuesInches = emptyList(),
             referenceValuesCm = emptyList(),
-            score = scorePresent
+            score = rule.score
         )
     }
 }

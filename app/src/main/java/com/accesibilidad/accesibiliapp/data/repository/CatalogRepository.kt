@@ -1,7 +1,6 @@
 package com.accesibilidad.accesibiliapp.data.repository
 
-import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.res.AssetManager
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -45,14 +44,14 @@ data class BridgeConfig(
 
 @Singleton
 class CatalogRepository @Inject constructor(
-    @ApplicationContext private val context: Context
+    private val assetManager: AssetManager
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val assetsBaseUrl = "https://appassets.androidplatform.net/assets/models/"
     
     val items: List<CatalogItem> by lazy {
         try {
-            val jsonString = context.assets.open("catalog.json").bufferedReader().use { it.readText() }
+            val jsonString = assetManager.open("catalog.json").bufferedReader().use { it.readText() }
             json.decodeFromString<List<CatalogItem>>(jsonString)
         } catch (e: Exception) {
             e.printStackTrace()

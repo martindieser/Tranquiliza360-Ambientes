@@ -32,8 +32,8 @@ fun AddEditHeuristicDialog(
     onDismiss: () -> Unit,
     onSave: (Heuristic) -> Unit
 ) {
-    // Instanciamos la fábrica con los nombres mostrados (labels)
-    val factory = remember(labels) { HeuristicFactory(labels) }
+    // Instanciamos la fábrica con el mapa de nombres a IDs
+    val factory = remember(labelToIdMap) { HeuristicFactory(labelToIdMap) }
     val idToLabelMap = remember(labelToIdMap) { labelToIdMap.entries.associate { it.value to it.key } }
     val isEditing = heuristicToEdit != null
 
@@ -182,8 +182,17 @@ private fun heuristicToMap(heuristic: Heuristic, idToLabelMap: Map<String, Strin
                         idToLabelMap[id] ?: id
                     }
                 }
+                // Si es el campo 'rules', lo mantenemos como JSON String para que la factory lo procese
+                entry.key == "rules" -> value.toString()
+                
                 value is JsonPrimitive -> value.content
-                value is JsonArray -> value.joinToString(",") { it.jsonPrimitive.content }
+                value is JsonArray -> {
+                    try {
+                        value.joinToString(",") { it.jsonPrimitive.content }
+                    } catch (e: Exception) {
+                        value.toString()
+                    }
+                }
                 else -> value.toString()
             }
         }

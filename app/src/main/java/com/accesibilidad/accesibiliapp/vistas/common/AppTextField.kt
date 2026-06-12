@@ -1,13 +1,13 @@
 package com.accesibilidad.accesibiliapp.vistas.common
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
@@ -35,22 +35,45 @@ fun AppTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     variant: TextFieldVariant = TextFieldVariant.Outlined
 ) {
-    Column(modifier = modifier) {
-        val labelComposable: @Composable (() -> Unit)? = label?.let { { AppText(it) } }
-        val placeholderComposable: @Composable (() -> Unit)? = placeholder?.let { { AppText(it) } }
+    var isFocused by remember { mutableStateOf(false) }
+
+    // Lógica automática: Si el texto tiene saltos de línea, permitimos expansión aunque singleLine sea true.
+    val isMultilineContent = value.contains("\n")
+    val canExpand = !singleLine || isMultilineContent
+
+    Column(modifier = modifier.animateContentSize()) {
+        // Label arriba del campo
+        if (label != null) {
+            AppText(
+                text = label,
+                variant = TextVariant.LabelLarge,
+                color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 4.dp, start = 2.dp)
+            )
+        }
+
+        val placeholderComposable: @Composable (() -> Unit)? = placeholder?.let { { AppText(it, variant = TextVariant.BodyMedium) } }
+
+        val fieldModifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged { focusState -> isFocused = focusState.isFocused }
+
+        // Si puede expandirse y NO tiene foco, mostramos solo 1 línea (cortado).
+        // Si tiene foco, mostramos todo.
+        val maxLines = if (canExpand && !isFocused) 1 else Int.MAX_VALUE
 
         when (variant) {
             TextFieldVariant.Filled -> {
                 TextField(
                     value = value,
                     onValueChange = onValueChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = labelComposable,
+                    modifier = fieldModifier,
                     placeholder = placeholderComposable,
                     isError = isError,
                     keyboardOptions = keyboardOptions,
                     keyboardActions = keyboardActions,
-                    singleLine = singleLine,
+                    singleLine = !canExpand, // Si puede expandirse, desactivamos el singleLine estricto
+                    maxLines = maxLines,
                     readOnly = readOnly,
                     trailingIcon = trailingIcon,
                     colors = TextFieldDefaults.colors()
@@ -60,13 +83,13 @@ fun AppTextField(
                 OutlinedTextField(
                     value = value,
                     onValueChange = onValueChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    label = labelComposable,
+                    modifier = fieldModifier,
                     placeholder = placeholderComposable,
                     isError = isError,
                     keyboardOptions = keyboardOptions,
                     keyboardActions = keyboardActions,
-                    singleLine = singleLine,
+                    singleLine = !canExpand, // Si puede expandirse, desactivamos el singleLine estricto
+                    maxLines = maxLines,
                     readOnly = readOnly,
                     trailingIcon = trailingIcon,
                     colors = OutlinedTextFieldDefaults.colors()
