@@ -3,12 +3,14 @@ package com.accesibilidad.accesibiliapp.vistas.recording
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.core.content.PermissionChecker
@@ -47,6 +49,13 @@ fun WebPreviewRecordingScreen(
         hasCameraPermission = isGranted
     }
 
+    // Solicitar permiso automáticamente al entrar
+    LaunchedEffect(Unit) {
+        if (!hasCameraPermission) {
+            permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             viewModel.navigationEvent.collect {
@@ -56,9 +65,8 @@ fun WebPreviewRecordingScreen(
     }
 
     if (!hasCameraPermission) {
-        PermissionContent(
-            onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) }
-        )
+        // Fondo negro mientras no hay permiso
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black))
     } else if (!isDetectorInitialized) {
         AppLoader(text = "Iniciando motor IA...")
     } else {
