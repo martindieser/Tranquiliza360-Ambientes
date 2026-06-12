@@ -3,11 +3,7 @@ package com.accesibilidad.accesibiliapp.data.repository
 import android.content.res.AssetManager
 import android.util.Log
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
-import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionHeuristic
-import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionRule
-import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceHeuristic
-import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceRule
-import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
+import com.accesibilidad.accesibiliapp.data.heuristicas.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -55,12 +51,62 @@ class RubricsLoader @Inject constructor(
             
             finalHeuristics.addAll(buildExistenceHeuristics(root, catalogMap))
             finalHeuristics.addAll(buildDimHeightHeuristics(root, catalogMap))
+            finalHeuristics.addAll(buildPositionalHeuristics(root, catalogMap))
 
             finalHeuristics
         } catch (e: Exception) {
             e.printStackTrace()
             emptyList()
         }
+    }
+
+    private fun buildPositionalHeuristics(
+        root: Map<String, Map<String, RubricDetail>>,
+        catalogMap: Map<String, CatalogItem>
+    ): List<Heuristic> {
+        val rules = mutableListOf<PositionalRule>()
+        Log.d("RubricsLoader", "Building Positional heuristics from ${root.size} items")
+
+        root.forEach { (jsonKey, rubrics) ->
+            val jsonKeyLower = jsonKey.lowercase()
+            val baseId = jsonKeyLower.split("_").first()
+            val catalogItem = catalogMap[jsonKeyLower] ?: catalogMap[baseId]
+
+            if (catalogItem != null) {
+                rubrics["Pos_Height"]?.let { detail ->
+                    val dimension = detail.Dimension
+                    if (dimension != null && dimension.Value != null) {
+                        // Convertir valores de referencia de pulgadas a centímetros
+                        val refValuesCm = dimension.Value.map { it * 2.54 }
+                        Log.d("RubricsLoader", "Found Pos_Height for ${catalogItem.id}: ${dimension.Value} inches -> $refValuesCm cm")
+                        
+                        rules.add(
+                            PositionalRule(
+                                targetCatalogId = catalogItem.id,
+                                attribute = "Pos_Height",
+                                comparison = dimension.Comparison ?: "Between",
+                                referenceValuesCm = refValuesCm,
+                                messageTemplate = detail.Message,
+                                description = detail.ADA_description,
+                                fixSuggestions = detail.Suggestions
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        Log.d("RubricsLoader", "Total Positional rules created: ${rules.size}")
+        if (rules.isNotEmpty()) {
+            return listOf(
+                PositionalHeuristic(
+                    id = "heuristic_positional_global",
+                    name = "Reglas de Posición (Elevación)",
+                    rules = rules
+                )
+            )
+        }
+        return emptyList()
     }
 
     private fun buildDimHeightHeuristics(
