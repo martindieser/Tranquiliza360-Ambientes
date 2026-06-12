@@ -17,8 +17,8 @@ interface IHeuristicFactory {
 
 class HeuristicFactory(labelToIdMap: Map<String, String>) {
     private val factories: Map<String, IHeuristicFactory> = mapOf(
-        "ExistenceHeuristic" to ExistenceHeuristicFactory(labelToIdMap)
-        // Aquí irían otras fábricas si existieran
+        "ExistenceHeuristic" to ExistenceHeuristicFactory(labelToIdMap),
+        "DimensionHeuristic" to DimensionHeuristicFactory(labelToIdMap)
     )
 
     fun getHeuristicTypes(): List<String> = factories.keys.toList()

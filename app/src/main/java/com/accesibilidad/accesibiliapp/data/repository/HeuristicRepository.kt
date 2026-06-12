@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.entity.HeuristicEntity
+import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceHeuristic
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +20,7 @@ import javax.inject.Singleton
 private val heuristicModule = SerializersModule {
     polymorphic(Heuristic::class) {
         subclass(ExistenceHeuristic::class, ExistenceHeuristic.serializer())
+        subclass(DimensionHeuristic::class, DimensionHeuristic.serializer())
     }
 }
 

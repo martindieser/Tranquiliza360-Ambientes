@@ -3,6 +3,8 @@ package com.accesibilidad.accesibiliapp.data.repository
 import android.content.res.AssetManager
 import android.util.Log
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
+import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionHeuristic
+import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionRule
 import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceRule
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
@@ -52,12 +54,68 @@ class RubricsLoader @Inject constructor(
             val finalHeuristics = mutableListOf<Heuristic>()
             
             finalHeuristics.addAll(buildExistenceHeuristics(root, catalogMap))
+            finalHeuristics.addAll(buildDimHeightHeuristics(root, catalogMap))
 
             finalHeuristics
         } catch (e: Exception) {
             e.printStackTrace()
             emptyList()
         }
+    }
+
+    private fun buildDimHeightHeuristics(
+        root: Map<String, Map<String, RubricDetail>>,
+        catalogMap: Map<String, CatalogItem>
+    ): List<Heuristic> {
+        val rules = mutableListOf<DimensionRule>()
+        Log.d("RubricsLoader", "Building DimHeight heuristics from ${root.size} items")
+
+        root.forEach { (jsonKey, rubrics) ->
+            val jsonKeyLower = jsonKey.lowercase()
+            val baseId = jsonKeyLower.split("_").first()
+            val catalogItem = catalogMap[jsonKeyLower] ?: catalogMap[baseId]
+
+            if (catalogItem != null) {
+                rubrics["Dim_Height"]?.let { detail ->
+                    val dimension = detail.Dimension
+                    if (dimension != null && dimension.Value != null) {
+                        // Convertir valores de referencia de pulgadas a centímetros
+                        val refValuesCm = dimension.Value.map { it * 2.54 }
+                        Log.d("RubricsLoader", "Found Dim_Height for ${catalogItem.id}: ${dimension.Value} inches -> $refValuesCm cm")
+                        
+                        rules.add(
+                            DimensionRule(
+                                targetCatalogId = catalogItem.id,
+                                attribute = "Dim_Height",
+                                comparison = dimension.Comparison ?: "Between",
+                                referenceValuesCm = refValuesCm,
+                                messageTemplate = detail.Message,
+                                description = detail.ADA_description,
+                                fixSuggestions = detail.Suggestions
+                            )
+                        )
+                    } else {
+                        Log.w("RubricsLoader", "Dim_Height rubric for $jsonKey has no Dimension or Value data")
+                    }
+                }
+            } else {
+                if (rubrics.containsKey("Dim_Height")) {
+                    Log.w("RubricsLoader", "Catalog item not found for rubric key: $jsonKey (baseId: $baseId)")
+                }
+            }
+        }
+
+        Log.d("RubricsLoader", "Total DimHeight rules created: ${rules.size}")
+        if (rules.isNotEmpty()) {
+            return listOf(
+                DimensionHeuristic(
+                    id = "heuristic_dim_height_global",
+                    name = "Reglas de Altura de Superficie",
+                    rules = rules
+                )
+            )
+        }
+        return emptyList()
     }
 
     private fun loadJsonData(): Map<String, Map<String, RubricDetail>> {
