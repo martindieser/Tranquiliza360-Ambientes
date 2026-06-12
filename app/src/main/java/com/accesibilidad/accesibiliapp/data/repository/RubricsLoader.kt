@@ -47,12 +47,11 @@ class RubricsLoader @Inject constructor(
     fun loadHeuristics(): List<Heuristic> {
         return try {
             val root = loadJsonData()
-            val catalogIds = getValidCatalogIds()
+            val catalogMap = catalogRepository.items.associateBy { it.id.lowercase() }
 
             val finalHeuristics = mutableListOf<Heuristic>()
             
-            // Fase 1 y 2: Recolección e Instanciación de Heurísticas de Existencia
-            finalHeuristics.addAll(buildExistenceHeuristics(root, catalogIds))
+            finalHeuristics.addAll(buildExistenceHeuristics(root, catalogMap))
 
             finalHeuristics
         } catch (e: Exception) {
@@ -66,36 +65,54 @@ class RubricsLoader @Inject constructor(
         return json.decodeFromString(jsonString)
     }
 
-    private fun getValidCatalogIds(): Set<String> {
-        return catalogRepository.items.map { it.id.lowercase() }.toSet()
-    }
-
     private fun buildExistenceHeuristics(
         root: Map<String, Map<String, RubricDetail>>,
-        catalogIds: Set<String>
+        catalogMap: Map<String, CatalogItem>
     ): List<Heuristic> {
         val existenceRules = mutableListOf<ExistenceRule>()
 
-        root.forEach { (itemName, rubrics) ->
-            val targetId = itemName.lowercase()
+        root.forEach { (jsonKey, rubrics) ->
+            val jsonKeyLower = jsonKey.lowercase()
+            val baseId = jsonKeyLower.split("_").first()
             
-            if (targetId in catalogIds) {
+            // Buscamos si la clave completa existe, si no, intentamos con la primera parte (ej. "grabbar_existence_toilet" -> "grabbar")
+            val catalogItem = catalogMap[jsonKeyLower] ?: catalogMap[baseId]
+            
+            if (catalogItem != null) {
                 val existenceRubric = rubrics["ExistenceOrNot"]
                 
-                if (existenceRubric != null && (existenceRubric.Dependency == null || existenceRubric.Dependency.isEmpty())) {
+                if (existenceRubric != null) {
+                    val rawDependencies = existenceRubric.Dependency ?: emptyList()
+                    val validDependencies = rawDependencies
+                        .map { it.lowercase() }
+                        .filter { catalogMap.containsKey(it) }
+
+                    // Si el JSON pedía dependencias pero ninguna existe en nuestro catálogo -> IGNORAR
+                    if (rawDependencies.isNotEmpty() && validDependencies.isEmpty()) {
+                        Log.w("RubricsLoader", "Skipping rubric for '$jsonKey': no valid dependencies found in catalog.")
+                        return@forEach
+                    }
+
+                    // Extraer distancia ADA en pulgadas (RelativePosition) y pasarla a CM.
+                    // Si no hay valor pero hay dependencias, usamos 100.0f cm como red de seguridad.
+                    val parsedDistanceCm = existenceRubric.RelativePosition?.Value?.firstOrNull()?.toFloat()?.let { it * 2.54f }
+                    val finalDistanceCm = if (validDependencies.isNotEmpty()) (parsedDistanceCm ?: 100.0f) else null
+
                     existenceRules.add(
                         ExistenceRule(
-                            targetId = targetId,
+                            targetId = catalogItem.yoloLabel,
                             mustExist = existenceRubric.Existence ?: false,
                             score = 5.0f,
                             messageTemplate = existenceRubric.Message,
                             fixSuggestions = existenceRubric.Suggestions,
-                            description = existenceRubric.ADA_description
+                            description = existenceRubric.ADA_description,
+                            dependentOnIds = validDependencies.mapNotNull { catalogMap[it]?.yoloLabel },
+                            maxDistanceCm = finalDistanceCm
                         )
                     )
                 }
             } else {
-                Log.w("RubricsLoader", "Skipping rubric for '$itemName': not found in catalog.")
+                Log.w("RubricsLoader", "Skipping rubric for '$jsonKey': not found in catalog.")
             }
         }
 

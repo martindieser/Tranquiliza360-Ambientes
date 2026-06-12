@@ -3,18 +3,21 @@ package com.accesibilidad.accesibiliapp.data.heuristicas
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
 import com.accesibilidad.accesibiliapp.data.entity.Scene
+import com.accesibilidad.accesibiliapp.data.entity.DistanceCalculator
 import android.util.Log
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class ExistenceRule(
-    val targetId: String,
+    val targetId: String, // Catalog ID
     val mustExist: Boolean,
     val score: Float,
     val messageTemplate: String,
     val fixSuggestions: List<String> = emptyList(),
-    val description: String = ""
+    val description: String = "",
+    val dependentOnIds: List<String> = emptyList(), // Catalog IDs
+    val maxDistanceCm: Float? = null
 )
 
 @Serializable
@@ -30,23 +33,50 @@ data class ExistenceHeuristic(
         Log.d("ExistenceHeuristic", "Evaluando heurística compuesta '$name' (ID: $id). Reglas: ${rules.size}")
 
         val issues = mutableListOf<AccessibilityIssue>()
-        val detectedElements = scene.allElements
+        val allElements = scene.allElements
 
         rules.forEach { rule ->
-            val targetIdLower = rule.targetId.lowercase()
-            val matches = detectedElements.filter { it.catalogId.lowercase() == targetIdLower }
+            val targets = allElements.filter { it.catalogId.lowercase() == rule.targetId.lowercase() }
+            val hasDependencies = rule.dependentOnIds.isNotEmpty()
 
-            if (rule.mustExist) {
-                // Caso: El objeto DEBE existir
-                if (matches.isEmpty()) {
-                    Log.d("ExistenceHeuristic", "REGLA FALLIDA: Falta objeto obligatorio '${rule.targetId}'")
-                    issues.add(createIssue("scene", rule, isMissing = true))
+            if (!hasDependencies) {
+                // --- CASO GLOBAL (Sin dependencias) ---
+                if (rule.mustExist) {
+                    if (targets.isEmpty()) {
+                        issues.add(createIssue("scene", rule, isMissing = true))
+                    }
+                } else {
+                    targets.forEach { issues.add(createIssue(it.id, rule, isMissing = false)) }
                 }
             } else {
-                // Caso: El objeto NO DEBE existir
-                matches.forEach { element ->
-                    Log.d("ExistenceHeuristic", "REGLA FALLIDA: Objeto prohibido detectado '${rule.targetId}' (ID: ${element.id})")
-                    issues.add(createIssue(element.id, rule, isMissing = false))
+                // --- CASO CON DEPENDENCIAS ---
+                val dependencies = allElements.filter { it.catalogId.lowercase() in rule.dependentOnIds.map { id -> id.lowercase() } }
+                val maxDist = rule.maxDistanceCm?.toDouble() ?: 100.0
+
+                if (!rule.mustExist) {
+                    // "No pueden estar juntos" (Peligros)
+                    targets.forEach { target ->
+                        val isNearAnyDependency = dependencies.any { DistanceCalculator.distanceBetween(target, it) <= maxDist }
+                        if (isNearAnyDependency) {
+                            issues.add(createIssue(target.id, rule, isMissing = false))
+                        }
+                    }
+                } else {
+                    // "Tienen que existir juntos" (Seguridad)
+                    // 1. Validar Targets existentes: Deben estar cerca de una dependencia
+                    targets.forEach { target ->
+                        val hasNearDependency = dependencies.any { DistanceCalculator.distanceBetween(target, it) <= maxDist }
+                        if (!hasNearDependency) {
+                            issues.add(createIssue(target.id, rule, isMissing = false, customShortDesc = "Misplaced item: ${rule.targetId}"))
+                        }
+                    }
+                    // 2. Validar Dependencias huérfanas: Cada dependencia debe tener un target cerca
+                    dependencies.forEach { dep ->
+                        val hasNearTarget = targets.any { DistanceCalculator.distanceBetween(it, dep) <= maxDist }
+                        if (!hasNearTarget) {
+                            issues.add(createIssue(dep.id, rule, isMissing = true, customShortDesc = "Missing item: ${rule.targetId} near ${dep.catalogId}"))
+                        }
+                    }
                 }
             }
         }
@@ -54,14 +84,20 @@ data class ExistenceHeuristic(
         return issues
     }
 
-    private fun createIssue(sourceId: String, rule: ExistenceRule, isMissing: Boolean): AccessibilityIssue {
+    private fun createIssue(
+        sourceId: String, 
+        rule: ExistenceRule, 
+        isMissing: Boolean,
+        customShortDesc: String? = null
+    ): AccessibilityIssue {
+        val defaultShortDesc = if (isMissing) "Missing item: ${rule.targetId}" else "Forbidden item: ${rule.targetId}"
         return AccessibilityIssue(
             category = category,
             sourceObjectId = sourceId,
             violationLabel = if (isMissing) "MISSING" else "PRESENT",
             requirementType = "Existence",
             messageTemplate = rule.messageTemplate,
-            shortDescription = if (isMissing) "Missing item: ${rule.targetId}" else "Forbidden item: ${rule.targetId}",
+            shortDescription = customShortDesc ?: defaultShortDesc,
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
             referenceValuesInches = emptyList(),

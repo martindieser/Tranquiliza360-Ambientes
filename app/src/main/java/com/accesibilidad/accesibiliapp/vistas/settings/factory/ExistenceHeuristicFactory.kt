@@ -140,11 +140,8 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
 
             // Diálogo de creación
             if (showAddDialog) {
-                // Redundancia: Filtramos solo los que no están en la lista actual
-                val availableOptions = labelToIdMap.keys.filter { label ->
-                    val idForLabel = labelToIdMap[label]
-                    rules.none { it.targetId == idForLabel }
-                }
+                // Permitimos múltiples reglas para el mismo objeto
+                val availableOptions = labelToIdMap.keys.toList()
 
                 EditRuleDialog(
                     rule = ExistenceRule("", true, 5.0f, "Item detected", emptyList(), ""),
@@ -168,6 +165,7 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
         onDelete: () -> Unit
     ) {
         val uiName = getLabelForId(rule.targetId)
+        val dependenciesStr = rule.dependentOnIds.joinToString(", ") { getLabelForId(it) }
 
         Row(
             modifier = Modifier
@@ -190,6 +188,13 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                     variant = TextVariant.LabelSmall,
                     color = if (rule.mustExist) AppTheme.colors.material.primary else AppTheme.colors.material.error
                 )
+                if (dependenciesStr.isNotEmpty()) {
+                    AppText(
+                        text = "Cerca de: $dependenciesStr (${rule.maxDistanceCm}cm)",
+                        variant = TextVariant.BodySmall,
+                        color = AppTheme.colors.material.onSurfaceVariant
+                    )
+                }
             }
             IconButton(onClick = onDelete) {
                 Icon(
@@ -220,22 +225,31 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
         var suggestionsStr by remember { mutableStateOf(rule.fixSuggestions.joinToString(", ")) }
         var score by remember { mutableStateOf(rule.score.toString()) }
 
+        // Nuevos estados para dependencias
+        var hasDependencies by remember { mutableStateOf(rule.dependentOnIds.isNotEmpty()) }
+        var selectedDeps by remember { 
+            mutableStateOf(rule.dependentOnIds.map { getLabelForId(it) }.toSet()) 
+        }
+        var distance by remember { mutableStateOf(rule.maxDistanceCm?.toString() ?: "100.0") }
+
         AppDialogScaffold(
             title = if (isNew) "Nueva Rúbrica" else "Editar Rúbrica: $initialName",
             onDismiss = onDismiss,
             confirmButton = {
                 AppButton(variant = ButtonVariant.Text, onClick = {
                     if (!isNew || selectedItem.isNotEmpty()) {
-                        // Resolvemos el ID real desde el nombre del catálogo
                         val realId = labelToIdMap[selectedItem] ?: rule.targetId
+                        val depIds = if (hasDependencies) selectedDeps.mapNotNull { labelToIdMap[it] } else emptyList()
                         
                         val updatedRule = rule.copy(
-                            targetId = realId, // Solo guardamos el ID técnico
+                            targetId = realId,
                             mustExist = mustExist,
                             messageTemplate = message,
                             description = description,
                             fixSuggestions = suggestionsStr.split(",").map { it.trim() }.filter { it.isNotEmpty() },
-                            score = score.toFloatOrNull() ?: rule.score
+                            score = score.toFloatOrNull() ?: rule.score,
+                            dependentOnIds = depIds,
+                            maxDistanceCm = if (hasDependencies) distance.toFloatOrNull() ?: 100.0f else null
                         )
                         onSave(updatedRule)
                     }
@@ -293,7 +307,37 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                         modifier = Modifier.padding(vertical = 4.dp)
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
+                    
+                    // Sección de Dependencias
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.Switch(
+                            checked = hasDependencies,
+                            onCheckedChange = { hasDependencies = it }
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        AppText("Depende de la cercanía a otros objetos", variant = TextVariant.BodyMedium)
+                    }
+
+                    if (hasDependencies) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        AppSelectField(
+                            label = "Objetos Ancla",
+                            options = labelToIdMap.keys.toList(),
+                            selectedOptions = selectedDeps,
+                            onSelectionChange = { selectedDeps = it },
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+                        
+                        AppTextField(
+                            value = distance,
+                            onValueChange = { distance = it },
+                            label = "Distancia Máxima (cm)",
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     AppTextField(
                         value = message,
