@@ -74,26 +74,22 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppText("Rúbricas incluidas:", variant = TextVariant.TitleSmall)
-                AppButton(
-                    onClick = { showAddDialog = true },
-                    variant = ButtonVariant.Text,
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    AppText("Agregar", variant = TextVariant.LabelLarge)
-                }
-            }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            
+            HeuristicFactoryUtils.HeuristicHeader(
+                title = "Rúbricas incluidas:",
+                onAddClick = { showAddDialog = true }
+            )
 
             rules.forEachIndexed { index, rule ->
-                RuleItemRow(
-                    rule = rule, 
+                val uiName = getLabelForId(rule.targetId)
+                val dependenciesStr = rule.dependentOnIds.joinToString(", ") { getLabelForId(it) }
+                val desc = if (dependenciesStr.isNotEmpty()) "Cerca de: $dependenciesStr (${rule.maxDistanceCm}cm)" else null
+                
+                HeuristicFactoryUtils.RuleItemRow(
+                    title = uiName,
+                    subtitle = if (rule.mustExist) "Requerido: PRESENTE" else "Requerido: AUSENTE",
+                    description = desc,
+                    subtitleColor = if (rule.mustExist) AppTheme.colors.material.primary else AppTheme.colors.material.error,
                     onClick = { editingRuleIndex = index },
                     onDelete = { deletingRuleIndex = index }
                 )
@@ -339,41 +335,15 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    AppTextField(
-                        value = message,
-                        onValueChange = { message = it },
-                        label = "Mensaje de alerta (Causa de alerta)",
-                        placeholder = "Ej: Se detectó una alfombra peligrosa",
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    AppTextField(
-                        value = description,
-                        onValueChange = { description = it },
-                        label = "Descripción normativa (Norma ADA)",
-                        placeholder = "Referencia técnica...",
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    AppTextField(
-                        value = suggestionsStr,
-                        onValueChange = { suggestionsStr = it },
-                        label = "Sugerencias (Sep. por comas)",
-                        placeholder = "Ej: Retirar alfombra, fijar al suelo...",
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    AppTextField(
-                        value = score,
-                        onValueChange = { score = it },
-                        label = "Puntaje de impacto",
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    HeuristicFactoryUtils.CommonRuleFields(
+                        message = message,
+                        onMessageChange = { message = it },
+                        description = description,
+                        onDescriptionChange = { description = it },
+                        suggestions = suggestionsStr,
+                        onSuggestionsChange = { suggestionsStr = it },
+                        score = score,
+                        onScoreChange = { score = it }
                     )
                 }
             }
