@@ -42,6 +42,14 @@ class RubricsLoader @Inject constructor(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Mapeo exclusivo para elementos estructurales que no están en el catálogo
+    private val structuralMappings = mapOf(
+        "door" to "door",
+        "opening" to "door",
+        "window" to "window",
+        "wall" to "wall"
+    )
+
     fun loadHeuristics(): List<Heuristic> {
         return try {
             val root = loadJsonData()
@@ -52,12 +60,74 @@ class RubricsLoader @Inject constructor(
             finalHeuristics.addAll(buildExistenceHeuristics(root, catalogMap))
             finalHeuristics.addAll(buildDimHeightHeuristics(root, catalogMap))
             finalHeuristics.addAll(buildPositionalHeuristics(root, catalogMap))
+            finalHeuristics.addAll(buildRadiusHeuristics(root, catalogMap))
 
             finalHeuristics
         } catch (e: Exception) {
             e.printStackTrace()
             emptyList()
         }
+    }
+
+    /**
+     * Resuelve el ID técnico de un objeto. 
+     * Solo mapea a estructurales (door, window, wall) si no está en el catálogo.
+     */
+    private fun resolveCatalogId(jsonKey: String, catalogMap: Map<String, CatalogItem>): String? {
+        val keyLower = jsonKey.lowercase()
+        val baseId = keyLower.split("_").first()
+
+        // 1. Prioridad: Buscar en el catálogo de muebles
+        val catalogId = (catalogMap[keyLower] ?: catalogMap[baseId])?.id
+        if (catalogId != null) return catalogId
+
+        // 2. Si no es mueble, ver si es un elemento estructural permitido
+        return structuralMappings[keyLower] ?: structuralMappings[baseId]
+    }
+
+    private fun buildRadiusHeuristics(
+        root: Map<String, Map<String, RubricDetail>>,
+        catalogMap: Map<String, CatalogItem>
+    ): List<Heuristic> {
+        val rules = mutableListOf<RadiusRule>()
+        Log.d("RubricsLoader", "Building Radius heuristics from ${root.size} items")
+
+        root.forEach { (jsonKey, rubrics) ->
+            val resolvedId = resolveCatalogId(jsonKey, catalogMap)
+
+            if (resolvedId != null) {
+                rubrics["Radius"]?.let { detail ->
+                    val dimension = detail.Dimension
+                    if (dimension != null && dimension.Value != null) {
+                        val radiusInches = dimension.Value.firstOrNull() ?: 0.0
+                        val radiusCm = radiusInches * 2.54
+                        Log.d("RubricsLoader", "Found Radius for $resolvedId: $radiusInches inches -> $radiusCm cm")
+                        
+                        rules.add(
+                            RadiusRule(
+                                targetCatalogId = resolvedId,
+                                radiusCm = radiusCm,
+                                messageTemplate = detail.Message,
+                                description = detail.ADA_description,
+                                fixSuggestions = detail.Suggestions
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        Log.d("RubricsLoader", "Total Radius rules created: ${rules.size}")
+        if (rules.isNotEmpty()) {
+            return listOf(
+                RadiusHeuristic(
+                    id = "heuristic_radius_global",
+                    name = "Reglas de Espacio Libre (Radio)",
+                    rules = rules
+                )
+            )
+        }
+        return emptyList()
     }
 
     private fun buildPositionalHeuristics(
@@ -68,21 +138,18 @@ class RubricsLoader @Inject constructor(
         Log.d("RubricsLoader", "Building Positional heuristics from ${root.size} items")
 
         root.forEach { (jsonKey, rubrics) ->
-            val jsonKeyLower = jsonKey.lowercase()
-            val baseId = jsonKeyLower.split("_").first()
-            val catalogItem = catalogMap[jsonKeyLower] ?: catalogMap[baseId]
+            val resolvedId = resolveCatalogId(jsonKey, catalogMap)
 
-            if (catalogItem != null) {
+            if (resolvedId != null) {
                 rubrics["Pos_Height"]?.let { detail ->
                     val dimension = detail.Dimension
                     if (dimension != null && dimension.Value != null) {
-                        // Convertir valores de referencia de pulgadas a centímetros
                         val refValuesCm = dimension.Value.map { it * 2.54 }
-                        Log.d("RubricsLoader", "Found Pos_Height for ${catalogItem.id}: ${dimension.Value} inches -> $refValuesCm cm")
+                        Log.d("RubricsLoader", "Found Pos_Height for $resolvedId: ${dimension.Value} inches -> $refValuesCm cm")
                         
                         rules.add(
                             PositionalRule(
-                                targetCatalogId = catalogItem.id,
+                                targetCatalogId = resolvedId,
                                 attribute = "Pos_Height",
                                 comparison = dimension.Comparison ?: "Between",
                                 referenceValuesCm = refValuesCm,
@@ -117,21 +184,18 @@ class RubricsLoader @Inject constructor(
         Log.d("RubricsLoader", "Building DimHeight heuristics from ${root.size} items")
 
         root.forEach { (jsonKey, rubrics) ->
-            val jsonKeyLower = jsonKey.lowercase()
-            val baseId = jsonKeyLower.split("_").first()
-            val catalogItem = catalogMap[jsonKeyLower] ?: catalogMap[baseId]
+            val resolvedId = resolveCatalogId(jsonKey, catalogMap)
 
-            if (catalogItem != null) {
+            if (resolvedId != null) {
                 rubrics["Dim_Height"]?.let { detail ->
                     val dimension = detail.Dimension
                     if (dimension != null && dimension.Value != null) {
-                        // Convertir valores de referencia de pulgadas a centímetros
                         val refValuesCm = dimension.Value.map { it * 2.54 }
-                        Log.d("RubricsLoader", "Found Dim_Height for ${catalogItem.id}: ${dimension.Value} inches -> $refValuesCm cm")
+                        Log.d("RubricsLoader", "Found Dim_Height for $resolvedId: ${dimension.Value} inches -> $refValuesCm cm")
                         
                         rules.add(
                             DimensionRule(
-                                targetCatalogId = catalogItem.id,
+                                targetCatalogId = resolvedId,
                                 attribute = "Dim_Height",
                                 comparison = dimension.Comparison ?: "Between",
                                 referenceValuesCm = refValuesCm,
@@ -140,13 +204,7 @@ class RubricsLoader @Inject constructor(
                                 fixSuggestions = detail.Suggestions
                             )
                         )
-                    } else {
-                        Log.w("RubricsLoader", "Dim_Height rubric for $jsonKey has no Dimension or Value data")
                     }
-                }
-            } else {
-                if (rubrics.containsKey("Dim_Height")) {
-                    Log.w("RubricsLoader", "Catalog item not found for rubric key: $jsonKey (baseId: $baseId)")
                 }
             }
         }
@@ -176,47 +234,44 @@ class RubricsLoader @Inject constructor(
         val existenceRules = mutableListOf<ExistenceRule>()
 
         root.forEach { (jsonKey, rubrics) ->
-            val jsonKeyLower = jsonKey.lowercase()
-            val baseId = jsonKeyLower.split("_").first()
+            val resolvedId = resolveCatalogId(jsonKey, catalogMap)
             
-            // Buscamos si la clave completa existe, si no, intentamos con la primera parte (ej. "grabbar_existence_toilet" -> "grabbar")
-            val catalogItem = catalogMap[jsonKeyLower] ?: catalogMap[baseId]
-            
-            if (catalogItem != null) {
+            if (resolvedId != null) {
                 val existenceRubric = rubrics["ExistenceOrNot"]
                 
                 if (existenceRubric != null) {
                     val rawDependencies = existenceRubric.Dependency ?: emptyList()
                     val validDependencies = rawDependencies
                         .map { it.lowercase() }
-                        .filter { catalogMap.containsKey(it) }
+                        .filter { catalogMap.containsKey(it) || structuralMappings.containsKey(it) }
 
-                    // Si el JSON pedía dependencias pero ninguna existe en nuestro catálogo -> IGNORAR
                     if (rawDependencies.isNotEmpty() && validDependencies.isEmpty()) {
-                        Log.w("RubricsLoader", "Skipping rubric for '$jsonKey': no valid dependencies found in catalog.")
+                        Log.w("RubricsLoader", "Skipping rubric for '$jsonKey': no valid dependencies found.")
                         return@forEach
                     }
 
-                    // Extraer distancia ADA en pulgadas (RelativePosition) y pasarla a CM.
-                    // Si no hay valor pero hay dependencias, usamos 100.0f cm como red de seguridad.
                     val parsedDistanceCm = existenceRubric.RelativePosition?.Value?.firstOrNull()?.toFloat()?.let { it * 2.54f }
                     val finalDistanceCm = if (validDependencies.isNotEmpty()) (parsedDistanceCm ?: 100.0f) else null
 
                     existenceRules.add(
                         ExistenceRule(
-                            targetId = catalogItem.yoloLabel,
+                            targetId = resolvedId,
                             mustExist = existenceRubric.Existence ?: false,
                             score = 5.0f,
                             messageTemplate = existenceRubric.Message,
                             fixSuggestions = existenceRubric.Suggestions,
                             description = existenceRubric.ADA_description,
-                            dependentOnIds = validDependencies.mapNotNull { catalogMap[it]?.yoloLabel },
+                            dependentOnIds = validDependencies.mapNotNull { depKey ->
+                                (catalogMap[depKey] ?: catalogMap[depKey.split("_").first()])?.yoloLabel 
+                                    ?: structuralMappings[depKey] 
+                                    ?: depKey
+                            },
                             maxDistanceCm = finalDistanceCm
                         )
                     )
                 }
             } else {
-                Log.w("RubricsLoader", "Skipping rubric for '$jsonKey': not found in catalog.")
+                Log.w("RubricsLoader", "Skipping rubric for '$jsonKey': not found in catalog or structural mappings.")
             }
         }
 

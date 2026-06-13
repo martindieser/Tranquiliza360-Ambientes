@@ -1,6 +1,5 @@
 [
   { "yoloId": 0, "id": "door_handle", "yoloLabel": "Manija de la puerta", "name": "Manija de Puerta", "category": "Arquitectura", "icon": "🚪", "color": "#9E9E9E", "width": 10, "depth": 5, "height": 15, "modelFile": "doorwayFront.glb" },
-  { "yoloId": 1, "id": "electric_outlet", "yoloLabel": "Enchufe eléctrico", "name": "Enchufe Eléctrico", "category": "Instalaciones", "icon": "🔌", "color": "#607D8B", "width": 10, "depth": 5, "height": 10, "modelFile": "lampWall.glb" },
 
   { "yoloId": 2, "id": "grabbar", "yoloLabel": "Barra de apoyo", "name": "Barra de Apoyo", "category": "Accesibilidad", "icon": "➖", "color": "#757575", "width": 60, "depth": 5, "height": 5, "modelFile": "bench.glb" },
   { "yoloId": 3, "id": "Knives", "yoloLabel": "Cuchillo", "name": "Cuchillo", "category": "Utensilios", "icon": "🔪", "color": "#BDBDBD", "width": 20, "depth": 2, "height": 2, "modelFile": "cardboardBoxClosed.glb" },
@@ -12,6 +11,9 @@
 
 
   { "yoloId": 8, "id": "switch", "yoloLabel": "Interruptor", "name": "Interruptor", "category": "Instalaciones", "icon": "🔘", "color": "#CFD8DC", "width": 8, "depth": 2, "height": 12, "modelFile": "lampWall.glb" },
+  { "yoloId": 1, "id": "electric_outlet", "yoloLabel": "Enchufe eléctrico", "name": "Enchufe Eléctrico", "category": "Instalaciones", "icon": "🔌", "color": "#607D8B", "width": 10, "depth": 5, "height": 10, "modelFile": "lampWall.glb" },
+
+
   { "yoloId": 9, "id": "tv", "yoloLabel": "Televisor", "name": "Televisor Moderno", "category": "Electrónica", "icon": "📺", "color": "#212121", "width": 120, "depth": 10, "height": 70, "modelFile": "televisionModern.glb" },
   { "yoloId": 10, "id": "bed", "yoloLabel": "Cama", "name": "Cama Matrimonial", "category": "Dormitorio", "icon": "🛏️", "color": "#9C27B0", "width": 200, "depth": 150, "height": 60, "modelFile": "bedDouble.glb" },
   { "yoloId": 12, "id": "cellphone", "yoloLabel": "Celular", "name": "Celular", "category": "Electrónica", "icon": "📱", "color": "#2196F3", "width": 8, "depth": 1, "height": 16, "modelFile": "laptop.glb" },

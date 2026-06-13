@@ -6,6 +6,7 @@ import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.entity.HeuristicEntity
 import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.PositionalHeuristic
+import com.accesibilidad.accesibiliapp.data.heuristicas.RadiusHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.ExistenceHeuristic
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,7 @@ private val heuristicModule = SerializersModule {
         subclass(ExistenceHeuristic::class, ExistenceHeuristic.serializer())
         subclass(DimensionHeuristic::class, DimensionHeuristic.serializer())
         subclass(PositionalHeuristic::class, PositionalHeuristic.serializer())
+        subclass(RadiusHeuristic::class, RadiusHeuristic.serializer())
     }
 }
 
