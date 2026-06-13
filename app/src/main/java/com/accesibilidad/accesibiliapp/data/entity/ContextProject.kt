@@ -116,8 +116,8 @@ class Wall (
     private fun absolutePositionAt(offset: Double): Point3D {
         val dx = endPoint.x - startPoint.x
         val dy = endPoint.y - startPoint.y
-        val length = Math.sqrt(dx * dx + dy * dy)
-        val ratio = offset / length
+        // El offset ya viene como un ratio (0 a 1) desde el editor web
+        val ratio = offset
         return Point3D(
             x = startPoint.x + dx * ratio,
             y = startPoint.y + dy * ratio,

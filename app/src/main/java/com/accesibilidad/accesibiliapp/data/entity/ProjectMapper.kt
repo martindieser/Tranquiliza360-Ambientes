@@ -46,6 +46,7 @@ object ProjectMapper {
     }
 
     private fun mapWall(dtoWall: OpenFloorWall): Wall {
+        android.util.Log.d("ProjectMapper", "Mapeando Pared: ${dtoWall.id} desde (${dtoWall.start.x}, ${dtoWall.start.y}) hasta (${dtoWall.end.x}, ${dtoWall.end.y})")
         return Wall(
             id = dtoWall.id,
             thickness = dtoWall.thickness,
@@ -62,11 +63,13 @@ object ProjectMapper {
         val scaleX = dtoFurniture.scale.x
         val scaleY = dtoFurniture.scale.y
         val scaleZ = dtoFurniture.scale.z
+        
+        android.util.Log.d("ProjectMapper", "Mapeando Mueble: ${dtoFurniture.id} (${dtoFurniture.catalogId}) en (x=${dtoFurniture.position.x}, y=${dtoFurniture.position.y}, z=${dtoFurniture.elevation})")
 
         return RoomObject(
             id = dtoFurniture.id,
             catalogId = dtoFurniture.catalogId,
-            pos = Point3D(dtoFurniture.position.x, dtoFurniture.position.y, 0.0), // Z inicial 0
+            pos = Point3D(dtoFurniture.position.x, dtoFurniture.position.y, dtoFurniture.elevation),
             rotation = dtoFurniture.rotation,
             width = defaultWidth * abs(scaleX),
             height = defaultHeight * abs(scaleY),
