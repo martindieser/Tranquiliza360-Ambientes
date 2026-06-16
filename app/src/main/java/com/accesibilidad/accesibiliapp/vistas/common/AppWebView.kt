@@ -50,12 +50,15 @@ fun AppWebView(
         AndroidView(
             factory = { context ->
                 val assetLoader = WebViewAssetLoader.Builder()
+                    .setDomain("appassets.androidplatform.net")
                     .addPathHandler("/assets/", AssetsPathHandler(context))
                     .build()
 
                 WebView(context).apply {
                     webViewInstance = this
                     onWebViewCreated(this)
+                    
+                    Log.d("AppWebViewDebug", "Iniciando WebView para: $url")
                     
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -67,35 +70,36 @@ fun AppWebView(
                         domStorageEnabled = true
                         allowFileAccess = true
                         allowContentAccess = true
-                        // Configuraciones por defecto para mejor compatibilidad
                         databaseEnabled = true
                     }
 
-                    // Habilitar debugging si es necesario
                     WebView.setWebContentsDebuggingEnabled(true)
 
-                    // Aplicar configuraciones adicionales
                     additionalSettings(this)
 
-                    // Inyectar Interfaz
+                    // Inyectar Interfaz con Logs
                     addJavascriptInterface(object {
                         @JavascriptInterface
                         fun saveProject(json: String) {
+                            Log.d("AppWebViewBridge", "JS -> Kotlin: saveProject")
                             post { bridge.saveProject(json) }
                         }
 
                         @JavascriptInterface
                         fun onObjectSelected(json: String) {
+                            Log.d("AppWebViewBridge", "JS -> Kotlin: onObjectSelected")
                             post { bridge.onObjectSelected(json) }
                         }
 
                         @JavascriptInterface
                         fun onNextStep() {
+                            Log.d("AppWebViewBridge", "JS -> Kotlin: onNextStep")
                             post { bridge.onNextStep() }
                         }
 
                         @JavascriptInterface
                         fun onEditorLoaded() {
+                            Log.d("AppWebViewBridge", "JS -> Kotlin: onEditorLoaded (Ocultando loader)")
                             post { 
                                 isLoaded = true
                                 bridge.onEditorLoaded() 
@@ -104,23 +108,64 @@ fun AppWebView(
 
                         @JavascriptInterface
                         fun onEditorReady() {
+                            Log.d("AppWebViewBridge", "JS -> Kotlin: onEditorReady")
                             post { bridge.onEditorReady() }
                         }
                     }, "AndroidInterface")
 
                     webViewClient = object : WebViewClient() {
+                        override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                            Log.d("AppWebViewLifecycle", "Página iniciada: $url")
+                            super.onPageStarted(view, url, favicon)
+                        }
+
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            Log.d("AppWebViewLifecycle", "Página finalizada: $url")
+                            super.onPageFinished(view, url)
+                        }
+
+                        override fun onReceivedError(
+                            view: WebView?,
+                            request: WebResourceRequest?,
+                            error: android.webkit.WebResourceError?
+                        ) {
+                            Log.e("AppWebViewError", "Error cargando recurso: ${request?.url} - Error: ${error?.description}")
+                            super.onReceivedError(view, request, error)
+                        }
+
                         override fun shouldInterceptRequest(
                             view: WebView?,
                             request: WebResourceRequest?
                         ): WebResourceResponse? {
-                            val response = request?.let { assetLoader.shouldInterceptRequest(it.url) }
+                            var requestUrl = request?.url ?: return null
+                            
+                            // Si la URL no tiene extensión y es de nuestro dominio de assets, le agregamos .html
+                            // Esto permite que rutas como /editor funcionen cargando editor.html
+                            if (requestUrl.host == "appassets.androidplatform.net") {
+                                val path = requestUrl.path
+                                if (!path.isNullOrEmpty() && !path.substringAfterLast("/", "").contains(".")) {
+                                    requestUrl = requestUrl.buildUpon().path("$path.html").build()
+                                }
+                            }
+
+                            val response = assetLoader.shouldInterceptRequest(requestUrl)
+                            
                             if (response != null) {
+                                // Log para verificar que cargue los assets locales
+                                if (requestUrl.host == "appassets.androidplatform.net") {
+                                    Log.d("AppWebViewAssets", "HIT: $requestUrl")
+                                }
+                                
+                                // Importante: Agregar headers CORS para que los módulos JS de Svelte no fallen
                                 val headers = response.responseHeaders?.toMutableMap() ?: mutableMapOf()
                                 headers["Access-Control-Allow-Origin"] = "*"
                                 headers["Access-Control-Allow-Methods"] = "GET, OPTIONS"
                                 headers["Access-Control-Allow-Headers"] = "*"
                                 response.responseHeaders = headers
+                            } else {
+                                Log.w("AppWebViewAssets", "MISS: No encontrado: $requestUrl")
                             }
+                            
                             return response
                         }
                     }

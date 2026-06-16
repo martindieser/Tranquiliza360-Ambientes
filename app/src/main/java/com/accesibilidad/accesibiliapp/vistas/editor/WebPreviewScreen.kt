@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.accesibilidad.accesibiliapp.BuildConfig
 import com.accesibilidad.accesibiliapp.vistas.common.*
 import com.accesibilidad.accesibiliapp.data.repository.CatalogItem
 import kotlinx.coroutines.launch
@@ -25,7 +26,7 @@ import kotlinx.serialization.json.*
 fun WebPreviewScreen(
     projectId: Long? = -1L,
     viewModel: WebPreviewViewModel = hiltViewModel(),
-    url: String = "http://192.168.0.2:5173/editor",
+    url: String = "${BuildConfig.WEBVIEW_BASE_URL}/editor",
     onNavigateNext: (Long) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()

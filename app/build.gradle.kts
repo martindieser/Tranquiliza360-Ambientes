@@ -16,7 +16,10 @@ android {
         version = release(36)
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { 
+        compose = true 
+        buildConfig = true
+    }
 
     defaultConfig {
         applicationId = "com.accesibilidad.accesibiliapp"
@@ -29,12 +32,17 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "WEBVIEW_BASE_URL", "\"http://192.168.0.2:5173\"")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            buildConfigField("String", "WEBVIEW_BASE_URL", "\"https://appassets.androidplatform.net/assets/webapp\"")
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -42,6 +50,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        // Por defecto, Android ignora archivos o carpetas que empiezan con guión bajo (como _app de Svelte)
+        // Sobrescribimos el patrón para que los incluya
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
 }
 
 dependencies {
@@ -106,5 +119,40 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
+}
+
+val svelteProjectPath = "C:/Users/gabyc/open3dFloorPlan"
+val svelteOutputDir = "$svelteProjectPath/build"
+val androidAssetsDir = "$projectDir/src/main/assets/webapp"
+
+val buildSvelteTask = tasks.register<Exec>("buildSvelte") {
+    group = "build"
+    description = "Compila el proyecto Svelte y copia el resultado a assets"
+
+    workingDir(svelteProjectPath)
+    
+    // Detectar SO para ejecutar npm correctamente
+    if (System.getProperty("os.name").lowercase().contains("windows")) {
+        commandLine("cmd", "/c", "npm run build:clean")
+    } else {
+        commandLine("sh", "-c", "npm run build:clean")
+    }
+    doLast {
+        delete(androidAssetsDir)
+        copy {
+            from(svelteOutputDir)
+            into(androidAssetsDir)
+            exclude("**/*.gz")
+            exclude("**/*.br")
+        }
+        println("Svelte build completado y copiado a assets (sin archivos comprimidos).")
+    }
+}
+
+// Enganchar la tarea solo para builds de release
+tasks.whenTaskAdded {
+    if (name == "mergeReleaseAssets") {
+        dependsOn(buildSvelteTask)
+    }
 }
 

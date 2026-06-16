@@ -37,6 +37,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewAssetLoader.AssetsPathHandler
+import com.accesibilidad.accesibiliapp.BuildConfig
 import com.accesibilidad.accesibiliapp.vistas.common.AppButton
 import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
@@ -58,7 +59,7 @@ fun Web3DPreviewScreen(
     projectId: Long? = -1L,
     readOnly: Boolean = false,
     viewModel: Web3DPreviewViewModel = hiltViewModel(),
-    url: String = "http://192.168.0.2:5173/preview",
+    url: String = "${BuildConfig.WEBVIEW_BASE_URL}/preview",
     onNavigateNext: (Long) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
