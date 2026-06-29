@@ -37,6 +37,7 @@ fun WebPreviewScreen(
     val catalogItems by viewModel.catalogItems.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
     
     var jsonToExport by remember { mutableStateOf<String?>(null) }
     val createDocumentLauncher = rememberLauncherForActivityResult(
@@ -55,7 +56,31 @@ fun WebPreviewScreen(
         }
     }
 
-    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    val jsonString = inputStream.bufferedReader().use { it.readText() }
+                    
+                    // Validar estructura JSON
+                    Json.parseToJsonElement(jsonString)
+                    
+                    // Guardar y cargar en WebView
+                    viewModel.saveProject(jsonString)
+                    val safeProjectJson = jsonString.replace("'", "\\'")
+                    val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
+                    webViewRef?.evaluateJavascript(script, null)
+                    
+                    Toast.makeText(context, "Proyecto importado exitosamente", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                Log.e("WebPreview", "Error al importar el JSON", e)
+                Toast.makeText(context, "Archivo JSON inválido o corrupto", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     
     var showSheet by remember { mutableStateOf(false) }
     var selectedMenu by remember { mutableStateOf("") }
@@ -153,6 +178,14 @@ fun WebPreviewScreen(
                                     createDocumentLauncher.launch("proyecto_${projectId ?: "nuevo"}.json")
                                 },
                                 leadingIcon = { Icon(Icons.Default.Save, null) }
+                            )
+                            DropdownMenuItem(
+                                text = { AppText("Importar JSON") },
+                                onClick = {
+                                    showMenuDropdown = false
+                                    importLauncher.launch("application/json")
+                                },
+                                leadingIcon = { Icon(Icons.Default.Upload, null) }
                             )
                         }
                     }
