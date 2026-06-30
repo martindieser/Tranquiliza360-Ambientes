@@ -501,9 +501,14 @@ fun EditorBottomSheetContent(
                         EditorActionItem("Comedor", "editorActions.addRoomTemplate('Dining Room')", Icons.Default.TableBar)
                     )
                     "Objects" -> catalogItems.map { item ->
+                        val script = if (item.wallAttached) {
+                            "editorActions.addWallAttached('${item.id}')"
+                        } else {
+                            "editorActions.addFurniture('${item.id}')"
+                        }
                         EditorActionItem(
                             label = item.name,
-                            script = "editorActions.addFurniture('${item.id}')",
+                            script = script,
                             icon = Icons.Default.Category
                         )
                     }

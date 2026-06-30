@@ -48,7 +48,11 @@ data class OpenFloorFurniture(
     val position: Point2D,
     val rotation: Double,
     val elevation: Double,
-    val scale: Point3D
+    val scale: Point3D,
+    val wallAttached: Boolean? = null,
+    val wallId: String? = null,
+    val positionOnWall: Double? = null,
+    val wallSide: String? = null
 )
 
 @Serializable

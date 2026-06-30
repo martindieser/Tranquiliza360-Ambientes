@@ -19,7 +19,8 @@ data class CatalogItem(
     val width: Int,
     val depth: Int,
     val height: Int,
-    val modelFile: String
+    val modelFile: String,
+    val wallAttached: Boolean = false
 )
 
 @Serializable
@@ -32,7 +33,8 @@ data class FurnitureDef(
     val width: Int,
     val depth: Int,
     val height: Int,
-    val modelUrl: String? = null
+    val modelUrl: String? = null,
+    val wallAttached: Boolean = false
 )
 
 @Serializable
@@ -102,7 +104,8 @@ class CatalogRepository @Inject constructor(
                 width = item.width,
                 depth = item.depth,
                 height = item.height,
-                modelUrl = "$assetsBaseUrl${item.modelFile}"
+                modelUrl = "$assetsBaseUrl${item.modelFile}",
+                wallAttached = item.wallAttached
             )
         }
         Log.d(TAG, "Catálogo para bridge generado: ${bridgeCatalog.size} items devueltos")
@@ -129,7 +132,8 @@ class CatalogRepository @Inject constructor(
             width = item.width,
             depth = item.depth,
             height = item.height,
-            modelUrl = "$assetsBaseUrl${item.modelFile}"
+            modelUrl = "$assetsBaseUrl${item.modelFile}",
+            wallAttached = item.wallAttached
         )
     }
 }
