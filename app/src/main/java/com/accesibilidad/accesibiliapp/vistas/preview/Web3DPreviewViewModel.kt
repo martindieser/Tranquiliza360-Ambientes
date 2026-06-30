@@ -134,13 +134,13 @@ class Web3DPreviewViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // 3. Mapa para la UI: Filtramos solo las issues ACTIVAS para mostrar en el visor 3D y el sheet.
+    // 3. Mapa para la UI: Filtramos solo las issues ACTIVAS asociadas a objetos reales para mostrar en el visor 3D y el sheet.
     val objectIssuesMap: StateFlow<Map<String, List<AccessibilityIssue>>> = allIssuesWithStatusFlow
         .map { list ->
             val issuesByNode = mutableMapOf<String, MutableList<AccessibilityIssue>>()
             list.forEach { issue ->
                 val nodeId = issue.sourceObjectId
-                if (nodeId != null && issue.status == IssueStatus.ACTIVE) {
+                if (nodeId != null && nodeId != "scene" && nodeId.trim().isNotEmpty() && issue.status == IssueStatus.ACTIVE) {
                     issuesByNode.getOrPut(nodeId) { mutableListOf() }.add(issue)
                 }
             }
@@ -155,6 +155,16 @@ class Web3DPreviewViewModel @Inject constructor(
                 .toFloat()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0f)
+
+    // 5. Lista de issues globales (sin objeto asociado o asociadas a "scene")
+    val globalIssues: StateFlow<List<AccessibilityIssue>> = allIssuesWithStatusFlow
+        .map { list ->
+            list.filter { issue ->
+                val id = issue.sourceObjectId
+                issue.status == IssueStatus.ACTIVE && (id == null || id == "scene" || id.trim().isEmpty())
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun loadProject(projectId: Long?, forceReadOnly: Boolean = false) {
         _projectId.value = projectId

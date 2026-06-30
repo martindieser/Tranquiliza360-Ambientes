@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -67,6 +68,7 @@ fun Web3DPreviewScreen(
     val isSavedReport by viewModel.isSavedReport.collectAsState()
     val issuesMap by viewModel.objectIssuesMap.collectAsState()
     val activeIssuesScoreSum by viewModel.activeIssuesScoreSum.collectAsState()
+    val globalIssues by viewModel.globalIssues.collectAsState()
     val scope = rememberCoroutineScope()
     
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
@@ -76,6 +78,8 @@ fun Web3DPreviewScreen(
     var selectedObjectId by remember { mutableStateOf("") }
     var showBottomSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
+
+    var showGlobalBottomSheet by remember { mutableStateOf(false) }
 
     // Estado para el diálogo de guardado
     var showSaveDialog by remember { mutableStateOf(false) }
@@ -108,6 +112,13 @@ fun Web3DPreviewScreen(
         if (showBottomSheet && selectedIssues.isEmpty()) {
             showBottomSheet = false
             webViewRef?.evaluateJavascript("window.highlightObject('$selectedObjectId', 'transparent', 1)", null)
+        }
+    }
+
+    // Cerrar el sheet global si ya no quedan issues globales
+    LaunchedEffect(globalIssues) {
+        if (showGlobalBottomSheet && globalIssues.isEmpty()) {
+            showGlobalBottomSheet = false
         }
     }
 
@@ -184,6 +195,34 @@ fun Web3DPreviewScreen(
                             fontWeight = FontWeight.Bold,
                             color = AppTheme.colors.material.onSurface
                         )
+
+                        if (globalIssues.isNotEmpty()) {
+                            Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
+                            IconButton(
+                                onClick = { showGlobalBottomSheet = true },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                BadgedBox(
+                                    badge = {
+                                        Badge(
+                                            containerColor = AppTheme.colors.material.error
+                                        ) {
+                                            AppText(
+                                                text = globalIssues.size.toString(),
+                                                color = AppTheme.colors.material.onError,
+                                                variant = TextVariant.LabelSmall
+                                            )
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Assignment,
+                                        contentDescription = "Globales",
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 },
                 actions = {
@@ -310,6 +349,112 @@ fun Web3DPreviewScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 repeat(selectedIssues.size) { iteration ->
+                                    val active = pagerState.currentPage == iteration
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(AppTheme.spacing.tiny)
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(if (active) AppTheme.colors.material.onSurface else AppTheme.colors.material.outlineVariant)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (showGlobalBottomSheet && globalIssues.isNotEmpty()) {
+                ModalBottomSheet(
+                    onDismissRequest = { showGlobalBottomSheet = false },
+                    sheetState = rememberModalBottomSheetState(),
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = AppTheme.colors.material.surface,
+                    tonalElevation = 4.dp,
+                    dragHandle = {
+                        Box(
+                            modifier = Modifier
+                                .padding(vertical = AppTheme.spacing.listSpacing)
+                                .size(40.dp, 4.dp)
+                                .background(AppTheme.colors.material.onSurfaceVariant.copy(alpha = 0.2f), CircleShape)
+                                .align(Alignment.TopCenter)
+                        )
+                    }
+                ) {
+                    val pagerState = rememberPagerState(pageCount = { globalIssues.size })
+                    
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = AppTheme.spacing.large)
+                            .padding(bottom = AppTheme.spacing.huge)
+                    ) {
+                        // Header con Nombre y Botón Descartar
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AppText(
+                                text = "Globales",
+                                variant = TextVariant.HeadlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = AppTheme.colors.material.onSurface
+                            )
+                            
+                            if (!isSavedReport) {
+                                AppButton(
+                                    variant = ButtonVariant.Text,
+                                    onClick = {
+                                        if (pagerState.currentPage < globalIssues.size) {
+                                            val currentIssue = globalIssues[pagerState.currentPage]
+                                            viewModel.dismissIssueForNode(
+                                                currentIssue.identifier.toString(),
+                                                currentIssue.sourceObjectId ?: "scene"
+                                            )
+                                        }
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+                                    AppText("DESCARTAR", variant = TextVariant.LabelLarge)
+                                }
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.medium))
+                        HorizontalDivider(thickness = 1.dp, color = AppTheme.colors.material.outlineVariant.copy(alpha = 0.5f))
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.large))
+                        
+                        HorizontalPager(
+                            state = pagerState,
+                            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                            verticalAlignment = Alignment.Top
+                        ) { page ->
+                            if (page < globalIssues.size) {
+                                val issue = globalIssues[page]
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    AccessibilitySection(title = "Descripción", content = issue.longDescription, icon = Icons.Default.Info)
+                                    Spacer(modifier = Modifier.height(AppTheme.spacing.large))
+                                    AccessibilitySection(title = "Problema Detectado", content = issue.messageTemplate.ifEmpty { "Incumplimiento ADA." }, icon = Icons.Default.Warning)
+                                    Spacer(modifier = Modifier.height(AppTheme.spacing.large))
+                                    AccessibilitySection(title = "Sugerencia de Mejora", content = issue.fixSuggestions.joinToString("\n").ifEmpty { "Ajustar elemento." }, icon = Icons.Default.Build)
+                                }
+                            }
+                        }
+                        
+                        if (globalIssues.size > 1) {
+                            Spacer(modifier = Modifier.height(AppTheme.spacing.xlarge))
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                repeat(globalIssues.size) { iteration ->
                                     val active = pagerState.currentPage == iteration
                                     Box(
                                         modifier = Modifier
