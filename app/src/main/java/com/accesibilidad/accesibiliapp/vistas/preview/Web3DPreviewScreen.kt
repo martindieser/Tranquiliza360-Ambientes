@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -65,6 +66,7 @@ fun Web3DPreviewScreen(
     val uiState by viewModel.uiState.collectAsState()
     val isSavedReport by viewModel.isSavedReport.collectAsState()
     val issuesMap by viewModel.objectIssuesMap.collectAsState()
+    val activeIssuesScoreSum by viewModel.activeIssuesScoreSum.collectAsState()
     val scope = rememberCoroutineScope()
     
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
@@ -165,7 +167,25 @@ fun Web3DPreviewScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = "",
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = "Puntaje total de issues activas",
+                            tint = AppTheme.colors.warning,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+                        AppText(
+                            text = String.format(java.util.Locale.getDefault(), "%.1f", activeIssuesScoreSum),
+                            variant = TextVariant.TitleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = AppTheme.colors.material.onSurface
+                        )
+                    }
+                },
                 actions = {
                     if (!isSavedReport) {
                         IconButton(onClick = {

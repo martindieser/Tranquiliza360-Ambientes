@@ -147,6 +147,15 @@ class Web3DPreviewViewModel @Inject constructor(
             issuesByNode
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
+    // 4. Score total de todas las issues activas sumadas
+    val activeIssuesScoreSum: StateFlow<Float> = allIssuesWithStatusFlow
+        .map { list ->
+            list.filter { it.status == IssueStatus.ACTIVE }
+                .sumOf { it.score.toDouble() }
+                .toFloat()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0f)
+
     fun loadProject(projectId: Long?, forceReadOnly: Boolean = false) {
         _projectId.value = projectId
         _forceReadOnly.value = forceReadOnly

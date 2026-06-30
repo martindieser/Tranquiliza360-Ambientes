@@ -18,9 +18,23 @@ fun AppTopBar(
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    AppTopBar(
+        title = { AppText(title) },
+        onBack = onBack,
+        actions = actions
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppTopBar(
+    title: @Composable () -> Unit,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
     Column {
         TopAppBar(
-            title = { AppText(title) },
+            title = title,
             navigationIcon = {
                 if (onBack != null) {
                     IconButton(onClick = onBack) {
