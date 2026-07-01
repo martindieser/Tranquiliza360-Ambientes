@@ -147,6 +147,17 @@ class RubricsLoader @Inject constructor(
                         val refValuesCm = dimension.Value.map { it * 2.54 }
                         Log.d("RubricsLoader", "Found Pos_Height for $resolvedId: ${dimension.Value} inches -> $refValuesCm cm")
                         
+                        val rawDependencies = detail.Dependency ?: emptyList()
+                        val validDependencies = rawDependencies
+                            .map { it.lowercase() }
+                            .filter { catalogMap.containsKey(it) || structuralMappings.containsKey(it) }
+
+                        val resolvedDependencies = validDependencies.mapNotNull { depKey ->
+                            (catalogMap[depKey] ?: catalogMap[depKey.split("_").first()])?.id 
+                                ?: structuralMappings[depKey] 
+                                ?: depKey
+                        }
+
                         rules.add(
                             PositionalRule(
                                 targetCatalogId = resolvedId,
@@ -155,7 +166,8 @@ class RubricsLoader @Inject constructor(
                                 referenceValuesCm = refValuesCm,
                                 messageTemplate = detail.Message,
                                 description = detail.ADA_description,
-                                fixSuggestions = detail.Suggestions
+                                fixSuggestions = detail.Suggestions,
+                                dependencies = resolvedDependencies
                             )
                         )
                     }
@@ -193,6 +205,17 @@ class RubricsLoader @Inject constructor(
                         val refValuesCm = dimension.Value.map { it * 2.54 }
                         Log.d("RubricsLoader", "Found Dim_Height for $resolvedId: ${dimension.Value} inches -> $refValuesCm cm")
                         
+                        val rawDependencies = detail.Dependency ?: emptyList()
+                        val validDependencies = rawDependencies
+                            .map { it.lowercase() }
+                            .filter { catalogMap.containsKey(it) || structuralMappings.containsKey(it) }
+
+                        val resolvedDependencies = validDependencies.mapNotNull { depKey ->
+                            (catalogMap[depKey] ?: catalogMap[depKey.split("_").first()])?.id 
+                                ?: structuralMappings[depKey] 
+                                ?: depKey
+                        }
+
                         rules.add(
                             DimensionRule(
                                 targetCatalogId = resolvedId,
@@ -201,7 +224,8 @@ class RubricsLoader @Inject constructor(
                                 referenceValuesCm = refValuesCm,
                                 messageTemplate = detail.Message,
                                 description = detail.ADA_description,
-                                fixSuggestions = detail.Suggestions
+                                fixSuggestions = detail.Suggestions,
+                                dependencies = resolvedDependencies
                             )
                         )
                     }

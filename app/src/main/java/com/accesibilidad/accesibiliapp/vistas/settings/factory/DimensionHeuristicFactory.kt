@@ -77,10 +77,15 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                 } else {
                     "${rule.referenceValuesCm.getOrNull(0)} cm"
                 }
+                val depStr = if (rule.dependencies.isNotEmpty()) {
+                    " (Cerca de: ${rule.dependencies.joinToString(", ") { getLabelForId(it) }} a <= ${rule.maxDistanceCm} cm)"
+                } else {
+                    ""
+                }
 
                 HeuristicFactoryUtils.RuleItemRow(
                     title = uiName,
-                    subtitle = "${rule.comparison}: $refStr",
+                    subtitle = "${rule.comparison}: $refStr$depStr",
                     description = rule.messageTemplate,
                     onClick = { editingRuleIndex = index },
                     onDelete = { deletingRuleIndex = index }
@@ -125,7 +130,7 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
 
             if (showAddDialog) {
                 EditDimensionRuleDialog(
-                    rule = DimensionRule("", "Dim_Height", "Between", listOf(50.0, 60.0), "La altura es XXX!"),
+                    rule = DimensionRule("", "Dim_Height", "Between", listOf(50.0, 60.0), "La altura es XXX!", dependencies = emptyList()),
                     isNew = true,
                     targetOptions = labelToIdMap.keys.toList(),
                     onDismiss = { showAddDialog = false },
@@ -158,6 +163,12 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
         var description by remember { mutableStateOf(rule.description) }
         var suggestionsStr by remember { mutableStateOf(rule.fixSuggestions.joinToString(", ")) }
         var score by remember { mutableStateOf(rule.score.toString()) }
+        
+        var hasDependencies by remember { mutableStateOf(rule.dependencies.isNotEmpty()) }
+        var selectedDeps by remember { 
+            mutableStateOf(rule.dependencies.map { getLabelForId(it) }.toSet()) 
+        }
+        var distance by remember { mutableStateOf(rule.maxDistanceCm.toString()) }
 
         AppDialogScaffold(
             title = if (isNew) "Nueva Regla de Altura" else "Editar Regla: $initialName",
@@ -171,6 +182,8 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                         } else {
                             listOf(val1.toDoubleOrNull() ?: 0.0)
                         }
+                        val depIds = if (hasDependencies) selectedDeps.mapNotNull { labelToIdMap[it] } else emptyList()
+                        val maxDistance = if (hasDependencies) distance.toDoubleOrNull() ?: 150.0 else 150.0
 
                         val updatedRule = rule.copy(
                             targetCatalogId = realId,
@@ -179,7 +192,9 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                             messageTemplate = message,
                             description = description,
                             fixSuggestions = suggestionsStr.split(",").map { it.trim() }.filter { it.isNotEmpty() },
-                            score = score.toFloatOrNull() ?: rule.score
+                            score = score.toFloatOrNull() ?: rule.score,
+                            dependencies = depIds,
+                            maxDistanceCm = maxDistance
                         )
                         onSave(updatedRule)
                     }
@@ -235,6 +250,19 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Sección de Dependencias
+                HeuristicFactoryUtils.DependencyConfigurationFields(
+                    hasDependencies = hasDependencies,
+                    onHasDependenciesChange = { hasDependencies = it },
+                    selectedDeps = selectedDeps,
+                    onSelectedDepsChange = { selectedDeps = it },
+                    distance = distance,
+                    onDistanceChange = { distance = it },
+                    allCatalogOptions = labelToIdMap.keys.toList()
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 

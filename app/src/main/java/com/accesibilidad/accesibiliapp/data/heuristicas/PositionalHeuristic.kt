@@ -18,7 +18,9 @@ data class PositionalRule(
     val description: String = "",
     val fixSuggestions: List<String> = emptyList(),
     val score: Float = 5.0f,
-    val category: IssueCategory = IssueCategory.OBJECT_POSITION
+    val category: IssueCategory = IssueCategory.OBJECT_POSITION,
+    val dependencies: List<String> = emptyList(),
+    val maxDistanceCm: Double = 150.0
 )
 
 @Serializable
@@ -27,7 +29,7 @@ data class PositionalHeuristic(
     override val id: String,
     override val name: String,
     val rules: List<PositionalRule> = emptyList()
-) : Heuristic {
+) : RASSARHeuristic() {
 
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("PositionalHeuristic", "Evaluando heurística: $name (ID: $id). Reglas: ${rules.size}")
@@ -36,8 +38,9 @@ data class PositionalHeuristic(
 
         rules.forEach { rule ->
             // Filtramos por el catalogId del objeto
-            val targets = allElements.filter { it.catalogId.lowercase() == rule.targetCatalogId.lowercase() }
-            Log.d("PositionalHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos encontrados")
+            val allTargets = allElements.filter { it.catalogId.lowercase() == rule.targetCatalogId.lowercase() }
+            val targets = filterActiveTargets(allTargets, scene, rule.dependencies, rule.maxDistanceCm)
+            Log.d("PositionalHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos activos a evaluar (de ${allTargets.size} encontrados)")
             
             targets.forEach { target ->
                 // Calculamos la altura de la base desde el suelo (Z)

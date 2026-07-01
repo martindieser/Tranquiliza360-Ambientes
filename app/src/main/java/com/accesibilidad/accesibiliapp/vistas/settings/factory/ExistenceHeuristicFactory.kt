@@ -5,14 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import com.accesibilidad.accesibiliapp.vistas.common.AppText
-import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -155,55 +152,6 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
     }
 
     @Composable
-    private fun RuleItemRow(
-        rule: ExistenceRule, 
-        onClick: () -> Unit,
-        onDelete: () -> Unit
-    ) {
-        val uiName = getLabelForId(rule.targetId)
-        val dependenciesStr = rule.dependentOnIds.joinToString(", ") { getLabelForId(it) }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onClick() }
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.Info,
-                contentDescription = null,
-                tint = AppTheme.colors.material.primary,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                AppText(text = uiName, variant = TextVariant.TitleMedium)
-                AppText(
-                    text = if (rule.mustExist) "Requerido: PRESENTE" else "Requerido: AUSENTE",
-                    variant = TextVariant.LabelSmall,
-                    color = if (rule.mustExist) AppTheme.colors.material.primary else AppTheme.colors.material.error
-                )
-                if (dependenciesStr.isNotEmpty()) {
-                    AppText(
-                        text = "Cerca de: $dependenciesStr (${rule.maxDistanceCm}cm)",
-                        variant = TextVariant.BodySmall,
-                        color = AppTheme.colors.material.onSurfaceVariant
-                    )
-                }
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Default.Delete,
-                    contentDescription = "Borrar regla",
-                    tint = AppTheme.colors.material.error.copy(alpha = 0.7f),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
-
-    @Composable
     private fun EditRuleDialog(
         rule: ExistenceRule,
         isNew: Boolean,
@@ -306,32 +254,15 @@ class ExistenceHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                     Spacer(modifier = Modifier.height(16.dp))
                     
                     // Sección de Dependencias
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Switch(
-                            checked = hasDependencies,
-                            onCheckedChange = { hasDependencies = it }
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        AppText("Depende de la cercanía a otros objetos", variant = TextVariant.BodyMedium)
-                    }
-
-                    if (hasDependencies) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        AppSelectField(
-                            label = "Objetos Ancla",
-                            options = labelToIdMap.keys.toList(),
-                            selectedOptions = selectedDeps,
-                            onSelectionChange = { selectedDeps = it },
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
-                        
-                        AppTextField(
-                            value = distance,
-                            onValueChange = { distance = it },
-                            label = "Distancia Máxima (cm)",
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                        )
-                    }
+                    HeuristicFactoryUtils.DependencyConfigurationFields(
+                        hasDependencies = hasDependencies,
+                        onHasDependenciesChange = { hasDependencies = it },
+                        selectedDeps = selectedDeps,
+                        onSelectedDepsChange = { selectedDeps = it },
+                        distance = distance,
+                        onDistanceChange = { distance = it },
+                        allCatalogOptions = labelToIdMap.keys.toList()
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
 

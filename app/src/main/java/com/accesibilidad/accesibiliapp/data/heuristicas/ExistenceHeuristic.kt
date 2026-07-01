@@ -27,7 +27,7 @@ data class ExistenceHeuristic(
     override val name: String,
     val rules: List<ExistenceRule> = emptyList(),
     val category: IssueCategory = IssueCategory.RISKY_ITEM
-) : Heuristic {
+) : RASSARHeuristic() {
 
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("ExistenceHeuristic", "Evaluando heurística compuesta '$name' (ID: $id). Reglas: ${rules.size}")

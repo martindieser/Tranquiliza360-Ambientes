@@ -18,7 +18,9 @@ data class DimensionRule(
     val description: String = "",
     val fixSuggestions: List<String> = emptyList(),
     val score: Float = 5.0f,
-    val category: IssueCategory = IssueCategory.OBJECT_DIMENSION
+    val category: IssueCategory = IssueCategory.OBJECT_DIMENSION,
+    val dependencies: List<String> = emptyList(),
+    val maxDistanceCm: Double = 150.0
 )
 
 @Serializable
@@ -27,7 +29,7 @@ data class DimensionHeuristic(
     override val id: String,
     override val name: String,
     val rules: List<DimensionRule> = emptyList()
-) : Heuristic {
+) : RASSARHeuristic() {
 
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("DimensionHeuristic", "Evaluando heurística: $name (ID: $id). Reglas: ${rules.size}")
@@ -36,8 +38,9 @@ data class DimensionHeuristic(
 
         rules.forEach { rule ->
             // Filtramos por el catalogId del objeto
-            val targets = allElements.filter { it.catalogId.lowercase() == rule.targetCatalogId.lowercase() }
-            Log.d("DimensionHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos encontrados")
+            val allTargets = allElements.filter { it.catalogId.lowercase() == rule.targetCatalogId.lowercase() }
+            val targets = filterActiveTargets(allTargets, scene, rule.dependencies, rule.maxDistanceCm)
+            Log.d("DimensionHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos activos a evaluar (de ${allTargets.size} encontrados)")
             
             targets.forEach { target ->
                 // Calculamos la altura total de la superficie desde el suelo (Z + altura objeto)

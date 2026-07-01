@@ -145,4 +145,42 @@ object HeuristicFactoryUtils {
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
         )
     }
+
+    @Composable
+    fun DependencyConfigurationFields(
+        hasDependencies: Boolean,
+        onHasDependenciesChange: (Boolean) -> Unit,
+        selectedDeps: Set<String>,
+        onSelectedDepsChange: (Set<String>) -> Unit,
+        distance: String,
+        onDistanceChange: (String) -> Unit,
+        allCatalogOptions: List<String>
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Switch(
+                checked = hasDependencies,
+                onCheckedChange = onHasDependenciesChange
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            AppText("Depende de la cercanía a otros objetos", variant = TextVariant.BodyMedium)
+        }
+
+        if (hasDependencies) {
+            Spacer(modifier = Modifier.height(8.dp))
+            AppSelectField(
+                label = "Objetos Ancla",
+                options = allCatalogOptions,
+                selectedOptions = selectedDeps,
+                onSelectionChange = onSelectedDepsChange,
+                modifier = Modifier.padding(vertical = 4.dp)
+            )
+            
+            AppTextField(
+                value = distance,
+                onValueChange = onDistanceChange,
+                label = "Distancia Máxima (cm)",
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            )
+        }
+    }
 }
