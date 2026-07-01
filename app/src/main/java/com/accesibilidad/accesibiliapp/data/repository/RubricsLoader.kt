@@ -158,6 +158,9 @@ class RubricsLoader @Inject constructor(
                                 ?: depKey
                         }
 
+                        val parsedDistanceCm = detail.RelativePosition?.Value?.firstOrNull()?.let { it * 2.54 }
+                        val maxDistanceCm = parsedDistanceCm ?: 100.0
+
                         rules.add(
                             PositionalRule(
                                 targetCatalogId = resolvedId,
@@ -167,7 +170,8 @@ class RubricsLoader @Inject constructor(
                                 messageTemplate = detail.Message,
                                 description = detail.ADA_description,
                                 fixSuggestions = detail.Suggestions,
-                                dependencies = resolvedDependencies
+                                dependencies = resolvedDependencies,
+                                maxDistanceCm = maxDistanceCm
                             )
                         )
                     }
@@ -216,6 +220,9 @@ class RubricsLoader @Inject constructor(
                                 ?: depKey
                         }
 
+                        val parsedDistanceCm = detail.RelativePosition?.Value?.firstOrNull()?.let { it * 2.54 }
+                        val maxDistanceCm = parsedDistanceCm ?: 100.0
+
                         rules.add(
                             DimensionRule(
                                 targetCatalogId = resolvedId,
@@ -225,7 +232,8 @@ class RubricsLoader @Inject constructor(
                                 messageTemplate = detail.Message,
                                 description = detail.ADA_description,
                                 fixSuggestions = detail.Suggestions,
-                                dependencies = resolvedDependencies
+                                dependencies = resolvedDependencies,
+                                maxDistanceCm = maxDistanceCm
                             )
                         )
                     }

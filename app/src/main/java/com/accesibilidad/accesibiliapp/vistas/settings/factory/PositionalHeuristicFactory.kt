@@ -130,7 +130,7 @@ class PositionalHeuristicFactory(private val labelToIdMap: Map<String, String>) 
 
             if (showAddDialog) {
                 EditPositionalRuleDialog(
-                    rule = PositionalRule("", "Pos_Height", "Between", listOf(40.0, 120.0), "La elevación es XXX!", dependencies = emptyList()),
+                    rule = PositionalRule("", "Pos_Height", "Between", listOf(40.0, 120.0), "La elevación es XXX!", dependencies = emptyList(), maxDistanceCm = 100.0),
                     isNew = true,
                     targetOptions = labelToIdMap.keys.toList(),
                     onDismiss = { showAddDialog = false },
@@ -183,7 +183,7 @@ class PositionalHeuristicFactory(private val labelToIdMap: Map<String, String>) 
                             listOf(val1.toDoubleOrNull() ?: 0.0)
                         }
                         val depIds = if (hasDependencies) selectedDeps.mapNotNull { labelToIdMap[it] } else emptyList()
-                        val maxDistance = if (hasDependencies) distance.toDoubleOrNull() ?: 150.0 else 150.0
+                        val maxDistance = if (hasDependencies) distance.toDoubleOrNull() ?: 100.0 else 100.0
 
                         val updatedRule = rule.copy(
                             targetCatalogId = realId,

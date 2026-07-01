@@ -130,7 +130,7 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
 
             if (showAddDialog) {
                 EditDimensionRuleDialog(
-                    rule = DimensionRule("", "Dim_Height", "Between", listOf(50.0, 60.0), "La altura es XXX!", dependencies = emptyList()),
+                    rule = DimensionRule("", "Dim_Height", "Between", listOf(50.0, 60.0), "La altura es XXX!", dependencies = emptyList(), maxDistanceCm = 100.0),
                     isNew = true,
                     targetOptions = labelToIdMap.keys.toList(),
                     onDismiss = { showAddDialog = false },
@@ -183,7 +183,7 @@ class DimensionHeuristicFactory(private val labelToIdMap: Map<String, String>) :
                             listOf(val1.toDoubleOrNull() ?: 0.0)
                         }
                         val depIds = if (hasDependencies) selectedDeps.mapNotNull { labelToIdMap[it] } else emptyList()
-                        val maxDistance = if (hasDependencies) distance.toDoubleOrNull() ?: 150.0 else 150.0
+                        val maxDistance = if (hasDependencies) distance.toDoubleOrNull() ?: 100.0 else 100.0
 
                         val updatedRule = rule.copy(
                             targetCatalogId = realId,

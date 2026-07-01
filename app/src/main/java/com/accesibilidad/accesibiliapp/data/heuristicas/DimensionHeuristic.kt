@@ -20,7 +20,7 @@ data class DimensionRule(
     val score: Float = 5.0f,
     val category: IssueCategory = IssueCategory.OBJECT_DIMENSION,
     val dependencies: List<String> = emptyList(),
-    val maxDistanceCm: Double = 150.0
+    val maxDistanceCm: Double = 100.0
 )
 
 @Serializable
