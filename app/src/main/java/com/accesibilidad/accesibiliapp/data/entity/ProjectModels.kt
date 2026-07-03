@@ -69,12 +69,21 @@ data class OpenFloorStairs(
 )
 
 @Serializable
+data class OpenFloorRoom(
+    val id: String,
+    val name: String = "",
+    val walls: List<String> = emptyList(),
+    val floorTexture: String? = null,
+    val area: Double? = null
+)
+
+@Serializable
 data class Floor(
     val id: String,
     val name: String,
     val level: Int,
     val walls: List<OpenFloorWall> = emptyList(),
-    val rooms: List<String> = emptyList(),
+    val rooms: List<OpenFloorRoom> = emptyList(),
     val doors: List<OpenFloorDoor> = emptyList(),
     val windows: List<OpenFloorWindow> = emptyList(),
     val furniture: List<OpenFloorFurniture> = emptyList(),

@@ -5,44 +5,60 @@ import kotlin.math.abs
 
 object ProjectMapper {
 
-    fun toScene(floors: List<Floor>, catalogMap: Map<String, CatalogItem>): Scene {
-        val rooms = floors.map { floor ->
-            val wallMap = floor.walls.associate { it.id to mapWall(it) }
+    fun toScene(projectData: ProjectData, catalogMap: Map<String, CatalogItem>): Scene {
+        // En el objeto Project del bridge cada floor indica un piso de la casa,
+        // En este caso se limita la funcionalidad a un único piso, por lo cual basta con tomar el primero siempre
+        val floor = projectData.floors.firstOrNull() ?: return Scene(emptyList())
+        val wallMap = floor.walls.associate { it.id to mapWall(it) }
 
-            // Agregar puertas a sus respectivas paredes
-            floor.doors.forEach { dtoDoor ->
-                wallMap[dtoDoor.wallId]?.addDoor(
-                    id = dtoDoor.id,
-                    width = dtoDoor.width,
-                    height = dtoDoor.height,
-                    positionOnWall = dtoDoor.position,
-                    swingDirection = if (dtoDoor.swingDirection == "right") SwingDirection.right else SwingDirection.left
-                )
-            }
-
-            // Agregar ventanas a sus respectivas paredes
-            floor.windows.forEach { dtoWindow ->
-                wallMap[dtoWindow.wallId]?.addWindow(
-                    id = dtoWindow.id,
-                    width = dtoWindow.width,
-                    height = dtoWindow.height,
-                    sillHeight = dtoWindow.sillHeight,
-                    positionOnWall = dtoWindow.position
-                )
-            }
-
-            val objects = floor.furniture.map { dtoFurniture ->
-                mapFurnitureToRoomObject(dtoFurniture, catalogMap[dtoFurniture.catalogId])
-            }
-
-            Room(
-                id = floor.id,
-                objects = objects,
-                walls = wallMap.values.toList()
+        // Agregar puertas a sus respectivas paredes
+        floor.doors.forEach { dtoDoor ->
+            wallMap[dtoDoor.wallId]?.addDoor(
+                id = dtoDoor.id,
+                width = dtoDoor.width,
+                height = dtoDoor.height,
+                positionOnWall = dtoDoor.position,
+                swingDirection = if (dtoDoor.swingDirection == "right") SwingDirection.right else SwingDirection.left
             )
         }
 
-        return Scene(rooms = rooms)
+        // Agregar ventanas a sus respectivas paredes
+        floor.windows.forEach { dtoWindow ->
+            wallMap[dtoWindow.wallId]?.addWindow(
+                id = dtoWindow.id,
+                width = dtoWindow.width,
+                height = dtoWindow.height,
+                sillHeight = dtoWindow.sillHeight,
+                positionOnWall = dtoWindow.position
+            )
+        }
+
+        val objects = floor.furniture.map { dtoFurniture ->
+            mapFurnitureToRoomObject(dtoFurniture, catalogMap[dtoFurniture.catalogId])
+        }
+
+        val roomsList = mutableListOf<Room>()
+
+        if (floor.rooms.isNotEmpty()) {
+            floor.rooms.forEach { dtoRoom ->
+                val roomWalls = dtoRoom.walls.mapNotNull { wallMap[it] }
+
+                // Filtrar muebles que caen dentro del polígono de esta habitación
+                val roomObjects = objects.filter { obj ->
+                    isPointInRoom(Point2D(obj.pos.x, obj.pos.y), roomWalls)
+                }
+
+                roomsList.add(
+                    Room(
+                        id = dtoRoom.id,
+                        objects = roomObjects,
+                        walls = roomWalls
+                    )
+                )
+            }
+        }
+
+        return Scene(rooms = roomsList)
     }
 
     private fun mapWall(dtoWall: OpenFloorWall): Wall {
@@ -77,5 +93,20 @@ object ProjectMapper {
             flipX = scaleX < 0,
             flipY = scaleY < 0
         )
+    }
+
+    private fun isPointInRoom(point: Point2D, roomWalls: List<Wall>): Boolean {
+        var isInside = false
+        for (wall in roomWalls) {
+            val vi = wall.startPoint
+            val vj = wall.endPoint
+            // Algoritmo de Ray-Casting directo sobre los segmentos de las paredes de la habitación
+            if (((vi.y > point.y) != (vj.y > point.y)) &&
+                (point.x < (vj.x - vi.x) * (point.y - vi.y) / (vj.y - vi.y) + vi.x)
+            ) {
+                isInside = !isInside
+            }
+        }
+        return isInside
     }
 }
