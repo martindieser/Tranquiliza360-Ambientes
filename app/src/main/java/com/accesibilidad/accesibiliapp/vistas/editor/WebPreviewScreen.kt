@@ -45,7 +45,7 @@ fun WebPreviewScreen(
     ) { uri ->
         if (uri != null && jsonToExport != null) {
             try {
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                context.contentResolver.openOutputStream(uri, "wt")?.use { outputStream ->
                     outputStream.write(jsonToExport!!.toByteArray())
                 }
                 Toast.makeText(context, "Archivo guardado exitosamente", Toast.LENGTH_SHORT).show()
@@ -473,8 +473,7 @@ fun EditorBottomSheetContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(200.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
+                        contentAlignment = Alignment.Center) {
                         AppText("Selecciona un objeto para editar sus propiedades", variant = TextVariant.BodyMedium)
                     }
                 }
