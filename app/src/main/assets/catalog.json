@@ -1,27 +1,19 @@
 [
-
-  { "yoloId": 2, "id": "grabbar", "yoloLabel": "Barra de apoyo", "name": "Barra de Apoyo", "category": "Accesibilidad", "icon": "➖", "color": "#757575", "width": 60, "depth": 5, "height": 5, "modelFile": "grab_bar.glb", "wallAttached": true },
-  { "yoloId": 3, "id": "Knives", "yoloLabel": "Cuchillo", "name": "Cuchillo", "category": "Utensilios", "icon": "🔪", "color": "#BDBDBD", "width": 20, "depth": 2, "height": 2, "modelFile": "knife.glb" },
-  { "yoloId": 4, "id": "medication", "yoloLabel": "Medicamentos", "name": "Medicamentos", "category": "Salud", "icon": "💊", "color": "#F44336", "width": 15, "depth": 10, "height": 5, "modelFile": "simple_pill_bottle.glb" },
-  { "yoloId": 5, "id": "Carpet", "yoloLabel": "Alfombra", "name": "Alfombra", "category": "Decoración", "icon": "🧶", "color": "#8D6E63", "width": 200, "depth": 150, "height": 1, "modelFile": "rugRectangle.glb" },
-  { "yoloId": 6, "id": "Scissors", "yoloLabel": "Tijeras", "name": "Tijeras", "category": "Utensilios", "icon": "✂️", "color": "#455A64", "width": 15, "depth": 8, "height": 1, "modelFile": "scissor.glb" },
-  { "yoloId": 7, "id": "FireAlarms", "yoloLabel": "Detector de humo", "name": "Detector de Humo", "category": "Seguridad", "icon": "🚨", "color": "#ECEFF1", "width": 12, "depth": 12, "height": 5, "modelFile": "swag_fire_alarm.glb" },
-  { "yoloId": 11, "id": "toilet", "yoloLabel": "Inodoro", "name": "Inodoro", "category": "Baño", "icon": "🚽", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "toilet.glb" },
-
-
-
-  { "yoloId": 25, "id": "bathtub", "yoloLabel": "bathtub", "name": "Bathtub", "category": "Baño", "icon": "🚽", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "bathtub.glb" },
-
-
-  { "yoloId": 20, "id": "gabinete", "yoloLabel": "gabinete", "name": "Gabinete", "category": "Cocina", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "cabinet.glb" },
-  { "yoloId": 21, "id": "sink", "yoloLabel": "pileta", "name": "Pileta", "category": "Baño", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "sink.glb" },
-  { "yoloId": 22, "id": "counter", "yoloLabel": "mesada", "name": "Mesada", "category": "Cocina", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "counter.glb" },
-
-  { "yoloId": 8, "id": "lightingswitch", "yoloLabel": "Interruptor", "name": "Interruptor", "category": "Instalaciones", "icon": "🔘", "color": "#CFD8DC", "width": 8, "depth": 2, "height": 12, "modelFile": "light_switch.glb", "wallAttached": true },
-  { "yoloId": 1, "id": "outlets", "yoloLabel": "Enchufe eléctrico", "name": "Enchufe Eléctrico", "category": "Instalaciones", "icon": "🔌", "color": "#607D8B", "width": 10, "depth": 5, "height": 10, "modelFile": "outlet.glb", "wallAttached": true },
-
-  { "yoloId": 10, "id": "bed", "yoloLabel": "Cama", "name": "Cama Matrimonial", "category": "Dormitorio", "icon": "🛏️", "color": "#9C27B0", "width": 200, "depth": 150, "height": 60, "modelFile": "bedDouble.glb" },
-
-  { "yoloId": 17, "id": "table", "yoloLabel": "Mesa del comedor", "name": "Mesa de Comedor", "category": "Muebles", "icon": "Table", "color": "#795548", "width": 120, "depth": 80, "height": 75, "modelFile": "table.glb" }
-
+  { "yoloId": 10, "id": "bed", "name": "Cama Matrimonial", "color": "#9C27B0", "width": 200, "depth": 150, "height": 60, "modelFile": "bedDouble.glb" },
+  { "yoloId": 17, "id": "table", "name": "Mesa de Comedor", "color": "#795548", "width": 120, "depth": 80, "height": 75, "modelFile": "table.glb" },
+  { "yoloId": 22, "id": "counter", "name": "Mesada", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "counter.glb" },
+  { "yoloId": 20, "id": "cabinet", "name": "Gabinete", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "cabinet.glb" },
+  { "yoloId": 21, "id": "sink", "name": "Pileta", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "sink.glb" },
+  { "yoloId": 8, "id": "lightingswitch", "name": "Interruptor", "color": "#CFD8DC", "width": 8, "depth": 2, "height": 12, "modelFile": "light_switch.glb", "wallAttached": true },
+  { "yoloId": 2, "id": "grabbar", "name": "Barra de Apoyo", "color": "#757575", "width": 60, "depth": 5, "height": 5, "modelFile": "grab_bar.glb", "wallAttached": true },
+  { "yoloId": 1, "id": "outlets", "name": "Enchufe Eléctrico", "color": "#607D8B", "width": 10, "depth": 5, "height": 10, "modelFile": "outlet.glb", "wallAttached": true },
+  { "yoloId": 5, "id": "Carpet", "name": "Alfombra", "color": "#8D6E63", "width": 200, "depth": 150, "height": 1, "modelFile": "rugRectangle.glb" },
+  { "yoloId": 6, "id": "Scissors", "name": "Tijeras", "color": "#455A64", "width": 15, "depth": 8, "height": 1, "modelFile": "scissor.glb" },
+  { "yoloId": 3, "id": "Knives", "name": "Cuchillo", "color": "#BDBDBD", "width": 20, "depth": 2, "height": 2, "modelFile": "knife.glb" },
+  { "yoloId": 4, "id": "medication", "name": "Medicamentos", "color": "#F44336", "width": 15, "depth": 10, "height": 5, "modelFile": "simple_pill_bottle.glb" },
+  { "yoloId": 7, "id": "FireAlarms", "name": "Detector de Humo", "color": "#ECEFF1", "width": 12, "depth": 12, "height": 5, "modelFile": "swag_fire_alarm.glb" },
+  { "yoloId": 11, "id": "toilet", "name": "Inodoro", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "toilet.glb" },
+  { "yoloId": 25, "id": "bathtub", "name": "Bathtub", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "bathtub.glb" },
+  { "yoloId": 26, "id": "sofa", "name": "Sofa", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "sofa.glb" },
+  { "yoloId": 27, "id": "chair", "name": "Silla", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "chair.glb" }
 ]

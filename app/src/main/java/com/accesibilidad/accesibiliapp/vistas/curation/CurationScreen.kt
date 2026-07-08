@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,7 +21,6 @@ import com.accesibilidad.accesibiliapp.vistas.common.AppDialogScaffold
 import com.accesibilidad.accesibiliapp.vistas.common.AppText
 import com.accesibilidad.accesibiliapp.vistas.common.AppTopBar
 import com.accesibilidad.accesibiliapp.vistas.common.ButtonVariant
-import com.accesibilidad.accesibiliapp.vistas.common.CardVariant
 import com.accesibilidad.accesibiliapp.vistas.common.TextVariant
 import com.accesibilidad.accesibiliapp.vistas.tokens.AppTheme
 
@@ -92,7 +90,7 @@ fun CurationScreen(
                     )
                 }
                 
-                items(items, key = { it.yoloLabel }) { item ->
+                items(items, key = { it.name }) { item ->
                     AppCard(
                         modifier = Modifier.fillMaxWidth(),
                         containerColor = AppTheme.colors.material.surfaceVariant.copy(alpha = 0.5f)
@@ -106,19 +104,14 @@ fun CurationScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 AppText(
-                                    text = item.displayName,
+                                    text = item.name,
                                     variant = TextVariant.TitleMedium,
                                     fontWeight = FontWeight.Bold
-                                )
-                                AppText(
-                                    text = "Tag: ${item.yoloLabel}",
-                                    variant = TextVariant.BodySmall,
-                                    color = AppTheme.colors.material.onSurfaceVariant
                                 )
                             }
                             
                             IconButton(
-                                onClick = { viewModel.removeItem(item.yoloLabel) },
+                                onClick = { viewModel.removeItem(item.name) },
                                 colors = IconButtonDefaults.iconButtonColors(contentColor = AppTheme.colors.material.error)
                             ) {
                                 Icon(Icons.Default.Delete, contentDescription = "Eliminar")
@@ -136,7 +129,7 @@ fun CurationScreen(
             title = "Añadir Objeto",
             content = {
                 val availableItems = viewModel.fullCatalogItems.filter { catalogItem ->
-                    items.none { it.yoloLabel == catalogItem.yoloLabel }
+                    items.none { it.name == catalogItem.name }
                 }
                 
                 if (availableItems.isEmpty()) {
@@ -152,7 +145,7 @@ fun CurationScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
-                                        viewModel.addItem(catalogItem.yoloLabel)
+                                        viewModel.addItem(catalogItem.name)
                                         showAddDialog = false
                                     }
                                     .padding(vertical = AppTheme.spacing.listSpacing, horizontal = AppTheme.spacing.small),
@@ -160,13 +153,8 @@ fun CurationScreen(
                             ) {
                                 Column {
                                     AppText(
-                                        text = catalogItem.displayName,
+                                        text = catalogItem.name,
                                         variant = TextVariant.BodyLarge
-                                    )
-                                    AppText(
-                                        text = catalogItem.yoloLabel,
-                                        variant = TextVariant.BodySmall,
-                                        color = AppTheme.colors.material.onSurfaceVariant
                                     )
                                 }
                             }

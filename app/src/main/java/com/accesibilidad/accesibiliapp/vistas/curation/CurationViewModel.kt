@@ -9,9 +9,7 @@ import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 
 data class CurationItem(
-    val yoloLabel: String,
-    val displayName: String,
-    val icon: String
+    val name: String
 )
 
 @HiltViewModel
@@ -25,18 +23,16 @@ class WebPreviewCurationViewModel @Inject constructor(
 
     val curationItems: StateFlow<List<CurationItem>> = _selectedLabels.map { labels ->
         labels.map { label ->
-            val catalogItem = catalogRepository.items.find { it.yoloLabel == label }
+            val catalogItem = catalogRepository.items.find { it.name == label }
             CurationItem(
-                yoloLabel = label,
-                displayName = catalogItem?.name ?: label,
-                icon = catalogItem?.icon ?: "help"
+                name = catalogItem?.name ?: label
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val fullCatalogItems: List<CurationItem> by lazy {
         catalogRepository.items.map {
-            CurationItem(it.yoloLabel, it.name, it.icon)
+            CurationItem(it.name)
         }
     }
 
@@ -44,12 +40,12 @@ class WebPreviewCurationViewModel @Inject constructor(
         _selectedLabels.value = captureRepository.recordedLabels.value
     }
 
-    fun addItem(yoloLabel: String) {
-        _selectedLabels.update { it + yoloLabel }
+    fun addItem(name: String) {
+        _selectedLabels.update { it + name }
     }
 
-    fun removeItem(yoloLabel: String) {
-        _selectedLabels.update { it - yoloLabel }
+    fun removeItem(name: String) {
+        _selectedLabels.update { it - name }
     }
 
     fun confirmCuration() {

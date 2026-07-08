@@ -29,8 +29,8 @@ class HeuristicListViewModel @Inject constructor(
     val getAll: Flow<List<Heuristic>> = repo.getAll()
     val labels: Flow<List<String>> = detector.labels
     
-    // Map de YoloLabel (UI) -> Catalog ID (Interno) para las heurísticas
-    val labelToIdMap: Map<String, String> = catalogRepository.items.associate { it.yoloLabel to it.id.lowercase() }
+    // Map de Name (UI) -> Catalog ID (Interno) para las heurísticas
+    val labelToIdMap: Map<String, String> = catalogRepository.items.associate { it.name to it.id.lowercase() }
 
     fun getById(id: String): Flow<Heuristic?> = repo.getHeuristic(id)
 

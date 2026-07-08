@@ -11,10 +11,7 @@ import javax.inject.Singleton
 data class CatalogItem(
     val yoloId: Int,
     val id: String,
-    val yoloLabel: String,
     val name: String,
-    val category: String,
-    val icon: String,
     val color: String,
     val width: Int,
     val depth: Int,
@@ -27,8 +24,6 @@ data class CatalogItem(
 data class FurnitureDef(
     val id: String,
     val name: String,
-    val category: String,
-    val icon: String,
     val color: String,
     val width: Int,
     val depth: Int,
@@ -77,7 +72,7 @@ class CatalogRepository @Inject constructor(
         }
         val maxId = items.maxOf { it.yoloId }
         val labels = MutableList(maxId + 1) { "unknown" }
-        items.forEach { labels[it.yoloId] = it.yoloLabel }
+        items.forEach { labels[it.yoloId] = it.name }
         Log.d(TAG, "Labels generadas para YOLO: ${labels.size} labels (Max ID: $maxId)")
         return labels
     }
@@ -91,15 +86,13 @@ class CatalogRepository @Inject constructor(
         val itemsToFormat = if (filterLabels.isEmpty()) {
             items
         } else {
-            items.filter { it.yoloLabel in filterLabels }
+            items.filter { it.name in filterLabels }
         }
 
         val bridgeCatalog = itemsToFormat.map { item ->
             FurnitureDef(
                 id = item.id,
                 name = item.name,
-                category = item.category,
-                icon = item.icon,
                 color = item.color,
                 width = item.width,
                 depth = item.depth,
@@ -126,8 +119,6 @@ class CatalogRepository @Inject constructor(
         return FurnitureDef(
             id = item.id,
             name = item.name,
-            category = item.category,
-            icon = item.icon,
             color = item.color,
             width = item.width,
             depth = item.depth,

@@ -26,7 +26,7 @@ class WebPreviewViewModel @Inject constructor(
 
     val catalogItems: StateFlow<List<CatalogItem>> = captureRepository.recordedLabels.map { labels ->
         if (labels.isEmpty()) catalogRepository.items
-        else catalogRepository.items.filter { it.yoloLabel in labels }
+        else catalogRepository.items.filter { it.name in labels }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), catalogRepository.items)
 
     fun loadProject(projectId: Long?) {
