@@ -34,6 +34,9 @@ fun AppNavGraph(
                 },
                 onNavigateTo3DPreview = { projectId ->
                     navController.navigate(AppRoute.Web3DPreview.createRoute(projectId, readOnly = true))
+                },
+                onNavigateToWebPreview = { projectId ->
+                    navController.navigate(AppRoute.WebPreview.createRoute(projectId))
                 }
             )
         }

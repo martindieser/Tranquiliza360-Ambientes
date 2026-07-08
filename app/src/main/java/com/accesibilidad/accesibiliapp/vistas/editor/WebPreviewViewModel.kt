@@ -9,6 +9,7 @@ import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.CatalogItem
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -27,7 +28,9 @@ class WebPreviewViewModel @Inject constructor(
     val catalogItems: StateFlow<List<CatalogItem>> = captureRepository.recordedLabels.map { labels ->
         if (labels.isEmpty()) catalogRepository.items
         else catalogRepository.items.filter { it.name in labels }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), catalogRepository.items)
+    }
+    .flowOn(Dispatchers.IO)
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun loadProject(projectId: Long?) {
         viewModelScope.launch {
