@@ -37,6 +37,7 @@ class CaptureRepository @Inject constructor() {
     }
 
     fun setCurrentProjectJson(json: String?) {
+        android.util.Log.d("CaptureRepository", "setCurrentProjectJson llamado con: $json")
         _currentProjectJson.value = json
     }
 

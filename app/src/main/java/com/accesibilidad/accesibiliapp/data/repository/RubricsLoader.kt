@@ -294,7 +294,7 @@ class RubricsLoader @Inject constructor(
                             fixSuggestions = existenceRubric.Suggestions,
                             description = existenceRubric.ADA_description,
                             dependentOnIds = validDependencies.mapNotNull { depKey ->
-                                (catalogMap[depKey] ?: catalogMap[depKey.split("_").first()])?.yoloLabel 
+                                (catalogMap[depKey] ?: catalogMap[depKey.split("_").first()])?.id 
                                     ?: structuralMappings[depKey] 
                                     ?: depKey
                             },

@@ -1,6 +1,6 @@
 package com.accesibilidad.accesibiliapp.data.entity
 
-import kotlin.math.pow
+import kotlin.math.sqrt
 
 
 data class Dimensions(
@@ -16,6 +16,7 @@ interface SpatialElement {
     fun position(): Point3D
     fun dimensions(): Dimensions
     fun heightFromFloor(): Double   // posicionamiento respecto del suelo
+    fun centroid(): Point3D
 }
 
 data class RoomObject(
@@ -34,7 +35,14 @@ data class RoomObject(
 ) : SpatialElement {
     override fun position() = pos
     override fun dimensions() = Dimensions(width, height, depth)
-    override fun heightFromFloor() = pos.z
+    override fun heightFromFloor() = pos.z + height // Puede variar si hay rotación en el eje X o Y
+
+    override fun centroid(): Point3D {
+        // En OpenFloor y los editores 3D estándar, la posición (pos.x, pos.y) representa el centro de la base
+        // del objeto en el plano horizontal (XY), mientras que pos.z (elevación) es la base inferior.
+        // Por tanto, el centroide 3D tiene las mismas coordenadas XY y su Z se desplaza a la mitad de su altura.
+        return Point3D(pos.x, pos.y, pos.z + height / 2.0)
+    }
 }
 
 enum class SwingDirection { left, right }
@@ -45,11 +53,18 @@ data class Window (
     val height: Double,
     val sillHeight: Double,
     val absolutePosition: Point3D,
+    val positionOnWall: Double,
     )  : SpatialElement {
     override val catalogId = "window"
     override fun position() = absolutePosition
     override fun dimensions() = Dimensions(width, height, depth = 0.0)
     override fun heightFromFloor() = sillHeight  // las puertas arrancan del suelo
+
+    override fun centroid(): Point3D {
+        // La absolutePosition es el centro de la ventana en la base de la pared (z = 0)
+        // El centroide real en el eje Z estará a la altura del antepecho (sillHeight) más la mitad de la altura de la ventana
+        return Point3D(absolutePosition.x, absolutePosition.y, sillHeight + height / 2.0)
+    }
 }
 
 data class Door (
@@ -63,6 +78,12 @@ data class Door (
     override fun position() = absolutePosition
     override fun dimensions() = Dimensions(width, height, depth = 0.0)
     override fun heightFromFloor() = 0.0  // las puertas arrancan del suelo
+
+    override fun centroid(): Point3D {
+        // La absolutePosition es el centro de la puerta en la base de la pared (z = 0)
+        // El centroide real en el eje Z estará a la mitad de la altura de la puerta
+        return Point3D(absolutePosition.x, absolutePosition.y, height / 2.0)
+    }
 }
 
 class Wall (
@@ -107,6 +128,7 @@ class Wall (
             width = width,
             height = height,
             sillHeight = sillHeight,
+            positionOnWall = positionOnWall,
             absolutePosition = absolutePositionAt(positionOnWall),
         )
         _windows.add(window)
@@ -128,67 +150,31 @@ class Wall (
 
 
 data class Room (
-    val id: String,
-    val objects: List<RoomObject>,
-    val walls: List<Wall>
-)
-
-
-object DistanceCalculator {
-    fun distanceBetween(a: SpatialElement, b: SpatialElement): Double {
-        val dx = a.position().x - b.position().x
-        val dy = a.position().y - b.position().y
-        val dz = a.position().z - b.position().z
-        return Math.sqrt(dx*dx + dy*dy + dz*dz)
+    private val id: String,
+    private val objects: List<RoomObject>,
+    private val walls: List<Wall>
+) {
+    // Devuelve de forma unificada todos los elementos espaciales de la habitación (muebles, puertas y ventanas)
+    val elements: List<SpatialElement> by lazy {
+        objects + walls.flatMap { it.doors + it.windows }
     }
-    fun distanceToWall(point: Point3D, wall: Wall): Double {
-        val ax = wall.startPoint.x;  val ay = wall.startPoint.y
-        val bx = wall.endPoint.x;    val by = wall.endPoint.y
-        val px = point.x;            val py = point.y
-
-        val dx = bx - ax;  val dy = by - ay
-        val lenSq = dx*dx + dy*dy
-
-        // t es qué tan "avanzado" sobre el segmento está el punto más cercano
-        // si t=0 es el inicio, t=1 es el final, en el medio es algún punto intermedio
-        val t = ((px - ax)*dx + (py - ay)*dy) / lenSq
-
-        // clamp: si cae fuera del segmento, usamos el extremo más cercano
-        val tClamped = t.coerceIn(0.0, 1.0)
-
-        val closestX = ax + tClamped * dx
-        val closestY = ay + tClamped * dy
-
-        val distXY = Math.sqrt((px - closestX).pow(2) + (py - closestY).pow(2))
-        // podés ignorar Z si todas las paredes están al mismo nivel
-        return distXY
+    fun query(spec: Specification<SpatialElement>): List<SpatialElement> {
+        return elements.filter { spec.isSatisfiedBy(it) }
     }
 }
 
 
 class Scene (
-    val rooms: List<Room>,
+    private val rooms: List<Room>,
 ) {
-    val allElements: List<SpatialElement>
-        get() = rooms.flatMap { room ->
-            val objects: List<SpatialElement> = room.objects
-            val wallElements: List<SpatialElement> = room.walls.flatMap { wall ->
-                wall.doors + wall.windows
-            }
-            objects + wallElements
-        }
 
+    @JvmName("queryRooms")
+    fun query(spec: Specification<Room>): List<Room> {
+        return rooms.filter { spec.isSatisfiedBy(it) }
+    }
 
-    // El elemento más cercano a uno dado
-    fun nearestTo(element: SpatialElement): SpatialElement? =
-        allElements
-            .filter { it.id != element.id }
-            .minByOrNull { DistanceCalculator.distanceBetween(element, it) }
-
-    // Todos los elementos dentro de un radio
-    fun elementsWithinRadius(element: SpatialElement, radius: Double): List<SpatialElement> =
-        allElements
-            .filter { it.id != element.id }
-            .filter { DistanceCalculator.distanceBetween(element, it) <= radius }
-
+    @JvmName("queryElements")
+    fun query(spec: Specification<SpatialElement>): List<SpatialElement> {
+        return rooms.flatMap { it.query(spec) }
+    }
 }

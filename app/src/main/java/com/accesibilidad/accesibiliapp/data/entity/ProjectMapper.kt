@@ -6,31 +6,54 @@ import kotlin.math.abs
 object ProjectMapper {
 
     fun toScene(projectData: ProjectData, catalogMap: Map<String, CatalogItem>): Scene {
+        android.util.Log.d("ProjectMapper", "Iniciando mapeo de ProjectData a Scene. ID del Proyecto: ${projectData.id}, Nombre: ${projectData.name}")
+        
         // En el objeto Project del bridge cada floor indica un piso de la casa,
         // En este caso se limita la funcionalidad a un único piso, por lo cual basta con tomar el primero siempre
-        val floor = projectData.floors.firstOrNull() ?: return Scene(emptyList())
+        val floor = projectData.floors.firstOrNull()
+        if (floor == null) {
+            android.util.Log.w("ProjectMapper", "El proyecto no contiene pisos. Retornando escena vacía.")
+            return Scene(emptyList())
+        }
+        
+        android.util.Log.d("ProjectMapper", "Mapeando piso principal: ${floor.id} (Nombre: ${floor.name}, Nivel: ${floor.level})")
+        android.util.Log.d("ProjectMapper", "Piso contiene: ${floor.walls.size} paredes, ${floor.doors.size} puertas, ${floor.windows.size} ventanas, ${floor.furniture.size} muebles, ${floor.rooms.size} habitaciones.")
+
         val wallMap = floor.walls.associate { it.id to mapWall(it) }
 
         // Agregar puertas a sus respectivas paredes
         floor.doors.forEach { dtoDoor ->
-            wallMap[dtoDoor.wallId]?.addDoor(
-                id = dtoDoor.id,
-                width = dtoDoor.width,
-                height = dtoDoor.height,
-                positionOnWall = dtoDoor.position,
-                swingDirection = if (dtoDoor.swingDirection == "right") SwingDirection.right else SwingDirection.left
-            )
+            val wall = wallMap[dtoDoor.wallId]
+            if (wall != null) {
+                val swingDir = if (dtoDoor.swingDirection == "right") SwingDirection.right else SwingDirection.left
+                val door = wall.addDoor(
+                    id = dtoDoor.id,
+                    width = dtoDoor.width,
+                    height = dtoDoor.height,
+                    positionOnWall = dtoDoor.position,
+                    swingDirection = swingDir
+                )
+                android.util.Log.d("ProjectMapper", "  + Puerta agregada a pared '${wall.id}': ID=${door.id}, width=${door.width}, height=${door.height}, swing=${door.swingDirection}")
+            } else {
+                android.util.Log.w("ProjectMapper", "  ! No se encontró la pared '${dtoDoor.wallId}' para la puerta '${dtoDoor.id}'")
+            }
         }
 
         // Agregar ventanas a sus respectivas paredes
         floor.windows.forEach { dtoWindow ->
-            wallMap[dtoWindow.wallId]?.addWindow(
-                id = dtoWindow.id,
-                width = dtoWindow.width,
-                height = dtoWindow.height,
-                sillHeight = dtoWindow.sillHeight,
-                positionOnWall = dtoWindow.position
-            )
+            val wall = wallMap[dtoWindow.wallId]
+            if (wall != null) {
+                val window = wall.addWindow(
+                    id = dtoWindow.id,
+                    width = dtoWindow.width,
+                    height = dtoWindow.height,
+                    sillHeight = dtoWindow.sillHeight,
+                    positionOnWall = dtoWindow.position
+                )
+                android.util.Log.d("ProjectMapper", "  + Ventana agregada a pared '${wall.id}': ID=${window.id}, width=${window.width}, height=${window.height}, sillHeight=${window.sillHeight}")
+            } else {
+                android.util.Log.w("ProjectMapper", "  ! No se encontró la pared '${dtoWindow.wallId}' para la ventana '${dtoWindow.id}'")
+            }
         }
 
         val objects = floor.furniture.map { dtoFurniture ->
@@ -40,13 +63,73 @@ object ProjectMapper {
         val roomsList = mutableListOf<Room>()
 
         if (floor.rooms.isNotEmpty()) {
+            val doorPositions = floor.doors.associate { it.id to it.position }
+            val windowPositions = floor.windows.associate { it.id to it.position }
+
             floor.rooms.forEach { dtoRoom ->
-                val roomWalls = dtoRoom.walls.mapNotNull { wallMap[it] }
+                val originalRoomWalls = dtoRoom.walls.mapNotNull { wallMap[it] }
+
+                android.util.Log.d("ProjectMapper", "Procesando habitación: ${dtoRoom.id} (Nombre: '${dtoRoom.name}'). Paredes de la habitación: ${dtoRoom.walls.joinToString()}")
+
+                val roomWalls = originalRoomWalls.map { sharedWall ->
+                    val localWall = Wall(
+                        id = sharedWall.id,
+                        thickness = sharedWall.thickness,
+                        startPoint = sharedWall.startPoint,
+                        endPoint = sharedWall.endPoint
+                    )
+
+                    sharedWall.doors.forEach { door ->
+                        val belongs = isElementInRoom(door, sharedWall, originalRoomWalls)
+                        android.util.Log.d("ProjectMapper", "  - Verificando Puerta '${door.id}' en pared '${sharedWall.id}': ¿Pertenece a '${dtoRoom.id}'? $belongs")
+                        if (belongs) {
+                            val posOnWall = doorPositions[door.id] ?: 0.0
+                            localWall.addDoor(
+                                id = door.id,
+                                width = door.width,
+                                height = door.height,
+                                positionOnWall = posOnWall,
+                                swingDirection = door.swingDirection
+                            )
+                        }
+                    }
+
+                    sharedWall.windows.forEach { window ->
+                        val belongs = isElementInRoom(window, sharedWall, originalRoomWalls)
+                        android.util.Log.d("ProjectMapper", "  - Verificando Ventana '${window.id}' en pared '${sharedWall.id}': ¿Pertenece a '${dtoRoom.id}'? $belongs")
+                        if (belongs) {
+                            val posOnWall = windowPositions[window.id] ?: 0.0
+                            localWall.addWindow(
+                                id = window.id,
+                                width = window.width,
+                                height = window.height,
+                                sillHeight = window.sillHeight,
+                                positionOnWall = posOnWall
+                            )
+                        }
+                    }
+
+                    localWall
+                }
 
                 // Filtrar muebles que caen dentro del polígono de esta habitación
                 val roomObjects = objects.filter { obj ->
-                    isPointInRoom(Point2D(obj.pos.x, obj.pos.y), roomWalls)
+                    val inside = isPointInRoom(Point2D(obj.pos.x, obj.pos.y), roomWalls)
+                    android.util.Log.d("ProjectMapper", "  - Mueble '${obj.id}' (${obj.catalogId}) en (${obj.pos.x}, ${obj.pos.y}): ¿Está en la habitación '${dtoRoom.id}'? $inside")
+                    inside
                 }
+
+                val doorsInRoom = roomWalls.flatMap { it.doors }
+                val windowsInRoom = roomWalls.flatMap { it.windows }
+                
+                android.util.Log.d(
+                    "ProjectMapper", 
+                    "Habitación '${dtoRoom.id}' ('${dtoRoom.name}') creada exitosamente con: " +
+                    "${roomWalls.size} paredes, " +
+                    "${doorsInRoom.size} puertas (${doorsInRoom.joinToString { it.id }}), " +
+                    "${windowsInRoom.size} ventanas (${windowsInRoom.joinToString { it.id }}), " +
+                    "${roomObjects.size} muebles (${roomObjects.joinToString { "${it.id}(${it.catalogId})" }})."
+                )
 
                 roomsList.add(
                     Room(
@@ -56,9 +139,13 @@ object ProjectMapper {
                     )
                 )
             }
+        } else {
+            android.util.Log.w("ProjectMapper", "No se definieron habitaciones en el piso '${floor.id}'.")
         }
 
-        return Scene(rooms = roomsList)
+        val scene = Scene(rooms = roomsList)
+        android.util.Log.d("ProjectMapper", "Mapeo finalizado. Escena creada con ${roomsList.size} habitaciones.")
+        return scene
     }
 
     private fun mapWall(dtoWall: OpenFloorWall): Wall {
@@ -88,11 +175,26 @@ object ProjectMapper {
             pos = Point3D(dtoFurniture.position.x, dtoFurniture.position.y, dtoFurniture.elevation),
             rotation = dtoFurniture.rotation,
             width = defaultWidth * abs(scaleX),
-            height = defaultHeight * abs(scaleY),
-            depth = defaultDepth * abs(scaleZ),
+            height = defaultHeight * abs(scaleZ),
+            depth = defaultDepth * abs(scaleY),
             flipX = scaleX < 0,
             flipY = scaleY < 0
         )
+    }
+
+    private fun isElementInRoom(elem: SpatialElement, wall: Wall, roomWalls: List<Wall>): Boolean {
+        val pos = elem.position()
+        val dx = wall.endPoint.x - wall.startPoint.x
+        val dy = wall.endPoint.y - wall.startPoint.y
+        val len = kotlin.math.sqrt(dx * dx + dy * dy)
+        if (len == 0.0) return false
+
+        // Vector normal perpendicular a la pared escalado a 10 cm
+        val nx = -dy / len * 10.0
+        val ny = dx / len * 10.0
+
+        return isPointInRoom(Point2D(pos.x + nx, pos.y + ny), roomWalls) ||
+               isPointInRoom(Point2D(pos.x - nx, pos.y - ny), roomWalls)
     }
 
     private fun isPointInRoom(point: Point2D, roomWalls: List<Wall>): Boolean {

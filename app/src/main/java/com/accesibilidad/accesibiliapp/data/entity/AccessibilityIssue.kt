@@ -62,7 +62,6 @@ data class AccessibilityIssue @RequiresApi(Build.VERSION_CODES.O) constructor(
     val violationLabel: String,         // Ej: "LOW", "HIGH"
     val requirementType: String,        // Ej: "Dim_Height"
     val messageTemplate: String,        // Ej: "The bed is too XXX!"
-    val referenceValuesInches: List<Double>,
     val referenceValuesCm: List<Double>,
 
     // Datos de Visualización (UI)
