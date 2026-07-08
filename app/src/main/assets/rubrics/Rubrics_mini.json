@@ -129,32 +129,7 @@
                 }]
         }
     },
-    "Opening":{
-        "Radius":{
-            "Community":["Wheelchair"],
-            "Dependency":["Door"],
-            "Dimension":{
-                "Comparison":"NoLessThan",
-                "Value":[32]
-            },
-            "RelativePosition":{
-                "Comparison":null,
-                "Value":null
-            },
-            "Existence":null,
-            "Note":null,
-            "Message":"Warning:\nToo narrow door opening is detected!",
-            "ADA_description":"According to ADA compliance, door openings shall provide a clear width of 32 inches minimum.",
-            "Suggestions":["Consider using expandable door hinges to widen the door opening.","Clear everything within a radius of 32 inches from the door openings."],
-            "Sources":[{"name":"ADA National Network - Accessible Lodging",
-                "url":"https://adata.org/factsheet/accessible-lodging"
-                },
-                {
-                    "name":"Disability Rights Education & Defense Fund",
-                    "url":"https://dredf.org/public-policy/dredfs-model-comments-on-the-doj-anprm/beds-accessible-guest-rooms-sleeping-rooms/"
-                }]
-        }
-    },
+
     "Sink":{
         "Pos_Height":{"Community":["Wheelchair"],
             "Dependency":null,
@@ -340,7 +315,7 @@
     "GrabBar_Existence_Tub":{
         "ExistenceOrNot":{
             "Community":["Wheelchair","Elder"],
-            "Dependency":["Tub"],
+            "Dependency":["Bathtub"],
             "Dimension":{
                 "Comparison":null,
                 "Value":null

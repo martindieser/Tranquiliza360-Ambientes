@@ -8,12 +8,17 @@
   { "yoloId": 7, "id": "FireAlarms", "yoloLabel": "Detector de humo", "name": "Detector de Humo", "category": "Seguridad", "icon": "🚨", "color": "#ECEFF1", "width": 12, "depth": 12, "height": 5, "modelFile": "swag_fire_alarm.glb" },
   { "yoloId": 11, "id": "toilet", "yoloLabel": "Inodoro", "name": "Inodoro", "category": "Baño", "icon": "🚽", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "toilet.glb" },
 
-  { "yoloId": 20, "id": "gabinete", "yoloLabel": "gabinete", "name": "Gabinete", "category": "Cocina", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "cabinet.glb" },
-  { "yoloId": 21, "id": "pileta", "yoloLabel": "pileta", "name": "Pileta", "category": "Baño", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "sink.glb" },
-  { "yoloId": 22, "id": "mesada", "yoloLabel": "mesada", "name": "Mesada", "category": "Cocina", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "counter.glb" },
 
-  { "yoloId": 8, "id": "switch", "yoloLabel": "Interruptor", "name": "Interruptor", "category": "Instalaciones", "icon": "🔘", "color": "#CFD8DC", "width": 8, "depth": 2, "height": 12, "modelFile": "light_switch.glb", "wallAttached": true },
-  { "yoloId": 1, "id": "electric_outlet", "yoloLabel": "Enchufe eléctrico", "name": "Enchufe Eléctrico", "category": "Instalaciones", "icon": "🔌", "color": "#607D8B", "width": 10, "depth": 5, "height": 10, "modelFile": "outlet.glb", "wallAttached": true },
+
+  { "yoloId": 25, "id": "bathtub", "yoloLabel": "bathtub", "name": "Bathtub", "category": "Baño", "icon": "🚽", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "bathtub.glb" },
+
+
+  { "yoloId": 20, "id": "gabinete", "yoloLabel": "gabinete", "name": "Gabinete", "category": "Cocina", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "cabinet.glb" },
+  { "yoloId": 21, "id": "sink", "yoloLabel": "pileta", "name": "Pileta", "category": "Baño", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "sink.glb" },
+  { "yoloId": 22, "id": "counter", "yoloLabel": "mesada", "name": "Mesada", "category": "Cocina", "icon": "", "color": "#E91E63", "width": 45, "depth": 70, "height": 80, "modelFile": "counter.glb" },
+
+  { "yoloId": 8, "id": "lightingswitch", "yoloLabel": "Interruptor", "name": "Interruptor", "category": "Instalaciones", "icon": "🔘", "color": "#CFD8DC", "width": 8, "depth": 2, "height": 12, "modelFile": "light_switch.glb", "wallAttached": true },
+  { "yoloId": 1, "id": "outlets", "yoloLabel": "Enchufe eléctrico", "name": "Enchufe Eléctrico", "category": "Instalaciones", "icon": "🔌", "color": "#607D8B", "width": 10, "depth": 5, "height": 10, "modelFile": "outlet.glb", "wallAttached": true },
 
   { "yoloId": 10, "id": "bed", "yoloLabel": "Cama", "name": "Cama Matrimonial", "category": "Dormitorio", "icon": "🛏️", "color": "#9C27B0", "width": 200, "depth": 150, "height": 60, "modelFile": "bedDouble.glb" },
 
