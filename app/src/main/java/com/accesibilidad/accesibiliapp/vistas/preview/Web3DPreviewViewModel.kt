@@ -110,9 +110,10 @@ class Web3DPreviewViewModel @Inject constructor(
 
     private fun performEvaluation(json: String, heuristics: List<Heuristic>): List<AccessibilityIssue> {
         return try {
+            Log.d("Web3DPreviewVM", "performEvaluation: Evaluando proyecto con JSON = $json")
             val projectData = Json { ignoreUnknownKeys = true }.decodeFromString<ProjectData>(json)
             val catalogMap = catalogRepository.items.associateBy { it.id }
-            val scene = ProjectMapper.toScene(projectData.floors, catalogMap)
+            val scene = ProjectMapper.toScene(projectData, catalogMap)
             heuristics.flatMap { it.calcular(scene) }
         } catch (e: Exception) {
             Log.e("Web3DPreviewVM", "Error en evaluación de heurísticas", e)
