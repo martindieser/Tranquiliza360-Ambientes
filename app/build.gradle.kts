@@ -33,10 +33,12 @@ android {
 
     buildTypes {
         debug {
+            isDebuggable = true
             buildConfigField("String", "WEBVIEW_BASE_URL", "\"http://192.168.0.2:5173\"")
         }
         release {
             isMinifyEnabled = false
+            isDebuggable = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -155,4 +157,3 @@ tasks.whenTaskAdded {
         dependsOn(buildSvelteTask)
     }
 }
-
