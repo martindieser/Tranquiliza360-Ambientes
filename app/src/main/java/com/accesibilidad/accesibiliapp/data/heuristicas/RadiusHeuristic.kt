@@ -1,10 +1,16 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
+import android.annotation.SuppressLint
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
 import com.accesibilidad.accesibiliapp.data.entity.Scene
 import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
+import com.accesibilidad.accesibiliapp.data.entity.Room
+import com.accesibilidad.accesibiliapp.data.entity.RoomContaining
+import com.accesibilidad.accesibiliapp.data.entity.WithinRadius
 import android.util.Log
+import com.accesibilidad.accesibiliapp.data.entity.CatalogId
+import com.accesibilidad.accesibiliapp.data.entity.Centroid2DDistance
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,31 +36,16 @@ data class RadiusHeuristic(
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("RadiusHeuristic", "Evaluando heurística: $name (ID: $id). Reglas: ${rules.size}")
         val issues = mutableListOf<AccessibilityIssue>()
-        val allElements = scene.allElements
-        Log.d("RadiusHeuristic", "  - Total elementos en escena para chequear: ${allElements.size}")
 
         rules.forEach { rule ->
-            // Filtramos por el catalogId del objeto que requiere espacio libre
-            val targets = allElements.filter { it.catalogId.lowercase() == rule.targetCatalogId.lowercase() }
+            val targets = scene.query(CatalogId(rule.targetCatalogId)) // Busca todas las puertas de la escena
             Log.d("RadiusHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos objetivo encontrados")
             
             targets.forEach { target ->
-                // Buscamos elementos dentro del radio especificado
-                val targetPos = target.position()
-                Log.d("RadiusHeuristic", "    > Analizando entorno de ${target.id} (${target.catalogId})")
-                Log.d("RadiusHeuristic", "      - Posición Objetivo: (x=%.2f, y=%.2f, z=%.2f)".format(targetPos.x, targetPos.y, targetPos.z))
-                Log.d("RadiusHeuristic", "      - Radio requerido: ${rule.radiusCm} cm")
-                
-                // Log de depuración para ver todas las posiciones y distancias
-                allElements.filter { it.id != target.id }.forEach { other ->
-                    val otherPos = other.position()
-                    val dist = com.accesibilidad.accesibiliapp.data.entity.DistanceCalculator.distanceBetween(target, other)
-                    Log.v("RadiusHeuristic", "      . Elemento: ${other.id} (${other.catalogId}) en (x=%.2f, y=%.2f, z=%.2f) -> Distancia: %.2f cm".format(
-                        otherPos.x, otherPos.y, otherPos.z, dist
-                    ))
-                }
-
-                val obstacles = scene.elementsWithinRadius(target, rule.radiusCm)
+                // Buscamos elementos dentro del radio especificado dentro de la habitación que contiene la puerta
+                val room = scene.query(RoomContaining(target.id)).firstOrNull()
+                val obstacles = room?.query(
+                    WithinRadius(target, rule.radiusCm, calculator = Centroid2DDistance())) ?: emptyList()
 
                 if (obstacles.isNotEmpty()) {
                     Log.d("RadiusHeuristic", "    ! INFRACCIÓN: Encontrados ${obstacles.size} obstáculos: ${obstacles.joinToString { it.catalogId }}")
@@ -67,18 +58,24 @@ data class RadiusHeuristic(
 
         return issues
     }
-
+    @SuppressLint("NewApi")
     private fun createIssue(
         target: SpatialElement,
         rule: RadiusRule,
         obstacles: List<SpatialElement>
     ): AccessibilityIssue {
         val obstacleNames = obstacles.joinToString(", ") { it.catalogId }
-        val radiusInches = rule.radiusCm / 2.54
         
         val message = rule.messageTemplate
             .replace("OBSTACLES", obstacleNames)
-            .replace("NUM", "%.1f".format(radiusInches))
+            .replace("NUM", "%.1f".format(rule.radiusCm))
+
+        Log.i(
+            "IssueCreated",
+            "ISSUE CREADA por heurística '$name' ($id) en objeto '${target.id}' (${target.catalogId}): " +
+            "Se detectó obstrucción dentro del radio de %.2f cm. Obstáculos: ${obstacles.joinToString { "${it.id} (${it.catalogId})" }}. Mensaje: $message"
+                .format(rule.radiusCm)
+        )
 
         return AccessibilityIssue(
             category = rule.category,
@@ -89,7 +86,6 @@ data class RadiusHeuristic(
             shortDescription = "Obstruction near ${target.catalogId}",
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
-            referenceValuesInches = listOf(radiusInches),
             referenceValuesCm = listOf(rule.radiusCm),
             score = rule.score
         )

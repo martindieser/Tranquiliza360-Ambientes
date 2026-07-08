@@ -1,10 +1,14 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
+import android.annotation.SuppressLint
+import android.os.Build
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
 import com.accesibilidad.accesibiliapp.data.entity.Scene
 import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
 import android.util.Log
+import androidx.annotation.RequiresApi
+import com.accesibilidad.accesibiliapp.data.entity.CatalogId
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -20,7 +24,7 @@ data class DimensionRule(
     val score: Float = 5.0f,
     val category: IssueCategory = IssueCategory.OBJECT_DIMENSION,
     val dependencies: List<String> = emptyList(),
-    val maxDistanceCm: Double = 100.0
+    val maxDistanceCm: Double
 )
 
 @Serializable
@@ -30,22 +34,22 @@ data class DimensionHeuristic(
     override val name: String,
     val rules: List<DimensionRule> = emptyList()
 ) : RASSARHeuristic() {
-
+    // La heuristica por cada regla busca las instancias del objeto especificado en el target
+    // Luego verifica que la altura este dentro del rango esperado
+    // Si no lo es crea una issue
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("DimensionHeuristic", "Evaluando heurística: $name (ID: $id). Reglas: ${rules.size}")
         val issues = mutableListOf<AccessibilityIssue>()
-        val allElements = scene.allElements
 
         rules.forEach { rule ->
             // Filtramos por el catalogId del objeto
-            val allTargets = allElements.filter { it.catalogId.lowercase() == rule.targetCatalogId.lowercase() }
-            val targets = filterActiveTargets(allTargets, scene, rule.dependencies, rule.maxDistanceCm)
-            Log.d("DimensionHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos activos a evaluar (de ${allTargets.size} encontrados)")
+            val targets = scene.query(CatalogId(rule.targetCatalogId))
+            Log.d("DimensionHeuristic", "  - Regla para '${rule.targetCatalogId}': ${targets.size} objetos activos a evaluar")
             
             targets.forEach { target ->
                 // Calculamos la altura total de la superficie desde el suelo (Z + altura objeto)
-                val currentValueCm = target.heightFromFloor() + target.dimensions().height
-                val isOk = isWithinBounds(currentValueCm, rule)
+                val currentValueCm = target.heightFromFloor()
+                val isOk = isWithinBounds(currentValueCm, rule.comparison, rule.referenceValuesCm, "DimensionHeuristic")
                 
                 Log.d("DimensionHeuristic", "    * Objeto ${target.id}: Altura calculada = %.2f cm. ¿Es válido? $isOk".format(currentValueCm))
 
@@ -58,33 +62,8 @@ data class DimensionHeuristic(
         return issues
     }
 
-    private fun isWithinBounds(value: Double, rule: DimensionRule): Boolean {
-        if (rule.referenceValuesCm.isEmpty()) return true
-        
-        return when (rule.comparison.lowercase()) {
-            "between" -> {
-                val min = rule.referenceValuesCm[0]
-                val max = if (rule.referenceValuesCm.size >= 2) rule.referenceValuesCm[1] else min
-                val inBounds = value in min..max
-                Log.d("DimensionHeuristic", "      > Comprobando: %.2f en rango [%.2f, %.2f] -> $inBounds".format(value, min, max))
-                inBounds
-            }
-            "lessthan" -> {
-                val limit = rule.referenceValuesCm[0]
-                val inBounds = value <= limit
-                Log.d("DimensionHeuristic", "      > Comprobando: %.2f <= %.2f -> $inBounds".format(value, limit))
-                inBounds
-            }
-            "greaterthan" -> {
-                val limit = rule.referenceValuesCm[0]
-                val inBounds = value >= limit
-                Log.d("DimensionHeuristic", "      > Comprobando: %.2f >= %.2f -> $inBounds".format(value, limit))
-                inBounds
-            }
-            else -> true
-        }
-    }
 
+    @SuppressLint("NewApi")
     private fun createIssue(
         target: SpatialElement,
         rule: DimensionRule,
@@ -101,6 +80,13 @@ data class DimensionHeuristic(
             .replace("XXX", adjective)
             .replace("NUM", "%.1f".format(actualValueInches))
 
+        Log.i(
+            "IssueCreated",
+            "ISSUE CREADA por heurística '$name' ($id) en objeto '${target.id}' (${target.catalogId}): " +
+            "Atributo '${rule.attribute}' falló comprobación. Valor actual: %.2f cm (%.2f in), esperado/referencia: ${rule.referenceValuesCm} cm (Comparación: ${rule.comparison}). Mensaje: $message"
+                .format(actualValueCm, actualValueInches)
+        )
+
         return AccessibilityIssue(
             category = rule.category,
             sourceObjectId = target.id,
@@ -110,7 +96,6 @@ data class DimensionHeuristic(
             shortDescription = "Incorrect ${rule.attribute}: ${target.catalogId}",
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
-            referenceValuesInches = rule.referenceValuesCm.map { it / 2.54 },
             referenceValuesCm = rule.referenceValuesCm,
             score = rule.score
         )
