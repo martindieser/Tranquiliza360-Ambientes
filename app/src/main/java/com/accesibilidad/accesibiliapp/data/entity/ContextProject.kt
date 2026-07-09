@@ -73,6 +73,7 @@ data class Door (
     val height: Double,
     val absolutePosition: Point3D,
     val swingDirection: SwingDirection,
+    val flipSide: Boolean,
 ) : SpatialElement {
     override val catalogId = "door"
     override fun position() = absolutePosition
@@ -104,12 +105,14 @@ class Wall (
         height: Double,
         positionOnWall: Double,
         swingDirection: SwingDirection,
+        flipSide: Boolean,
     ): Door {
         val door = Door(
             id = id,
             width = width,
             height = height,
             swingDirection = swingDirection,
+            flipSide = flipSide,
             absolutePosition = absolutePositionAt(positionOnWall),
         )
         _doors.add(door)

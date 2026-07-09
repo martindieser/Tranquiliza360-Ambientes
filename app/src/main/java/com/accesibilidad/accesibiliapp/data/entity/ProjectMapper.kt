@@ -31,9 +31,10 @@ object ProjectMapper {
                     width = dtoDoor.width,
                     height = dtoDoor.height,
                     positionOnWall = dtoDoor.position,
-                    swingDirection = swingDir
+                    swingDirection = swingDir,
+                    flipSide = dtoDoor.flipSide
                 )
-                android.util.Log.d("ProjectMapper", "  + Puerta agregada a pared '${wall.id}': ID=${door.id}, width=${door.width}, height=${door.height}, swing=${door.swingDirection}")
+                android.util.Log.d("ProjectMapper", "  + Puerta agregada a pared '${wall.id}': ID=${door.id}, width=${door.width}, height=${door.height}, swing=${door.swingDirection}, flipSide=${door.flipSide}")
             } else {
                 android.util.Log.w("ProjectMapper", "  ! No se encontró la pared '${dtoDoor.wallId}' para la puerta '${dtoDoor.id}'")
             }
@@ -89,7 +90,8 @@ object ProjectMapper {
                                 width = door.width,
                                 height = door.height,
                                 positionOnWall = posOnWall,
-                                swingDirection = door.swingDirection
+                                swingDirection = door.swingDirection,
+                                flipSide = door.flipSide
                             )
                         }
                     }
@@ -192,6 +194,14 @@ object ProjectMapper {
         // Vector normal perpendicular a la pared escalado a 10 cm
         val nx = -dy / len * 10.0
         val ny = dx / len * 10.0
+
+        if (elem is Door) {
+            return if (elem.flipSide) {
+                isPointInRoom(Point2D(pos.x - nx, pos.y - ny), roomWalls)
+            } else {
+                isPointInRoom(Point2D(pos.x + nx, pos.y + ny), roomWalls)
+            }
+        }
 
         return isPointInRoom(Point2D(pos.x + nx, pos.y + ny), roomWalls) ||
                isPointInRoom(Point2D(pos.x - nx, pos.y - ny), roomWalls)
