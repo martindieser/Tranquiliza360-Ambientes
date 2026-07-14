@@ -260,32 +260,6 @@
                 }]
         }
     },
-    "GrabBar_Height_Children":{
-        "Pos_Height":{
-            "Community":["Children"],
-            "Dependency":["Bathtub"],
-            "Dimension":{
-                "Comparison":"Between",
-                "Value":[18,27]
-            },
-            "RelativePosition":{
-                "Comparison":null,
-                "Value":null
-            },
-            "Existence":true,
-            "Note":"Calculate from the bottom of the bathtub. Replace XXX to either 'high' or 'low'.",
-            "Message":"Warning:\nThe grab bar is too XXX above the finished floor!",
-            "ADA_description":"According to ADA compliance, grab bars shall be installed in a horizontal position 18 inches minimum and 27 inches maximum above the finish floor measured to the top of the gripping surface.",
-            "Suggestions":["If permanently installed, hired a qualified professional to change the grab bars to the correct location and angle. "],
-            "Sources":[{"name":"ADA National Network - Accessible Lodging",
-                "url":"https://adata.org/factsheet/accessible-lodging"
-                },
-                {
-                    "name":"Disability Rights Education & Defense Fund",
-                    "url":"https://dredf.org/public-policy/dredfs-model-comments-on-the-doj-anprm/beds-accessible-guest-rooms-sleeping-rooms/"
-                }]
-        }
-    },
     "GrabBar_Existence_Toilet":{
         "ExistenceOrNot":{
             "Community":["Wheelchair","Elder"],
