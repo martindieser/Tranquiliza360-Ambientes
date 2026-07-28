@@ -135,6 +135,7 @@ fun ProjectListScreen(
                 },
                 onManualClick = {
                     showLocalLoader = true
+                    viewModel.prepareForCapture()
                     onNavigateToWebPreview(-1L)
                 }
             )

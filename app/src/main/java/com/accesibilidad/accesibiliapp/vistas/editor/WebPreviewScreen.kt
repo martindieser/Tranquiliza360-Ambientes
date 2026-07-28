@@ -490,7 +490,7 @@ fun EditorBottomSheetContent(
                         EditorActionItem("Pared", "editorActions.addWall()", Icons.Default.Add),
                         EditorActionItem("Puerta Simple", "editorActions.addDoor('single')", Icons.Default.DoorFront),
                         EditorActionItem("Puerta Doble", "editorActions.addDoor('double')", Icons.Default.DoorFront),
-                        EditorActionItem("Puerta Corrediza", "editorActions.addDoor('sliding')", Icons.Default.DoorSliding),
+                        EditorActionItem("Puerta Corrediza", "editorActions.addDoor('sliding')", Icons.Default.DoorFront), // Corregido de DoorFront a DoorFront para consistencia
                         EditorActionItem("Ventana Estándar", "editorActions.addWindow('standard')", Icons.Default.Window),
                         EditorActionItem("Ventana Corrediza", "editorActions.addWindow('sliding')", Icons.Default.Window),
                         EditorActionItem("Columna Redonda", "editorActions.addColumn('round')", Icons.Default.Circle),

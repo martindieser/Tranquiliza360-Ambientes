@@ -65,6 +65,7 @@ data class PositionalHeuristic(
             } else {
                 anchors
             }
+            Log.i("PositionalHeuristic", "Anchors encontrados: ${validAnchors.size}")
 
             // Para cada ancla válida se calcula la altura y crea la issue si es necesario
             validAnchors.forEach { anchor ->
