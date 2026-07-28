@@ -6,12 +6,10 @@ fun interface Specification<T> {
     fun isSatisfiedBy(candidate: T): Boolean
 }
 
-abstract class Composite<T> : Specification<T>
-
 class And<T>(
     val left: Specification<T>,
     val right: Specification<T>
-) : Composite<T>() {
+) : Specification<T> {
     override fun isSatisfiedBy(candidate: T): Boolean {
         return left.isSatisfiedBy(candidate) && right.isSatisfiedBy(candidate)
     }
@@ -20,7 +18,7 @@ class And<T>(
 class Or<T>(
     val left: Specification<T>,
     val right: Specification<T>
-) : Composite<T>() {
+) : Specification<T> {
     override fun isSatisfiedBy(candidate: T): Boolean {
         return left.isSatisfiedBy(candidate) || right.isSatisfiedBy(candidate)
     }
@@ -28,7 +26,7 @@ class Or<T>(
 
 class Not<T>(
     val spec: Specification<T>
-) : Composite<T>() {
+) : Specification<T> {
     override fun isSatisfiedBy(candidate: T): Boolean {
         return !spec.isSatisfiedBy(candidate)
     }
