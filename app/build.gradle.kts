@@ -123,13 +123,31 @@ dependencies {
 
 }
 
-val svelteProjectPath = "C:/Users/gabyc/open3dFloorPlan"
+val svelteProjectPath = "${rootDir}/editor"
 val svelteOutputDir = "$svelteProjectPath/build"
 val androidAssetsDir = "$projectDir/src/main/assets/webapp"
+
+val installSvelteDepsTask = tasks.register<Exec>("installSvelteDeps") {
+    group = "build"
+    description = "Instala dependencias npm en editor si no existe la carpeta node_modules"
+
+    workingDir(svelteProjectPath)
+    
+    if (System.getProperty("os.name").lowercase().contains("windows")) {
+        commandLine("cmd", "/c", "npm install")
+    } else {
+        commandLine("sh", "-c", "npm install")
+    }
+
+    onlyIf {
+        !file("$svelteProjectPath/node_modules").exists()
+    }
+}
 
 val buildSvelteTask = tasks.register<Exec>("buildSvelte") {
     group = "build"
     description = "Compila el proyecto Svelte y copia el resultado a assets"
+    dependsOn(installSvelteDepsTask)
 
     workingDir(svelteProjectPath)
     
