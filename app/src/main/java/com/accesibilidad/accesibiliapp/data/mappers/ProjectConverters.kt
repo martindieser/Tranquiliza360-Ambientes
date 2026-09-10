@@ -1,6 +1,9 @@
-package com.accesibilidad.accesibiliapp.data.entity
+package com.accesibilidad.accesibiliapp.data.mappers
 
 import androidx.room.TypeConverter
+import com.accesibilidad.accesibiliapp.data.models.Floor
+import com.accesibilidad.accesibiliapp.data.models.IssueCategory
+import com.accesibilidad.accesibiliapp.data.models.IssueStatus
 import kotlinx.serialization.json.Json
 import java.time.Instant
 import java.util.UUID

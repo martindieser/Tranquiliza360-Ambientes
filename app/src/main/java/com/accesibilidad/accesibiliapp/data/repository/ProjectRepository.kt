@@ -1,10 +1,10 @@
 package com.accesibilidad.accesibiliapp.data.repository
 
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
-import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
-import com.accesibilidad.accesibiliapp.data.entity.ProjectData
+import com.accesibilidad.accesibiliapp.data.models.ProjectEntity
+import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.models.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.models.ProjectData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull

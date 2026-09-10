@@ -2,7 +2,6 @@ package com.accesibilidad.accesibiliapp.data.repository
 
 import android.content.res.AssetManager
 import android.util.Log
-import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
 import com.accesibilidad.accesibiliapp.data.heuristicas.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

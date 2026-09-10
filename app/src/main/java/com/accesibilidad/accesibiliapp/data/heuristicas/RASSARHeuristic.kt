@@ -1,11 +1,6 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
-import com.accesibilidad.accesibiliapp.data.entity.CatalogId
-import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
-import com.accesibilidad.accesibiliapp.data.entity.Specification
-import com.accesibilidad.accesibiliapp.data.entity.WithinRadius
-import com.accesibilidad.accesibiliapp.data.entity.and
-import com.accesibilidad.accesibiliapp.data.entity.or
+import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 
 abstract class RASSARHeuristic : Heuristic {
 

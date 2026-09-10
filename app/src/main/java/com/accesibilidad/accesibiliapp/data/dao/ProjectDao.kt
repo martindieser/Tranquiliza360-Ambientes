@@ -1,9 +1,9 @@
 package com.accesibilidad.accesibiliapp.data.dao
 
 import androidx.room.*
-import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
-import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.models.ProjectEntity
+import com.accesibilidad.accesibiliapp.data.models.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
 import kotlinx.coroutines.flow.Flow
 
 @Dao

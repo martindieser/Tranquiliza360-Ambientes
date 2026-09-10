@@ -7,7 +7,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

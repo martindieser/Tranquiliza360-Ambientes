@@ -3,8 +3,8 @@ package com.accesibilidad.accesibiliapp.vistas.reports
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.models.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.CategoryRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository

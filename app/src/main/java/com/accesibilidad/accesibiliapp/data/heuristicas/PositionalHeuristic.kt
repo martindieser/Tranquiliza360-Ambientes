@@ -1,11 +1,10 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.os.Build
-import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
-import com.accesibilidad.accesibiliapp.data.entity.Scene
-import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
-import com.accesibilidad.accesibiliapp.data.entity.CatalogId
+import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.models.IssueCategory
+import com.accesibilidad.accesibiliapp.data.models.Scene
+import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 import android.util.Log
 import androidx.annotation.RequiresApi
 import kotlinx.serialization.SerialName

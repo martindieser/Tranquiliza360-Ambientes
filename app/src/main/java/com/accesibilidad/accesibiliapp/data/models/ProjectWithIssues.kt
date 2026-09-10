@@ -1,4 +1,4 @@
-package com.accesibilidad.accesibiliapp.data.entity
+package com.accesibilidad.accesibiliapp.data.models
 
 import androidx.room.Embedded
 import androidx.room.Relation

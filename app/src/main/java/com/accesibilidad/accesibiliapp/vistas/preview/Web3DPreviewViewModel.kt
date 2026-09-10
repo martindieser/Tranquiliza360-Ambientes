@@ -3,11 +3,11 @@ package com.accesibilidad.accesibiliapp.vistas.preview
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
-import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.entity.IssueStatus
-import com.accesibilidad.accesibiliapp.data.entity.ProjectData
-import com.accesibilidad.accesibiliapp.data.entity.ProjectMapper
+import com.accesibilidad.accesibiliapp.data.models.ProjectEntity
+import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.models.IssueStatus
+import com.accesibilidad.accesibiliapp.data.models.ProjectData
+import com.accesibilidad.accesibiliapp.data.mappers.ProjectMapper
 import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
@@ -18,7 +18,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 

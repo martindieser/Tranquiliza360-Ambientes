@@ -7,8 +7,8 @@ import androidx.room.TypeConverters
 import com.accesibilidad.accesibiliapp.data.dao.CategoryDao
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
 import com.accesibilidad.accesibiliapp.data.dao.ProjectDao
-import com.accesibilidad.accesibiliapp.data.entity.*
-import com.accesibilidad.accesibiliapp.data.entity.ProjectConverters
+import com.accesibilidad.accesibiliapp.data.models.*
+import com.accesibilidad.accesibiliapp.data.mappers.ProjectConverters
 
 @Database(
     entities = [

@@ -14,8 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
-import com.accesibilidad.accesibiliapp.data.entity.ProjectWithIssues
+import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.models.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.vistas.common.AppLoader
 import com.accesibilidad.accesibiliapp.vistas.template.ListScreenScaffold
 import com.accesibilidad.accesibiliapp.vistas.reports.components.AddCategoryDialog

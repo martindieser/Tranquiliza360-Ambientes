@@ -3,7 +3,7 @@ package com.accesibilidad.accesibiliapp.data.repository
 import android.content.SharedPreferences
 import android.util.Log
 import com.accesibilidad.accesibiliapp.data.dao.HeuristicDao
-import com.accesibilidad.accesibiliapp.data.entity.HeuristicEntity
+import com.accesibilidad.accesibiliapp.data.models.HeuristicEntity
 import com.accesibilidad.accesibiliapp.data.heuristicas.DimensionHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.PositionalHeuristic
 import com.accesibilidad.accesibiliapp.data.heuristicas.RadiusHeuristic

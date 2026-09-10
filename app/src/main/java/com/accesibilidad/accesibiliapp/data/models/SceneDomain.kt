@@ -1,6 +1,6 @@
-package com.accesibilidad.accesibiliapp.data.entity
+package com.accesibilidad.accesibiliapp.data.models
 
-import kotlin.math.sqrt
+import com.accesibilidad.accesibiliapp.data.heuristicas.Specification
 
 
 data class Dimensions(

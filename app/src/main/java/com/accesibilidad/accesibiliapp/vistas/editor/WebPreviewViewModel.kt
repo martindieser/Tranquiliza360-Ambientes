@@ -2,7 +2,7 @@ package com.accesibilidad.accesibiliapp.vistas.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.accesibilidad.accesibiliapp.data.entity.ProjectEntity
+import com.accesibilidad.accesibiliapp.data.models.ProjectEntity
 import com.accesibilidad.accesibiliapp.data.repository.BridgeConfig
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository

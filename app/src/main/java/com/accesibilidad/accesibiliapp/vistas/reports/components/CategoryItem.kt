@@ -8,8 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
 import com.accesibilidad.accesibiliapp.vistas.common.AppCard
 import com.accesibilidad.accesibiliapp.vistas.common.AppDropdown
 import com.accesibilidad.accesibiliapp.vistas.common.AppText

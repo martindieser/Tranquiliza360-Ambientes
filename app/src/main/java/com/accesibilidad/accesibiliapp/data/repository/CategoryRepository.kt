@@ -2,7 +2,7 @@ package com.accesibilidad.accesibiliapp.data.repository
 
 
 import com.accesibilidad.accesibiliapp.data.dao.CategoryDao
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

@@ -1,5 +1,8 @@
-package com.accesibilidad.accesibiliapp.data.entity
+package com.accesibilidad.accesibiliapp.data.heuristicas
 
+import android.util.Log
+import com.accesibilidad.accesibiliapp.data.models.Room
+import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 import kotlin.math.sqrt
 
 fun interface Specification<T> {
@@ -88,7 +91,7 @@ class WithinRadius(
         val distance = calculator.calculate(a, b)
         val ca = a.centroid()
         val cb = b.centroid()
-        android.util.Log.d(
+        Log.d(
             "WithinRadius",
             "distanceBetween (calculator=${calculator.javaClass.simpleName}): a=${a.id}(${a.catalogId}) en centroid=(${ca.x}, ${ca.y}, ${ca.z}), b=${b.id}(${b.catalogId}) en centroid=(${cb.x}, ${cb.y}, ${cb.z}), distancia=$distance, radio_limite=$radius"
         )

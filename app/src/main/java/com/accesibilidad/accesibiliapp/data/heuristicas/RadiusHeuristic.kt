@@ -1,16 +1,11 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.annotation.SuppressLint
-import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
-import com.accesibilidad.accesibiliapp.data.entity.Scene
-import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
-import com.accesibilidad.accesibiliapp.data.entity.Room
-import com.accesibilidad.accesibiliapp.data.entity.RoomContaining
-import com.accesibilidad.accesibiliapp.data.entity.WithinRadius
+import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
+import com.accesibilidad.accesibiliapp.data.models.IssueCategory
+import com.accesibilidad.accesibiliapp.data.models.Scene
+import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 import android.util.Log
-import com.accesibilidad.accesibiliapp.data.entity.CatalogId
-import com.accesibilidad.accesibiliapp.data.entity.Centroid2DDistance
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
