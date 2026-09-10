@@ -1,9 +1,24 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
-import com.accesibilidad.accesibiliapp.data.entity.Scene
+import com.accesibilidad.accesibiliapp.data.entity.CatalogId
 import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
+import com.accesibilidad.accesibiliapp.data.entity.Specification
+import com.accesibilidad.accesibiliapp.data.entity.WithinRadius
+import com.accesibilidad.accesibiliapp.data.entity.and
+import com.accesibilidad.accesibiliapp.data.entity.or
 
 abstract class RASSARHeuristic : Heuristic {
+
+    protected fun createDependencySpec(
+        anchor: SpatialElement,
+        maxDistance: Double,
+        dependencies: List<String>
+    ): Specification<SpatialElement> {
+        val radiusSpec = WithinRadius(anchor, maxDistance)
+        val catalogSpecs: List<Specification<SpatialElement>> = dependencies.map { CatalogId(it) }
+        val anyCatalogSpec = catalogSpecs.reduce { acc, spec -> acc or spec }
+        return radiusSpec and anyCatalogSpec
+    }
 
     protected fun isWithinBounds(
         value: Double,

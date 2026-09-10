@@ -7,12 +7,6 @@ import com.accesibilidad.accesibiliapp.data.entity.Scene
 
 import android.util.Log
 import com.accesibilidad.accesibiliapp.data.entity.CatalogId
-import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
-import com.accesibilidad.accesibiliapp.data.entity.Specification
-import com.accesibilidad.accesibiliapp.data.entity.WithinRadius
-import com.accesibilidad.accesibiliapp.data.entity.and
-import com.accesibilidad.accesibiliapp.data.entity.not
-import com.accesibilidad.accesibiliapp.data.entity.or
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -49,16 +43,6 @@ data class ExistenceHeuristic(
     //    ninguna instancia del target, se crea un solo issue "scene"
     // en todos los otros casos se ignora
 
-    private fun createDependencySpec(
-        anchor: SpatialElement,
-        maxDistance: Double,
-        dependencies: List<String>
-    ): Specification<SpatialElement> {
-        val radiusSpec = WithinRadius(anchor, maxDistance)
-        val catalogSpecs: List<Specification<SpatialElement>> = dependencies.map { CatalogId(it) }
-        val anyCatalogSpec = catalogSpecs.reduce { acc, spec -> acc or spec }
-        return radiusSpec and anyCatalogSpec
-    }
 
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("ExistenceHeuristic", "Evaluando heurística compuesta '$name' (ID: $id). Reglas: ${rules.size}")

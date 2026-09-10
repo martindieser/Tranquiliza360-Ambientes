@@ -1,15 +1,13 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
+import android.os.Build
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
 import com.accesibilidad.accesibiliapp.data.entity.Scene
 import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
 import com.accesibilidad.accesibiliapp.data.entity.CatalogId
-import com.accesibilidad.accesibiliapp.data.entity.WithinRadius
-import com.accesibilidad.accesibiliapp.data.entity.Specification
-import com.accesibilidad.accesibiliapp.data.entity.and
-import com.accesibilidad.accesibiliapp.data.entity.or
 import android.util.Log
+import androidx.annotation.RequiresApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -42,6 +40,7 @@ data class PositionalHeuristic(
     // Finalmente, se calcula la altura desde el piso para el objeto target este en el rango esperado, si no lo esta se crea la issue.
     // Este último paso simplifica el cálculo al tomar como referencia el suelo, ya que en muchos casos en ADA se especifica superficies
     // especficas del objeto. Por ejemplo, el punto mas profundo de la bañera, etc.
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun calcular(scene: Scene): List<AccessibilityIssue> {
         Log.d("PositionalHeuristic", "Evaluando heurística: $name (ID: $id). Reglas: ${rules.size}")
         val issues = mutableListOf<AccessibilityIssue>()
@@ -52,7 +51,7 @@ data class PositionalHeuristic(
             // Filtrar las anclas que son válidas según sus dependencias (si aplica)
             val validAnchors = if (rule.dependencies.isNotEmpty()) {
                 anchors.filter { anchor ->
-                    val depSpec = createDependencySpec(anchor, rule.maxDistanceCm, rule.dependencies)
+                    val depSpec = super.createDependencySpec(anchor, rule.maxDistanceCm, rule.dependencies)
                     val matchedDeps = scene.query(depSpec)
                     Log.i(
                         "PositionalHeuristic",
@@ -83,17 +82,7 @@ data class PositionalHeuristic(
         return issues
     }
 
-    private fun createDependencySpec(
-        anchor: SpatialElement,
-        maxDistance: Double,
-        dependencies: List<String>
-    ): Specification<SpatialElement> {
-        val radiusSpec = WithinRadius(anchor, maxDistance)
-        val catalogSpecs: List<Specification<SpatialElement>> = dependencies.map { CatalogId(it) }
-        val anyCatalogSpec = catalogSpecs.reduce { acc, spec -> acc or spec }
-        return radiusSpec and anyCatalogSpec
-    }
-
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun createIssue(
         target: SpatialElement,
         rule: PositionalRule,

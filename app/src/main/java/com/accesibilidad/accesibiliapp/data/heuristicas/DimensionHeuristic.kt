@@ -1,13 +1,11 @@
 package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.annotation.SuppressLint
-import android.os.Build
 import com.accesibilidad.accesibiliapp.data.entity.AccessibilityIssue
 import com.accesibilidad.accesibiliapp.data.entity.IssueCategory
 import com.accesibilidad.accesibiliapp.data.entity.Scene
 import com.accesibilidad.accesibiliapp.data.entity.SpatialElement
 import android.util.Log
-import androidx.annotation.RequiresApi
 import com.accesibilidad.accesibiliapp.data.entity.CatalogId
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
