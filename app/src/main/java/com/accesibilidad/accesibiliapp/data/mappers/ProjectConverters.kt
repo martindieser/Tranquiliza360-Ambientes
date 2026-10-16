@@ -2,7 +2,6 @@ package com.accesibilidad.accesibiliapp.data.mappers
 
 import androidx.room.TypeConverter
 import com.accesibilidad.accesibiliapp.data.models.Floor
-import com.accesibilidad.accesibiliapp.data.models.IssueCategory
 import com.accesibilidad.accesibiliapp.data.models.IssueStatus
 import kotlinx.serialization.json.Json
 import java.time.Instant
@@ -33,12 +32,6 @@ class ProjectConverters {
     fun toInstant(value: String?): Instant? = value?.let { Instant.parse(it) }
 
     @TypeConverter
-    fun fromCategory(value: IssueCategory?): String? = value?.name
-
-    @TypeConverter
-    fun toCategory(value: String?): IssueCategory? = value?.let { IssueCategory.valueOf(it) }
-
-    @TypeConverter
     fun fromStatus(value: IssueStatus?): String? = value?.name
 
     @TypeConverter
@@ -49,10 +42,4 @@ class ProjectConverters {
 
     @TypeConverter
     fun toStringList(value: String): List<String> = try { json.decodeFromString(value) } catch (e: Exception) { emptyList() }
-
-    @TypeConverter
-    fun fromDoubleList(value: List<Double>?): String = json.encodeToString(value ?: emptyList())
-
-    @TypeConverter
-    fun toDoubleList(value: String): List<Double> = try { json.decodeFromString(value) } catch (e: Exception) { emptyList() }
 }

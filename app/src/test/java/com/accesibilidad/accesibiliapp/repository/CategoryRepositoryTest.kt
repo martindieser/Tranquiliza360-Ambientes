@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.accesibilidad.accesibiliapp.data.AppDatabase
-import com.accesibilidad.accesibiliapp.data.entity.CategoryEntity
+import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
 import com.accesibilidad.accesibiliapp.data.repository.CategoryRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

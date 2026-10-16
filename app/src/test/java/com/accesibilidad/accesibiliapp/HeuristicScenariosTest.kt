@@ -2,8 +2,8 @@ package com.accesibilidad.accesibiliapp
 
 import android.content.res.AssetManager
 import android.util.Log
-import com.accesibilidad.accesibiliapp.data.entity.ProjectData
-import com.accesibilidad.accesibiliapp.data.entity.ProjectMapper
+import com.accesibilidad.accesibiliapp.data.models.ProjectData
+import com.accesibilidad.accesibiliapp.data.mappers.ProjectMapper
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.RubricsLoader
 import io.mockk.every
@@ -98,8 +98,7 @@ class HeuristicScenariosTest {
                     totalScore += issues.sumOf { it.score.toDouble() }
                     println("Heurística [${heuristic.name}] (ID: ${heuristic.id}) detectó ${issues.size} problema(s):")
                     issues.forEach { issue ->
-                        println("   * Categoría: ${issue.category}, Objeto: ${issue.sourceObjectId}, Puntuación: ${issue.score}")
-                        println("     Alerta: ${issue.shortDescription}")
+                        println("   * Objeto: ${issue.sourceObjectId}, Puntuación: ${issue.score}, Problema: ${issue.messageTemplate}")
                         println("     Detalle ADA: ${issue.longDescription}")
                         println("     Sugerencias: ${issue.fixSuggestions.joinToString()}")
                     }

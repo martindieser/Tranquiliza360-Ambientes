@@ -17,7 +17,7 @@ import com.accesibilidad.accesibiliapp.data.mappers.ProjectConverters
         ProjectEntity::class,
         AccessibilityIssue::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = false
 )
 @TypeConverters(ProjectConverters::class)

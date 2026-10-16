@@ -2,7 +2,6 @@ package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.os.Build
 import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.models.IssueCategory
 import com.accesibilidad.accesibiliapp.data.models.Scene
 import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 import android.util.Log
@@ -20,7 +19,6 @@ data class PositionalRule(
     val description: String = "",
     val fixSuggestions: List<String> = emptyList(),
     val score: Float = 5.0f,
-    val category: IssueCategory = IssueCategory.OBJECT_POSITION,
     val dependencies: List<String> = emptyList(),
     val maxDistanceCm: Double = 100.0
 )
@@ -106,15 +104,10 @@ data class PositionalHeuristic(
         )
 
         return AccessibilityIssue(
-            category = rule.category,
             sourceObjectId = target.id,
-            violationLabel = "INVALID_POSITION",
-            requirementType = rule.attribute,
             messageTemplate = message,
-            shortDescription = "Incorrect ${rule.attribute}: ${target.catalogId}",
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
-            referenceValuesCm = rule.referenceValuesCm,
             score = rule.score
         )
     }

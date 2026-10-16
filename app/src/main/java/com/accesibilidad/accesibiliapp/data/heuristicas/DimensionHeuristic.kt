@@ -2,7 +2,6 @@ package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.annotation.SuppressLint
 import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.models.IssueCategory
 import com.accesibilidad.accesibiliapp.data.models.Scene
 import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 import android.util.Log
@@ -19,7 +18,6 @@ data class DimensionRule(
     val description: String = "",
     val fixSuggestions: List<String> = emptyList(),
     val score: Float = 5.0f,
-    val category: IssueCategory = IssueCategory.OBJECT_DIMENSION,
     val dependencies: List<String> = emptyList(),
     val maxDistanceCm: Double
 )
@@ -85,15 +83,10 @@ data class DimensionHeuristic(
         )
 
         return AccessibilityIssue(
-            category = rule.category,
             sourceObjectId = target.id,
-            violationLabel = "INVALID_DIMENSION",
-            requirementType = rule.attribute,
             messageTemplate = message,
-            shortDescription = "Incorrect ${rule.attribute}: ${target.catalogId}",
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
-            referenceValuesCm = rule.referenceValuesCm,
             score = rule.score
         )
     }

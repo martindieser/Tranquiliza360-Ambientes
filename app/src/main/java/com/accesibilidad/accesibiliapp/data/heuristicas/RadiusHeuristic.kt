@@ -2,7 +2,6 @@ package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.annotation.SuppressLint
 import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.models.IssueCategory
 import com.accesibilidad.accesibiliapp.data.models.Scene
 import com.accesibilidad.accesibiliapp.data.models.SpatialElement
 import android.util.Log
@@ -16,8 +15,7 @@ data class RadiusRule(
     val messageTemplate: String,
     val description: String = "",
     val fixSuggestions: List<String> = emptyList(),
-    val score: Float = 5.0f,
-    val category: IssueCategory = IssueCategory.RISKY_ITEM
+    val score: Float = 5.0f
 )
 
 @Serializable
@@ -73,15 +71,10 @@ data class RadiusHeuristic(
         )
 
         return AccessibilityIssue(
-            category = rule.category,
             sourceObjectId = target.id,
-            violationLabel = "OBSTRUCTION_DETECTED",
-            requirementType = "Radius",
             messageTemplate = message,
-            shortDescription = "Obstruction near ${target.catalogId}",
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
-            referenceValuesCm = listOf(rule.radiusCm),
             score = rule.score
         )
     }

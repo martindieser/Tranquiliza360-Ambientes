@@ -2,7 +2,6 @@ package com.accesibilidad.accesibiliapp.data.heuristicas
 
 import android.annotation.SuppressLint
 import com.accesibilidad.accesibiliapp.data.models.AccessibilityIssue
-import com.accesibilidad.accesibiliapp.data.models.IssueCategory
 import com.accesibilidad.accesibiliapp.data.models.Scene
 
 import android.util.Log
@@ -26,8 +25,7 @@ data class ExistenceRule(
 data class ExistenceHeuristic(
     override val id: String,
     override val name: String,
-    val rules: List<ExistenceRule> = emptyList(),
-    val category: IssueCategory = IssueCategory.RISKY_ITEM
+    val rules: List<ExistenceRule> = emptyList()
 ) : RASSARHeuristic() {
     // en todos los casos, hay que
     // buscar target
@@ -119,28 +117,19 @@ data class ExistenceHeuristic(
     private fun createIssue(
         sourceId: String, 
         rule: ExistenceRule, 
-        isMissing: Boolean,
-        customShortDesc: String? = null
+        isMissing: Boolean
     ): AccessibilityIssue {
-        val defaultShortDesc = if (isMissing) "Missing item: ${rule.targetId}" else "Forbidden item: ${rule.targetId}"
-        val issueShortDesc = customShortDesc ?: defaultShortDesc
-
         Log.i(
             "ExistenceHeuristic",
             "ISSUE CREADA por heurística '$name' ($id): " +
-            "Regla para '${rule.targetId}' (mustExist: ${rule.mustExist}, dependentOn: ${rule.dependentOnIds}). Source ID: $sourceId. Estado: ${if (isMissing) "FALTANTE" else "PRESENTE (PROHIBIDO)"}. Descripción: $issueShortDesc"
+            "Regla para '${rule.targetId}' (mustExist: ${rule.mustExist}, dependentOn: ${rule.dependentOnIds}). Source ID: $sourceId. Estado: ${if (isMissing) "FALTANTE" else "PRESENTE (PROHIBIDO)"}."
         )
 
         return AccessibilityIssue(
-            category = category,
             sourceObjectId = sourceId,
-            violationLabel = if (isMissing) "MISSING" else "PRESENT",
-            requirementType = "Existence",
             messageTemplate = rule.messageTemplate,
-            shortDescription = issueShortDesc,
             longDescription = rule.description,
             fixSuggestions = rule.fixSuggestions,
-            referenceValuesCm = emptyList(),
             score = rule.score
         )
     }

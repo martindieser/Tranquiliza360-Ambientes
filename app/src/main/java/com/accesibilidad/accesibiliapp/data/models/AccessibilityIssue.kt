@@ -12,18 +12,9 @@ import java.time.Instant
 import java.util.UUID
 
 @Serializable
-enum class IssueCategory(val label: String) {
-    RISKY_ITEM("Risky Item"),
-    LACK_OF_ASSISTIVE("Lack of Assistive Item"),
-    OBJECT_DIMENSION("Object Dimension"),
-    OBJECT_POSITION("Object Position")
-}
-
-@Serializable
 enum class IssueStatus {
     ACTIVE,
-    CANCELLED,
-    RESOLVED
+    CANCELLED
 }
 
 /**
@@ -53,19 +44,11 @@ data class AccessibilityIssue @RequiresApi(Build.VERSION_CODES.O) constructor(
     @Contextual
     val timestamp: Instant = Instant.now(),
     
-    val category: IssueCategory,
     val status: IssueStatus = IssueStatus.ACTIVE,
 
     val sourceObjectId: String?,        // ID del mueble/objeto original
 
-    // Datos de la Infracción (Lógica)
-    val violationLabel: String,         // Ej: "LOW", "HIGH"
-    val requirementType: String,        // Ej: "Dim_Height"
-    val messageTemplate: String,        // Ej: "The bed is too XXX!"
-    val referenceValuesCm: List<Double>,
-
-    // Datos de Visualización (UI)
-    val shortDescription: String,       // Ej: "The bed is too LOW!"
+    val messageTemplate: String,        // Ej: "The bed is too short (15.0 in)!"
     val longDescription: String,        // Descripción completa con normas ADA
     val fixSuggestions: List<String>,   // Lista de consejos
     

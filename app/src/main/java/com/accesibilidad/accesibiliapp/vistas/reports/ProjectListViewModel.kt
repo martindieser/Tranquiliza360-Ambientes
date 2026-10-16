@@ -7,6 +7,7 @@ import com.accesibilidad.accesibiliapp.data.models.CategoryEntity
 import com.accesibilidad.accesibiliapp.data.models.ProjectWithIssues
 import com.accesibilidad.accesibiliapp.data.repository.CaptureRepository
 import com.accesibilidad.accesibiliapp.data.repository.CategoryRepository
+import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import com.accesibilidad.accesibiliapp.data.repository.ProjectRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,7 +19,8 @@ import javax.inject.Inject
 class ProjectListViewModel @Inject constructor(
     private val projectRepository: ProjectRepository,
     private val categoryRepository: CategoryRepository,
-    private val captureRepository: CaptureRepository
+    private val captureRepository: CaptureRepository,
+    private val heuristicRepository: HeuristicRepository
 ) : ViewModel() {
 
     private val _currentCategoryId = MutableStateFlow<Long?>(null)
@@ -53,6 +55,9 @@ class ProjectListViewModel @Inject constructor(
     init {
         // Initial prefetch for root categories
         prefetchSubcategories(null)
+        viewModelScope.launch {
+            heuristicRepository.initializeDefaultRubricsIfNeeded()
+        }
     }
 
     private fun prefetchSubcategories(parentId: Long?) {
