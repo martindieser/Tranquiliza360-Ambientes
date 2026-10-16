@@ -7,10 +7,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.accesibilidad.accesibiliapp.vistas.curation.CurationScreen
 import com.accesibilidad.accesibiliapp.vistas.editor.WebPreviewScreen
 import com.accesibilidad.accesibiliapp.vistas.preview.Web3DPreviewScreen
-import com.accesibilidad.accesibiliapp.vistas.recording.WebPreviewRecordingScreen
 import com.accesibilidad.accesibiliapp.vistas.reports.ProjectListScreen
 import com.accesibilidad.accesibiliapp.vistas.settings.HeuristicListScreen
 
@@ -29,54 +27,11 @@ fun AppNavGraph(
     ) {
         composable(AppRoute.ProjectList.route) {
             ProjectListScreen(
-                onNavigateToCapture = {
-                    navController.navigate(AppRoute.WebPreviewRecording.route)
-                },
                 onNavigateTo3DPreview = { projectId ->
                     navController.navigate(AppRoute.Web3DPreview.createRoute(projectId, readOnly = true))
                 },
                 onNavigateToWebPreview = { projectId ->
                     navController.navigate(AppRoute.WebPreview.createRoute(projectId))
-                }
-            )
-        }
-
-        composable(
-            route = AppRoute.WebPreviewRecording.route,
-            arguments = listOf(
-                navArgument("projectId") {
-                    type = NavType.LongType
-                    defaultValue = -1L
-                }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            WebPreviewRecordingScreen(
-                projectId = projectId,
-                onNavigateToCuration = { id ->
-                    navController.navigate(AppRoute.WebPreviewCuration.createRoute(id)) {
-                        popUpTo(AppRoute.WebPreviewRecording.route) { inclusive = true }
-                    }
-                }
-            )
-        }
-
-        composable(
-            route = AppRoute.WebPreviewCuration.route,
-            arguments = listOf(
-                navArgument("projectId") {
-                    type = NavType.LongType
-                    defaultValue = -1L
-                }
-            )
-        ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getLong("projectId") ?: -1L
-            CurationScreen(
-                projectId = projectId,
-                onNavigateToWebPreview = { id ->
-                    navController.navigate(AppRoute.WebPreview.createRoute(id)) {
-                        popUpTo(AppRoute.WebPreviewCuration.route) { inclusive = true }
-                    }
                 }
             )
         }

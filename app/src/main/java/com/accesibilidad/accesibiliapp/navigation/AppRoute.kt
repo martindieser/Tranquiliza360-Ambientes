@@ -4,17 +4,6 @@ sealed class AppRoute(val route: String) {
     object ProjectList : AppRoute("projectList")
     object HeuristicMenu : AppRoute("heuristicMenu")
 
-    object WebPreviewRecording : AppRoute("webPreviewRecording?projectId={projectId}") {
-        fun createRoute(projectId: Long): String {
-            return "webPreviewRecording?projectId=$projectId"
-        }
-    }
-
-    object WebPreviewCuration : AppRoute("webPreviewCuration?projectId={projectId}") {
-        fun createRoute(projectId: Long): String {
-            return "webPreviewCuration?projectId=$projectId"
-        }
-    }
 
     object WebPreview : AppRoute("webPreview?projectId={projectId}") {
         fun createRoute(projectId: Long): String {

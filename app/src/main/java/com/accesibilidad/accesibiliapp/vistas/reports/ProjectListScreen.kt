@@ -28,7 +28,6 @@ import com.accesibilidad.accesibiliapp.vistas.reports.components.CaptureSourceDi
 
 @Composable
 fun ProjectListScreen(
-    onNavigateToCapture: () -> Unit,
     onNavigateTo3DPreview: (Long) -> Unit,
     onNavigateToWebPreview: (Long) -> Unit,
     viewModel: ProjectListViewModel = hiltViewModel()
