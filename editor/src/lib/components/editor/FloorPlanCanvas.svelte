@@ -2608,7 +2608,7 @@
       }
     }
 
-    // Double-click on empty space to deselect everything OR on a wall to split it
+    // Double-click on empty space to deselect everything
     const wp = screenToWorld(sx, sy);
     const wall = findWallAt(wp);
     const hit = wall || findFurnitureAt(wp) || findRoomAt(wp) || findStairAt(wp) || findColumnAt(wp);
@@ -2624,16 +2624,6 @@
       selectedTextAnnotationId = null;
       markDirty();
       return;
-    } else if (currentTool === 'select' && wall && !wall.curvePoint) {
-      // Split wall
-      const t = positionOnWall(wp, wall);
-      if (t > 0.05 && t < 0.95) {
-        const newId = splitWall(wall.id, t);
-        if (newId) {
-          selectedElementId.set(null);
-          return;
-        }
-      }
     }
 
     if (currentTool === 'wall' && wallStart && wallSequenceFirst) {
