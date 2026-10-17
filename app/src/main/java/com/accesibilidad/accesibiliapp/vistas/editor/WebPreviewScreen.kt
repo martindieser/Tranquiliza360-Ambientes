@@ -24,6 +24,7 @@ import com.accesibilidad.accesibiliapp.vistas.common.*
 import com.accesibilidad.accesibiliapp.data.repository.CatalogItem
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
+import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,13 +65,14 @@ fun WebPreviewScreen(
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     val jsonString = inputStream.bufferedReader().use { it.readText() }
                     
-                    // Validar estructura JSON
-                    Json.parseToJsonElement(jsonString)
+                    // Validar estructura JSON y normalizar a string compacto
+                    val parsedElement = Json.parseToJsonElement(jsonString)
+                    val compactJson = parsedElement.toString()
                     
                     // Guardar y cargar en WebView
-                    viewModel.saveProject(jsonString)
-                    val safeProjectJson = jsonString.replace("'", "\\'")
-                    val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
+                    viewModel.saveProject(compactJson)
+                    val safeProjectJson = JSONObject.quote(compactJson)
+                    val script = "window.loadFromKotlin($safeProjectJson, ${viewModel.getBridgeConfigJson()})"
                     webViewRef?.evaluateJavascript(script, null)
                     
                     Toast.makeText(context, "Proyecto importado exitosamente", Toast.LENGTH_SHORT).show()
@@ -127,8 +129,8 @@ fun WebPreviewScreen(
                     viewModel.getInitialProjectJson()
                 }
                 
-                val safeProjectJson = projectJson.replace("'", "\\'")
-                val script = "window.loadFromKotlin('$safeProjectJson', ${viewModel.getBridgeConfigJson()})"
+                val safeProjectJson = JSONObject.quote(projectJson)
+                val script = "window.loadFromKotlin($safeProjectJson, ${viewModel.getBridgeConfigJson()})"
                 
                 webViewRef?.post {
                     Log.d("WebPreview", "Calling loadFromKotlin from onEditorReady ${viewModel.getBridgeConfigJson()}")

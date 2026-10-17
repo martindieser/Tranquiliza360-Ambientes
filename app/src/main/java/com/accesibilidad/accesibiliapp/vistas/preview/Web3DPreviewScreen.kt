@@ -157,9 +157,9 @@ fun Web3DPreviewScreen(
                     viewModel.getInitialProjectJson()
                 }
 
-                val safeProjectJson = projectJson.replace("'", "\\'")
+                val safeProjectJson = JSONObject.quote(projectJson)
                 val configJson = viewModel.getBridgeConfigJson()
-                val script = "window.loadFromKotlin('$safeProjectJson', $configJson)"
+                val script = "window.loadFromKotlin($safeProjectJson, $configJson)"
                 
                 webViewRef?.post {
                     webViewRef?.evaluateJavascript(script) {
