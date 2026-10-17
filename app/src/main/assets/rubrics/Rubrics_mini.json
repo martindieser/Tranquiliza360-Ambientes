@@ -243,8 +243,8 @@
                 "Value":[33,36]
             },
             "RelativePosition":{
-                "Comparison":null,
-                "Value":null
+                "Comparison":"LessThan",
+                "Value":[27]
             },
             "Existence":true,
             "Note":"Calculate from the bottom of the bathtub. Replace XXX to either 'high' or 'low'.",
