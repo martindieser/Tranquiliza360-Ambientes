@@ -202,10 +202,6 @@
   let wallSequenceFirst: Point | null = $state(null);
   let mousePos: Point = $state({ x: 0, y: 0 });
 
-  // Inline room name editing
-  let editingRoomId: string | null = $state(null);
-  let editingRoomPos: { x: number; y: number } = $state({ x: 0, y: 0 });
-  let editingRoomName: string = $state('');
 
   // Pan state
   let isPanning = $state(false);
@@ -2602,17 +2598,11 @@
       }
     }
 
-    // Double-click on a room to edit its name inline
+    // Double-click on a room selects the room cleanly without opening any floating input
     if (currentTool === 'select') {
       const wp = screenToWorld(sx, sy);
       const room = findRoomAt(wp);
       if (room) {
-        const poly = getRoomPolygon(room, currentFloor!.walls);
-        const centroid = roomCentroid(poly);
-        const sc = worldToScreen(centroid.x, centroid.y);
-        editingRoomId = room.id;
-        editingRoomName = room.name;
-        editingRoomPos = { x: sc.x, y: sc.y };
         selectedRoomId.set(room.id);
         return;
       }
@@ -3839,33 +3829,6 @@
     ondragleave={onDragLeave}
     ondrop={onDrop}
   ></canvas>
-  <!-- Inline room name editor -->
-  {#if editingRoomId}
-    <input
-      type="text"
-      class="absolute bg-white border-2 border-blue-500 rounded px-2 py-1 text-sm text-center shadow-lg outline-none"
-      style="left: {editingRoomPos.x}px; top: {editingRoomPos.y}px; transform: translate(-50%, -50%); z-index: 20; min-width: 100px;"
-      value={editingRoomName}
-      oninput={(e) => { editingRoomName = (e.target as HTMLInputElement).value; }}
-      onkeydown={(e) => {
-        if (e.key === 'Enter') {
-          updateRoom(editingRoomId!, { name: editingRoomName });
-          detectedRoomsStore.update(rooms => rooms.map(r => r.id === editingRoomId ? { ...r, name: editingRoomName } : r));
-          editingRoomId = null;
-        } else if (e.key === 'Escape') {
-          editingRoomId = null;
-        }
-      }}
-      onblur={() => {
-        if (editingRoomId) {
-          updateRoom(editingRoomId, { name: editingRoomName });
-          detectedRoomsStore.update(rooms => rooms.map(r => r.id === editingRoomId ? { ...r, name: editingRoomName } : r));
-          editingRoomId = null;
-        }
-      }}
-      autofocus
-    />
-  {/if}
   <!-- Inline text annotation editor -->
   {#if editingTextAnnotationId}
     <input
