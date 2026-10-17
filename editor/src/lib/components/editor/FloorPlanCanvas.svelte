@@ -311,11 +311,6 @@
   let roomLabelDragStart: Point = { x: 0, y: 0 };
   let roomLabelOrigOffset: Point = { x: 0, y: 0 };
 
-  // Room drag state
-  let draggingRoomId: string | null = $state(null);
-  let roomDragStartMouse: Point = { x: 0, y: 0 };
-  let roomDragStartPositions: Map<string, { start: Point; end: Point }> = new Map();
-
   // Wall endpoint drag state (includes all connected walls at the corner)
   let draggingWallEndpoint: { wallId: string; endpoint: 'start' | 'end' } | null = $state(null);
   let draggingConnectedEndpoints: { wallId: string; endpoint: 'start' | 'end' }[] = $state([]);
@@ -1284,7 +1279,7 @@
     // Mark dirty whenever active interactions are happening (wall drawing, dragging, etc.)
     if (wallStart || draggingFurnitureId || draggingDoorId || draggingWindowId || draggingStairId ||
         draggingColumnId || draggingWallEndpoint || draggingWallParallel || draggingCurveHandle ||
-        draggingHandle || draggingMultiSelect || draggingRoomId || draggingRoomLabelId ||
+        draggingHandle || draggingMultiSelect || draggingRoomLabelId ||
         draggingTextAnnotationId || draggingGuideId || measuring || annotating ||
         currentPlacingId || isPlacingStair || isPlacingColumn || marqueeStart || isPanning) {
       canvasDirty = true;
@@ -2533,13 +2528,6 @@
       if (room) {
         selectedRoomId.set(room.id);
         selectedElementId.set(null);
-        draggingRoomId = room.id;
-        roomDragStartMouse = { x: wp.x, y: wp.y };
-        roomDragStartPositions.clear();
-        for (const wid of room.walls) {
-          const w = currentFloor!.walls.find(wall => wall.id === wid);
-          if (w) roomDragStartPositions.set(wid, { start: { ...w.start }, end: { ...w.end } });
-        }
         return;
       }
 
@@ -2768,15 +2756,6 @@
           if (currentFloor.stairs) { const st = currentFloor.stairs.find(s => s.id === id); if (st) { moveStair(id, newPos); continue; } }
           if (currentFloor.columns) { const col = currentFloor.columns.find(c => c.id === id); if (col) { moveColumn(id, newPos); continue; } }
         }
-      }
-    }
-    if (draggingRoomId && currentFloor && roomDragStartPositions.size > 0) {
-      const rSnapStep = currentSnapToGrid ? currentGridSize : SNAP;
-      const dx = Math.round((mousePos.x - roomDragStartMouse.x) / rSnapStep) * rSnapStep;
-      const dy = Math.round((mousePos.y - roomDragStartMouse.y) / rSnapStep) * rSnapStep;
-      for (const [wid, orig] of roomDragStartPositions) {
-        moveWallEndpoint(wid, 'start', { x: orig.start.x + dx, y: orig.start.y + dy });
-        moveWallEndpoint(wid, 'end', { x: orig.end.x + dx, y: orig.end.y + dy });
       }
     }
     if (draggingCurveHandle && currentFloor) {
@@ -3156,7 +3135,6 @@
     if (draggingWallParallel) commitFurnitureMove();
     if (draggingCurveHandle) commitFurnitureMove();
     if (draggingMultiSelect) commitFurnitureMove();
-    if (draggingRoomId) commitFurnitureMove();
     if (draggingStairId) commitFurnitureMove();
     if (draggingColumnId) commitFurnitureMove();
     if (draggingTextAnnotationId) commitFurnitureMove();
@@ -3174,8 +3152,6 @@
     }
 
     draggingTextAnnotationId = null;
-    draggingRoomId = null;
-    roomDragStartPositions.clear();
     draggingMultiSelect = null;
     draggingWallParallel = null;
     draggingCurveHandle = null;
@@ -3777,7 +3753,6 @@
   let cursorStyle = $derived(
     spaceDown || isPanning || ($panMode && currentTool === 'select') || (shiftDown && currentTool === 'select') ? 'grab' :
     draggingFurnitureId ? 'move' :
-    draggingRoomId ? 'move' :
     draggingMultiSelect ? 'move' :
     draggingDoorId ? 'move' :
     draggingWindowId ? 'move' :
