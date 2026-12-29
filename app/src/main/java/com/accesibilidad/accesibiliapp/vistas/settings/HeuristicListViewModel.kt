@@ -9,6 +9,7 @@ import com.accesibilidad.accesibiliapp.data.heuristicas.Heuristic
 import com.accesibilidad.accesibiliapp.data.repository.CatalogRepository
 import com.accesibilidad.accesibiliapp.data.repository.HeuristicRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -27,7 +28,8 @@ class HeuristicListViewModel @Inject constructor(
 
     // Flujos de datos directos del repositorio
     val getAll: Flow<List<Heuristic>> = repo.getAll()
-    val labels: Flow<List<String>> = detector.labels
+    // val labels: Flow<List<String>> = detector.labels
+    val labels: Flow<List<String>> = flowOf(catalogRepository.items.map { it.label })
     
     // Map de Name (UI) -> Catalog ID (Interno) para las heurísticas
     val labelToIdMap: Map<String, String> = catalogRepository.items.associate { it.name to it.id.lowercase() }

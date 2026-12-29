@@ -125,7 +125,7 @@ class HeuristicScenariosTest {
             // - table_living (P2: Mesa a 97.5 cm en y=0): Ray-casting sale por el hueco (0 cruces), queda fuera de la habitación.
             // - carpet_abierta (P17: Alfombra en y=40): Ray-casting sale por el hueco (0 cruces), queda fuera de la habitación.
             ExpectedProblem("table_living", HeuristicType.DIM_HEIGHT),
-            ExpectedProblem("carpet_abierta", HeuristicType.EXISTENCE),
+            ExpectedProblem("carpet_abierta", HeuristicType.EXISTENCE)
         ),
         "limite_puerta_compartida.json" to listOf(
             ExpectedProblem("door_apertura", HeuristicType.RADIUS), // Caso 1: Detecta obstáculo del lado que abre
